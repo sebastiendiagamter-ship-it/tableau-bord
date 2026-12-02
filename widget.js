@@ -96,6 +96,15 @@ function txt(st, t, taille, gras, op) {
   e.textColor = op ? blanc(op) : BLANC; e.lineLimit = 1; e.minimumScaleFactor = 0.55; return e;
 }
 function largeur() { const s = Device.screenSize(), w = Math.min(s.width, s.height); return w >= 428 ? 364 : w >= 390 ? 338 : w >= 375 ? 329 : 292; }
+// Logo : fourni par le script installé sur l'iPhone (jamais publié sur GitHub), posé sur une pastille blanche
+let LOGO = null;
+try { if (CONF.logo) LOGO = Image.fromData(Data.fromBase64String(String(CONF.logo).split(",").pop())); } catch (e) { LOGO = null; }
+function logo(st, h) {
+  if (!LOGO) return false;
+  const p = st.addStack(); p.backgroundColor = BLANC; p.cornerRadius = (h + 8) / 2; p.setPadding(4, 9, 4, 9);
+  p.addImage(LOGO).imageSize = new Size(Math.round(h * LOGO.size.width / LOGO.size.height), h);
+  return true;
+}
 const heure = (c, frais) => { const h = c.at ? new Date(c.at) : null; return (frais ? "Agenda lu à " : "Hors connexion · ") + (h ? h.getHours() + "h" + p2(h.getMinutes()) : ""); };
 
 function tuile(st, l, v, w) {
@@ -109,10 +118,11 @@ function grand(w, c, frais) {
   const W = largeur() - 32, pc = c.obj ? c.ca / c.obj : null;
   w.setPadding(16, 16, 14, 16);
   const h = w.addStack(); h.centerAlignContent();
-  txt(h, "CA " + c.mois.toUpperCase() + " " + c.y, 12, true, 0.85); h.addSpacer(); txt(h, heure(c, frais), 10, false, 0.7);
-  w.addSpacer(2);
+  if (logo(h, 17)) { h.addSpacer(); txt(h, heure(c, frais), 10, false, 0.7); w.addSpacer(8); const t = w.addStack(); txt(t, "CA " + c.mois.toUpperCase() + " " + c.y, 12, true, 0.85); }
+  else { txt(h, "CA " + c.mois.toUpperCase() + " " + c.y, 12, true, 0.85); h.addSpacer(); txt(h, heure(c, frais), 10, false, 0.7); }
+  w.addSpacer(LOGO ? 0 : 2);
   const r = w.addStack(); r.bottomAlignContent();
-  txt(r, eur(c.ca), 40, true); r.addSpacer();
+  txt(r, eur(c.ca), LOGO ? 36 : 40, true); r.addSpacer();
   if (pc !== null) { const z = r.addStack(); z.setPadding(0, 0, 6, 0); txt(z, Math.round(pc * 100) + " %", 22, true, 0.9); }
   w.addSpacer(6);
   w.addImage(barre(pc || 0, W, 9)).imageSize = new Size(W, 15);
@@ -120,7 +130,7 @@ function grand(w, c, frais) {
   const o = w.addStack();
   txt(o, c.obj ? "Objectif " + eur(c.obj) : "Pas d’objectif", 11, false, 0.85); o.addSpacer();
   if (c.obj) txt(o, c.ca >= c.obj ? "Atteint · +" + eur(c.ca - c.obj) : "Reste " + eur(c.obj - c.ca), 11, true, 0.95);
-  w.addSpacer(10);
+  w.addSpacer(LOGO ? 8 : 10);
   const tw = (W - 16) / 3, ts = w.addStack();
   tuile(ts, "Réalisé", eur(c.fait), tw); ts.addSpacer(8);
   tuile(ts, "À venir", eur(c.ca - c.fait), tw); ts.addSpacer(8);
@@ -128,7 +138,7 @@ function grand(w, c, frais) {
   w.addSpacer(10);
   const gh = w.addStack(); txt(gh, c.y + " mois par mois", 10, true, 0.8); gh.addSpacer(); const lg = txt(gh, "▬ ", 10, true); lg.textColor = FONCE; txt(gh, "objectif", 9, false, 0.75);
   w.addSpacer(4);
-  const GH = 84; w.addImage(graphe(c.an, c.mo, W, GH)).imageSize = new Size(W, GH);
+  const GH = LOGO ? 64 : 84; w.addImage(graphe(c.an, c.mo, W, GH)).imageSize = new Size(W, GH);
   w.addSpacer(8);
   w.addSpacer();
   const y1 = w.addStack(); y1.bottomAlignContent();
@@ -163,23 +173,25 @@ function moyen(w, c, frais) {
   info("À venir", eur(c.ca - c.fait));
   info("Atterrissage", c.atterrissage ? "≈ " + eur(c.atterrissage) : "—");
   w.addSpacer();
-  const b = w.addStack();
+  const b = w.addStack(); b.centerAlignContent();
+  if (logo(b, 13)) b.addSpacer(10);
   txt(b, "Réalisé " + c.y + " : " + eur(c.caY) + (c.objY ? " · " + Math.round(c.caY / c.objY * 100) + " %" : ""), 10, true, 0.85);
-  b.addSpacer(); txt(b, heure(c, frais), 9, false, 0.7);
+  b.addSpacer(); txt(b, LOGO ? heure(c, frais).replace("Agenda lu à ", "") : heure(c, frais), 9, false, 0.7);
 }
 function petit(w, c, frais) {
   const pc = c.obj ? c.ca / c.obj : null, W = largeur() >= 364 ? 142 : 128;
-  w.setPadding(14, 14, 12, 14);
+  w.setPadding(LOGO ? 12 : 14, 14, 12, 14);
+  if (LOGO) { const l = w.addStack(); logo(l, 12); w.addSpacer(6); }
   txt(w, "CA " + c.mois.toUpperCase(), 11, true, 0.85);
   w.addSpacer(1);
-  txt(w, eur(c.ca), 27, true);
+  txt(w, eur(c.ca), LOGO ? 25 : 27, true);
   w.addSpacer(6);
   w.addImage(barre(pc || 0, W, 7)).imageSize = new Size(W, 13);
   w.addSpacer(3);
   txt(w, pc !== null ? Math.round(pc * 100) + " % · obj. " + eur(c.obj) : c.nb + " dossier" + (c.nb > 1 ? "s" : ""), 11, false, 0.9);
   w.addSpacer();
   if (c.atterrissage) { txt(w, "Atterrissage ≈ " + eur(c.atterrissage), 11, true, 0.95); w.addSpacer(2); }
-  txt(w, heure(c, frais), 9, false, 0.7);
+  if (!LOGO || !frais) txt(w, heure(c, frais), 9, false, 0.7);
 }
 
 async function main() {

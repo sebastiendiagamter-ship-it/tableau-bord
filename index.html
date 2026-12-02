@@ -831,7 +831,7 @@ function bindSet(v) {
   };
   const sv = v.querySelector('[data-save]'); if (sv) sv.onclick = saveSet;
   v.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { try { localStorage.setItem('tb-theme', b.dataset.theme); } catch (e) {} applyTheme(); render(); });
-  const cw = v.querySelector('[data-copyw]'); if (cw) cw.onclick = copyWidget;
+  const cw = v.querySelector('[data-copyw]'); if (cw) { cw.onclick = copyWidget; if (!WLOGO) smallLogo().then((x) => { WLOGO = x; }); }
   const lo = v.querySelector('[data-logout]');
   if (lo) lo.onclick = () => { if (!confirm('Se déconnecter de cet appareil ? Il faudra retaper l’e-mail et le code.')) return; try { ['tb-key-v1', 'tb-live', 'tb-reglages'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
 }
@@ -863,10 +863,19 @@ async function saveSet() {
 }
 
 // ---- widget Scriptable (écran d'accueil / écran verrouillé) ----
-function widgetScript() {
+let WLOGO = '';
+function smallLogo() {
+  return new Promise((res) => {
+    if (!D || !D.logo) return res('');
+    const im = new Image();
+    im.onload = () => { try { const w = 480, h = Math.round(w * im.naturalHeight / im.naturalWidth), cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); res(cv.toDataURL('image/png')); } catch (e) { res(''); } };
+    im.onerror = () => res(''); im.src = D.logo;
+  });
+}
+function widgetScript(logo) {
   const c = liveCfg() || {}, app = location.origin + location.pathname.replace(/index\.html$/, '');
   const obj = {}; Object.entries(objSource()).forEach(([k, v]) => { if (k >= nowParts().y + '-01') obj[k] = v; });
-  const conf = { url: c.url || '', cle: c.key || '', appli: app, objectifs: obj, saison: D.seasonality || {}, apercu: 'large' };
+  const conf = { url: c.url || '', cle: c.key || '', appli: app, objectifs: obj, saison: D.seasonality || {}, apercu: 'large', logo: logo || '' };
   return `// Tableau de bord — widget (Scriptable)
 // Copié depuis l'appli, onglet Réglages. Ne le partage pas : il contient la clé de ton agenda.
 // La mise en page est chargée depuis l'appli : elle se met à jour toute seule.
@@ -884,7 +893,7 @@ else { const w = new ListWidget(); w.addText("Tableau de bord : pas de connexion
 `;
 }
 async function copyWidget() {
-  const m = document.getElementById('wmsg'), t = widgetScript();
+  const m = document.getElementById('wmsg'), t = widgetScript(WLOGO); // logo préparé à l'avance : la copie reste liée au toucher (Safari)
   try { await navigator.clipboard.writeText(t); m.className = 'msg ok'; m.textContent = '✓ Script copié : colle-le dans Scriptable.'; }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
