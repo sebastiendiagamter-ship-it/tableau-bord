@@ -38,6 +38,7 @@ button,input{font-family:inherit}
 header.top{background:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;gap:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--or);position:sticky;top:0;z-index:5}
 header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-position:left center;display:block;flex:0 1 auto;min-width:0}
 .nw{white-space:nowrap}
+.sync{display:block;font-size:10px;color:var(--mut)}.sync.ko{color:var(--bad)}
 .upd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:11px;line-height:1.35;color:var(--mut);flex:0 1 auto;min-width:0}
 .upd b{color:var(--ink);font-size:12px}
 .chips{background:#fff;padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
@@ -204,14 +205,58 @@ function start() {
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
-  document.getElementById('updated').innerHTML = 'Mis à jour <span class="nw">' + fdate(D.generatedAt) + '</span>';
+  hdr();
   const t = D.today.slice(0, 7);
   const keys = Object.keys(D.months);
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
   document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
   render();
+  goLive();
 }
+
+// ---- lecture en direct de l'agenda (script Google) ----
+const LIVE = { state: 'off', at: null, last: 0 };
+function liveCfg() {
+  if (D.live && D.live.url && D.live.key) { try { localStorage.setItem('tb-live', JSON.stringify(D.live)); } catch (e) {} return D.live; }
+  try { const c = JSON.parse(localStorage.getItem('tb-live') || 'null'); return c && c.url && c.key ? c : null; } catch (e) { return null; }
+}
+function hdr() {
+  const el = document.getElementById('updated');
+  if (LIVE.at) el.innerHTML = 'Agenda lu <span class="nw">' + fdate(LIVE.at) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Actualisation…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Pas de connexion</span>' : '');
+  else el.innerHTML = 'Mis à jour <span class="nw">' + fdate(D.generatedAt) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Lecture de l’agenda…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Agenda injoignable</span>' : '');
+}
+async function goLive() {
+  const c = liveCfg(); if (!c || LIVE.state === 'loading') return;
+  if (Date.now() - LIVE.last < 30000) return;
+  LIVE.state = 'loading'; LIVE.last = Date.now(); hdr();
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
+    clearTimeout(tm);
+    const j = await r.json();
+    if (!j || !j.ok || !j.months) throw new Error('réponse invalide');
+    mergeLive(j); LIVE.state = 'ok'; LIVE.at = j.generatedAt;
+  } catch (e) { LIVE.state = 'err'; }
+  hdr(); render();
+}
+function mergeLive(j) {
+  const today = nowParts().iso;
+  Object.entries(j.months).forEach(([k, lm]) => {
+    const m = D.months[k]; if (!m) return;
+    const days = {};
+    Object.entries(m.days || {}).forEach(([d, e]) => { if (e.n) days[d] = { n: e.n }; });
+    Object.entries(lm.days || {}).forEach(([d, e]) => { const v = (e.v || []).map(Number).filter((x) => x > 0); if (v.length) days[d] = Object.assign(days[d] || {}, { v }); });
+    let ca = 0, nb = 0, real = 0, realNb = 0;
+    Object.entries(days).forEach(([d, e]) => {
+      const t = (e.v || []).reduce((a, b) => a + b, 0), n = (e.v || []).length;
+      ca += t; nb += n;
+      if (`${k}-${String(d).padStart(2, '0')}` < today) { real += t; realNb += n; }
+    });
+    Object.assign(m, { days, ca: Math.round(ca * 100) / 100, nb, real: Math.round(real * 100) / 100, realNb, fromRecap: false, live: true });
+  });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) goLive(); });
 
 function label(k, short) { const [y, m] = k.split('-'); return short ? MCOURT[+m - 1] + ' ' + y.slice(2) : MOIS[+m - 1].replace(/^./, (c) => c.toUpperCase()) + ' ' + y; }
 function isHol(note) { return note && /jour de l.an|pâques|fête du travail|victoire|ascension|pentec|fête nationale|assomption|toussaint|armistice|noël|14 juillet|1er mai|8 mai|11 novembre/i.test(note) && note.length < 30; }
