@@ -144,6 +144,10 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   .ckpi b{font-size:20px}
   main>.det{position:sticky;top:76px}
   main.narrow{display:flex;max-width:780px;width:100%;margin:0 auto}
+  main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
+  main.curves>.det{position:static}
+  main.curves>.hint{text-align:center}
+  .years{justify-content:center}
   .big{font-size:60px}
   .val{font-size:26px}
   .card{padding:18px}
@@ -483,8 +487,8 @@ function vCurves() {
   const n = nowParts();
   // dessin à la taille réelle de l'écran (traits et textes nets, sans agrandissement)
   const vw = window.innerWidth, appW = Math.min(vw, vw >= 960 ? 1180 : vw >= 600 ? 760 : vw);
-  const W = Math.max(280, Math.round(vw >= 960 ? (appW - 74) / 2 - 20 : appW - 52));
-  const H = Math.max(220, Math.min(400, Math.round(W * 0.64)));
+  const W = Math.max(280, Math.round(vw >= 960 ? Math.min(appW - 56, 980) - 20 : appW - 52));
+  const H = Math.max(220, Math.min(440, Math.round(W * (vw >= 960 ? 0.46 : 0.64))));
   const L = 36, R = 30, top = 14, bottom = H - 26, ch = bottom - top, PW = W - L - R;
   const get = (yy, i) => D.months[`${yy}-${String(i + 1).padStart(2, '0')}`];
   const ms = [...Array(12).keys()].map((i) => get(y, i));
@@ -579,7 +583,7 @@ function vCurves() {
       <div class="ckpi"><span class="lab">Objectif ${y}</span><b>${tObj ? (future ? eur(tObj, 0) : pcY + '\u00a0%') : '—'}</b>${tObj && !future ? `<span class="sub">de ${eur(tObj, 0)}</span>` : ''}</div>
     </div>`;
   return `<div class="years" style="--n:${years.length}" role="tablist" aria-label="Choix de l'année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-year="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
-  <main>
+  <main class="curves">
     <section class="card ch1" style="padding:14px 10px 10px;gap:8px">
       ${kpis}
       <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
