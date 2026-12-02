@@ -151,6 +151,15 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .btn2{min-height:44px;border:1.5px solid var(--ord);border-radius:12px;background:none;color:var(--ord);font-size:15px;font-weight:700;cursor:pointer;padding:0 14px}
 .btn.sm{height:48px;font-size:15px}
 .msg{font-size:13px;font-weight:600;min-height:18px}.msg.ok{color:var(--ok)}.msg.ko{color:var(--bad)}.msg.wait{color:var(--mut)}
+.slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.srow2:last-child{border-bottom:none}
+.srow2.on{background:var(--soft)}
+.sico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.stx b{font-size:15px}.stx span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--mut);flex:0 0 auto}
+.sback{border:none;background:none;color:var(--ord);font-size:16px;font-weight:600;display:flex;align-items:center;gap:2px;padding:0 4px 0 0;min-height:40px;cursor:pointer;align-self:flex-start;font-family:inherit}
+.setpage{display:flex;flex-direction:column;gap:12px;min-width:0}.setpage h3{margin:0 4px;font-size:20px}
 .steps{margin:0;padding-left:20px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
 .steps a{color:var(--ord);font-weight:600}
 :root[data-theme=dark] header.top img{background:#fff;border-radius:8px;padding:3px 6px;height:34px}
@@ -193,6 +202,9 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
+  main.setmain{display:flex;flex-direction:column;align-items:stretch;max-width:1040px;width:100%;margin:0 auto}
+  .setgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+  .setgrid .slist{position:sticky;top:76px}
   main#calmain{display:flex;flex-direction:column;align-items:stretch;max-width:880px;width:100%;margin:0 auto}
   main#calmain>.daydet{position:static}
   main#calmain>.hint,main#calmain>.legend{justify-content:center;text-align:center}
@@ -339,7 +351,7 @@ function start() {
   const keys = Object.keys(D.months);
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'set') state.setPage = null; state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
   render();
   goLive();
 }
@@ -431,7 +443,7 @@ document.addEventListener('touchend', () => {
 }, { passive: true });
 document.getElementById('updated').addEventListener('click', refresh);
 let rsz = null, lastW = window.innerWidth;
-window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'cal') fitText(document.getElementById('view')); if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
+window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'cal') fitText(document.getElementById('view')); if (D && state.tab === 'set' && (window.innerWidth >= 960) !== (lastW >= 960)) { lastW = window.innerWidth; render(); } if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
 
 function pal() {
   const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue('--' + n).trim();
@@ -809,35 +821,56 @@ function distribute(total, rep) {
   vals[11] += Math.round(total) - vals.reduce((a, b) => a + b, 0);
   return vals;
 }
-function vSet() {
-  const n = nowParts(), years = setYears();
-  if (!state.setYear || !years.includes(state.setYear)) state.setYear = years.includes(n.y) ? n.y : years[years.length - 1];
-  const y = state.setYear;
-  if (!SETD || SETD.year !== y) SETD = draftFor(y);
-  const co = D.seasonality || {}, t = themePref();
-  const tot = SETD.vals.reduce((a, v) => a + (num(v) || 0), 0);
-  const rows = MOIS.map((nm, i) => `<label class="orow"><span>${cap(nm)}</span><span class="sub">${co[pad2(i + 1)] ? (+co[pad2(i + 1)]).toFixed(2).replace('.', ',') : ''}</span><span class="inpw"><input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-om="${i}" value="${esc(SETD.vals[i])}" placeholder="—" aria-label="Objectif ${nm} ${y}"></span></label>`).join('');
-  const msg = SETD.msg ? `<span class="msg ${SETD.msg.c}" role="status">${esc(SETD.msg.t)}</span>` : `<span class="msg wait" role="status">${REG && REG.majLe ? 'Enregistré ' + fdate(REG.majLe) + ' · partagé entre tes appareils' : 'Objectifs issus du fichier d’origine'}</span>`;
-  return `<main class="narrow"><h2>Réglages</h2>
-    <section class="card" style="gap:10px">
-      <div class="row"><b style="font-size:16px">Objectifs</b><span class="sub">CA TTC par mois</span></div>
-      ${navHead('data-sy', years, y, String(y), '', true, ' in')}
+const SETPAGES = [
+  { k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
+  { k: 'look', t: 'Apparence', bg: '#5E5CE6', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
+  { k: 'widget', t: 'Widget iPhone', bg: '#0A84FF', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
+  { k: 'account', t: 'Cet appareil', bg: '#8E8E93', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
+];
+function setSub(k) {
+  if (k === 'obj') {
+    const src = objSource(), n = nowParts(), yr = (y) => Object.entries(src).reduce((a, [kk, v]) => a + (kk.startsWith(y + '-') ? +v || 0 : 0), 0);
+    return [n.y, n.y + 1].map((y) => `${y} : ${yr(y) ? eur(yr(y), 0) : 'à définir'}`).join(' · ');
+  }
+  if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
+  if (k === 'widget') return 'CA du mois sur l’écran d’accueil';
+  return 'Mise à jour, déconnexion';
+}
+const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
+function setList(cur) {
+  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
+}
+function setPage(k) {
+  if (k === 'obj') {
+    const n = nowParts(), years = setYears();
+    if (!state.setYear || !years.includes(state.setYear)) state.setYear = years.includes(n.y) ? n.y : years[years.length - 1];
+    const y = state.setYear;
+    if (!SETD || SETD.year !== y) SETD = draftFor(y);
+    const co = D.seasonality || {};
+    const tot = SETD.vals.reduce((a, v) => a + (num(v) || 0), 0);
+    const rows = MOIS.map((nm, i) => `<label class="orow"><span>${cap(nm)}</span><span class="sub">${co[pad2(i + 1)] ? (+co[pad2(i + 1)]).toFixed(2).replace('.', ',') : ''}</span><span class="inpw"><input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-om="${i}" value="${esc(SETD.vals[i])}" placeholder="—" aria-label="Objectif ${nm} ${y}"></span></label>`).join('');
+    const msg = SETD.msg ? `<span class="msg ${SETD.msg.c}" role="status">${esc(SETD.msg.t)}</span>` : `<span class="msg wait" role="status">${REG && REG.majLe ? 'Enregistré ' + fdate(REG.majLe) + ' · partagé entre tes appareils' : 'Objectifs issus du fichier d’origine'}</span>`;
+    return `<section class="card" style="gap:10px">
+      ${navHead('data-sy', years, y, String(y), '<span class="sub">CA TTC par mois</span>', true, ' in')}
       <span class="lab">Objectif annuel ${y}</span>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span class="inpw"><input class="inp" id="oyear" inputmode="decimal" autocomplete="off" value="${esc(SETD.annual)}" placeholder="ex. 120000" aria-label="Objectif annuel ${y}"></span><button class="btn2" data-dist>Répartir</button></div>
-      <div class="seg" role="radiogroup" aria-label="Répartition">${[['saison', 'Selon la saisonnalité'], ['egal', 'Mois égaux']].map(([k, l]) => `<button role="radio" aria-checked="${SETD.rep === k}" class="${SETD.rep === k ? 'on' : ''}" data-rep="${k}">${l}</button>`).join('')}</div>
+      <div class="seg" role="radiogroup" aria-label="Répartition">${[['saison', 'Selon la saisonnalité'], ['egal', 'Mois égaux']].map(([kk, l]) => `<button role="radio" aria-checked="${SETD.rep === kk}" class="${SETD.rep === kk ? 'on' : ''}" data-rep="${kk}">${l}</button>`).join('')}</div>
       <span class="hint" style="padding:0">« Répartir » remplit les 12 mois ; tu peux ensuite corriger chaque mois à la main.</span>
       <div style="margin-top:4px">${rows}</div>
       <div class="row" style="padding:4px 0"><b>Total ${y}</b><b id="otot">${eur(tot, 0)}</b></div>
       <button class="btn sm" data-save ${SETD.saving ? 'disabled' : ''}>${SETD.saving ? 'Enregistrement…' : 'Enregistrer les objectifs ' + y}</button>
       ${msg}
-    </section>
-    <section class="card" style="gap:10px">
-      <b style="font-size:16px">Apparence</b>
-      <div class="seg" role="radiogroup" aria-label="Thème">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, l]) => `<button role="radio" aria-checked="${t === k}" class="${t === k ? 'on' : ''}" data-theme="${k}">${l}</button>`).join('')}</div>
+    </section>`;
+  }
+  if (k === 'look') {
+    const t = themePref();
+    return `<section class="card" style="gap:10px">
+      <span class="lab">Thème</span>
+      <div class="seg" role="radiogroup" aria-label="Thème">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([kk, l]) => `<button role="radio" aria-checked="${t === kk}" class="${t === kk ? 'on' : ''}" data-theme="${kk}">${l}</button>`).join('')}</div>
       <span class="hint" style="padding:0">Automatique suit le réglage de l’appareil (sombre le soir si l’iPhone l’est). Choix propre à cet appareil.</span>
-    </section>
-    <section class="card" style="gap:10px">
-      <b style="font-size:16px">Widget pour l’écran d’accueil</b>
+    </section>`;
+  }
+  if (k === 'widget') return `<section class="card" style="gap:10px">
       <ol class="steps">
         <li>Installe l’app gratuite <a href="https://apps.apple.com/fr/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>.</li>
         <li>Touche « Copier le script » ci-dessous.</li>
@@ -846,15 +879,29 @@ function vSet() {
       </ol>
       <button class="btn2" data-copyw>Copier le script</button>
       <span class="msg" id="wmsg" role="status"></span>
-      <span class="hint" style="padding:0">Le script contient la clé de ton agenda : ne le partage pas.</span>
+      <span class="hint" style="padding:0">La mise en page du widget se met à jour toute seule. Le script contient la clé de ton agenda : ne le partage pas.</span>
+    </section>`;
+  return `<section class="card" style="gap:2px">
+      <div class="line-item"><span style="color:var(--mut)">Dernière mise à jour</span><b>${LIVE.at ? fdate(LIVE.at) : fdate(D.generatedAt)}</b></div>
+      <div class="line-item"><span style="color:var(--mut)">Lien avec l’agenda</span><b style="color:${LIVE.state === 'err' ? 'var(--bad)' : 'var(--ok)'}">${LIVE.state === 'err' ? 'Pas de connexion' : liveCfg() ? 'Actif' : 'Absent'}</b></div>
+      <div class="line-item"><span style="color:var(--mut)">Données disponibles</span><b>${label(Object.keys(D.months)[0], true)} → ${label(Object.keys(D.months).slice(-1)[0], true)}</b></div>
     </section>
-    <section class="card" style="gap:8px">
-      <b style="font-size:16px">Cet appareil</b>
-      <button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad)">Se déconnecter</button>
-    </section>
-  </main>`;
+    <section class="card" style="gap:10px">
+      <button class="btn2" data-refresh>Actualiser maintenant</button>
+      <button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad)">Se déconnecter de cet appareil</button>
+      <span class="hint" style="padding:0">Après une déconnexion, il faudra retaper ton e-mail et ton code.</span>
+    </section>`;
+}
+function vSet() {
+  const wide = window.innerWidth >= 960, k = state.setPage || (wide ? 'obj' : null), p = SETPAGES.find((x) => x.k === k);
+  if (wide) return `<main class="setmain"><h2>Réglages</h2><div class="setgrid">${setList(k)}<div class="setpage"><h3>${p.t}</h3>${setPage(k)}</div></div></main>`;
+  if (!p) return `<main class="narrow"><h2>Réglages</h2>${setList(null)}</main>`;
+  return `<main class="narrow"><button class="sback" data-spback><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Réglages</button><h2 style="margin-top:0">${p.t}</h2>${setPage(k)}</main>`;
 }
 function bindSet(v) {
+  v.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { state.setPage = b.dataset.sp; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-spback]').forEach((b) => b.onclick = () => { state.setPage = null; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-refresh]').forEach((b) => b.onclick = () => { refresh(); window.scrollTo(0, 0); });
   const totEl = v.querySelector('#otot');
   const dirty = () => { SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Modifications non enregistrées' }; const m = v.querySelector('.msg[role=status]'); if (m) { m.className = 'msg wait'; m.textContent = SETD.msg.t; } };
   v.querySelectorAll('[data-om]').forEach((el) => el.addEventListener('input', () => {
