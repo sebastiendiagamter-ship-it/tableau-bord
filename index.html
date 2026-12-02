@@ -501,14 +501,16 @@ function render() {
 
 // ---- dates, jours fériés, jours ouvrés ----
 function nowParts() { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate(), key: `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`, iso: `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}` }; }
-const HOL = {};
+const HOL = {}, HOLN = {};
+const holName = (y, mo, d) => { holidays(y); return HOLN[y][`${mo}-${d}`] || ''; }; // jours fériés français
 function holidays(y) {
   if (HOL[y]) return HOL[y];
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
   const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
   const em = Math.floor((h + l - 7 * m + 114) / 31), ed = ((h + l - 7 * m + 114) % 31) + 1;
   const easter = new Date(y, em - 1, ed), plus = (n) => { const t = new Date(easter); t.setDate(t.getDate() + n); return `${t.getMonth() + 1}-${t.getDate()}`; };
-  HOL[y] = new Set(['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25', plus(1), plus(39), plus(50)]);
+  HOLN[y] = { '1-1': 'Jour de l’an', [plus(1)]: 'Lundi de Pâques', '5-1': 'Fête du Travail', '5-8': 'Victoire 1945', [plus(39)]: 'Ascension', [plus(50)]: 'Lundi de Pentecôte', '7-14': 'Fête nationale', '8-15': 'Assomption', '11-1': 'Toussaint', '11-11': 'Armistice 1918', '12-25': 'Noël' };
+  HOL[y] = new Set(Object.keys(HOLN[y]));
   return HOL[y];
 }
 // Congés saisis dans Réglages : jours exclus des jours ouvrés (rythme, prorata, atterrissage)
@@ -671,18 +673,19 @@ function vCal() {
     const e = m.days[d] || {}, wd = (first + d - 1) % 7, iso = `${k}-${String(d).padStart(2, '0')}`;
     const amt = (e.v || []).reduce((a, b) => a + b, 0); wk += amt; if (iso < today) wkd += amt;
     let cls = 'day' + (wd >= 5 ? ' we' : '');
-    const off = !amt && !isHol(e.n) && isConge(y, mo, d);
-    if (isHol(e.n)) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo'); else if (off) cls = 'day off';
+    const hn = holName(y, mo, d) || (isHol(e.n) ? e.n : ''), hol = !!hn && !amt;
+    const off = !amt && !hn && isConge(y, mo, d);
+    if (hol) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo'); else if (off) cls = 'day off';
     if (iso === today) cls += ' today';
     if (String(d) === state.calDay) cls += ' sel';
-    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (isHol(e.n) ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
+    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${hn ? ', férié : ' + esc(hn) : ''}${amt ? ', ' + eur(amt) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (hol ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
     col++; if (col === 7) flush();
   }
   if (col) { for (; col < 7;) { cells += '<span class="day empty"></span>'; col++; } flush(); }
   const sd = state.calDay, se = sd ? (m.days[sd] || {}) : null;
   const det = sd ? `<section class="card daydet" style="gap:6px"><b style="font-size:14px">${JLONG[new Date(y, mo - 1, +sd).getDay()]} ${sd === '1' ? '1er' : sd} ${MOIS[mo - 1]}</b>
       ${missionsHtml(se)}
-      ${se.n ? `<span class="sub">${esc(se.n)}</span>` : ''}</section>` : `<p class="hint daydet">Touchez un jour pour voir le détail · glissez pour changer de mois.</p>`;
+      ${holName(y, mo, +sd) ? `<span class="sub" style="color:var(--hol);font-weight:700">Jour férié : ${esc(holName(y, mo, +sd))}</span>` : se.n ? `<span class="sub">${esc(se.n)}</span>` : ''}</section>` : `<p class="hint daydet">Touchez un jour pour voir le détail · glissez pour changer de mois.</p>`;
   return `<main id="calmain" data-swipe="cal">
     ${navHead('data-cal', keys, k, label(k), `<span class="sub">${eur(m.ca)} · ${plur(m.nb, 'dossier')}</span>`)}
     ${m.fromRecap ? '<p class="hint">Détail jour par jour non disponible pour ce mois (total seulement).</p>' : ''}
