@@ -787,6 +787,20 @@ function missionsHtml(se) {
   return (se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>';
 }
 
+// ---- CA par ville ----
+function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
+function villesHtml(keys, titre) {
+  const ms = missionsOf(keys);
+  if (!ms.length) return `<p class="hint" style="text-align:center">Pas de détail de missions pour ${titre}.</p>`;
+  const map = {}; let tot = 0;
+  ms.forEach((x) => { const v = +x.v || 0, k = x.ville ? VILLE(x.ville) : 'Non renseignée'; const o = map[k] || (map[k] = { ca: 0, n: 0 }); o.ca += v; o.n++; tot += v; });
+  const rows = Object.entries(map).map(([k, o]) => ({ k, ...o })).sort((a, b) => b.ca - a.ca), top = rows.slice(0, 10), hi = Math.max(1, ...top.map((r) => r.ca));
+  return `<div class="stats"><section class="card st"><div class="row"><b>CA par ville</b><span class="sub">${titre}</span></div>
+    ${top.map((r) => `<div class="hb"><div class="row"><span class="hbl">${esc(r.k)} <small>${plur(r.n, 'dossier')}</small></span><b class="nw">${eur(r.ca, 0)} <small>${tot ? Math.round(r.ca / tot * 100) : 0} %</small></b></div><div class="hbar"><i style="width:${(r.ca / hi * 100).toFixed(1)}%"></i></div></div>`).join('')}
+    ${rows.length > top.length ? `<span class="sub">+ ${plur(rows.length - top.length, 'autre ville')} : ${eur(rows.slice(top.length).reduce((a, r) => a + r.ca, 0), 0)}</span>` : ''}
+  </section></div>`;
+}
+
 function calSwipe(v) {
   const el = v.querySelector('[data-swipe]'); if (!el) return;
   const mode = el.dataset.swipe;
@@ -921,6 +935,7 @@ function vCurves() {
       ${sers}${anyPlan ? '<span class="hint">Orange estompé : missions à venir</span>' : ''}
     </section>
     ${det}
+    ${villesHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y)}
   </main>`;
 }
 
