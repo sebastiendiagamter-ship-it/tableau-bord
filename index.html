@@ -108,6 +108,10 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .ser:hover{color:var(--ink)}
 .ser:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
 .ln{width:16px;height:0;display:inline-block}
+.chead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 4px 10px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.ckpi{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ckpi b{font-size:17px;font-weight:800;white-space:nowrap}
+.ckpi .sub{font-size:11px}
 /* ---- tablette ---- */
 @media (min-width:600px){
   #app{max-width:760px}
@@ -136,7 +140,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   main>.calcard{grid-column:1}
   main>.daydet{grid-column:2}
   main>.ch1{grid-column:1;grid-row:span 2}
-  main>.det,main>.grid3{grid-column:2}
+  main>.det{grid-column:2}
+  .ckpi b{font-size:20px}
   main>.det{position:sticky;top:76px}
   main.narrow{display:flex;max-width:780px;width:100%;margin:0 auto}
   .big{font-size:60px}
@@ -567,19 +572,21 @@ function vCurves() {
   }
 
   const tCa = ca.reduce((a, b) => a + b, 0), tNb = nb.reduce((a, b) => a + b, 0), tObj = obj.reduce((a, b) => a + (b || 0), 0);
-  const future = y > n.y;
-  const cards = future
-    ? `<section class="card"><span class="lab">Planifié</span><b style="font-size:16px">${eur(tCa, 0)}</b></section><section class="card"><span class="lab">Dossiers</span><b style="font-size:16px">${tNb}</b></section><section class="card"><span class="lab">Objectif ${y}</span><b style="font-size:16px">${tObj ? eur(tObj, 0) : '—'}</b></section>`
-    : `<section class="card"><span class="lab">CA TTC</span><b style="font-size:16px">${eur(tCa, 0)}</b></section><section class="card"><span class="lab">Dossiers</span><b style="font-size:16px">${tNb}</b></section><section class="card"><span class="lab">Objectif</span><b style="font-size:16px">${tObj ? Math.round(tCa / tObj * 100) + ' %' : '—'}</b>${tObj ? `<span class="sub">${eur(tObj, 0)}</span>` : ''}</section>`;
+  const future = y > n.y, pcY = tObj ? Math.round(tCa / tObj * 100) : null;
+  const kpis = `<div class="chead">
+      <div class="ckpi"><span class="lab">${future ? 'Planifié' : 'CA TTC'} ${y}</span><b>${eur(tCa, 0)}</b></div>
+      <div class="ckpi"><span class="lab">Dossiers</span><b>${tNb}</b></div>
+      <div class="ckpi"><span class="lab">Objectif ${y}</span><b>${tObj ? (future ? eur(tObj, 0) : pcY + '\u00a0%') : '—'}</b>${tObj && !future ? `<span class="sub">de ${eur(tObj, 0)}</span>` : ''}</div>
+    </div>`;
   return `<div class="years" style="--n:${years.length}" role="tablist" aria-label="Choix de l'année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-year="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
   <main>
     <section class="card ch1" style="padding:14px 10px 10px;gap:8px">
+      ${kpis}
       <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
       ${sers}${anyPlan ? '<span class="hint">Orange clair : missions à venir</span>' : ''}
     </section>
     ${det}
-    <div class="grid3">${cards}</div>
   </main>`;
 }
 
