@@ -38,6 +38,17 @@ button,input{font-family:inherit}
 header.top{background:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;gap:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--or);position:sticky;top:0;z-index:5}
 header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-position:left center;display:block;flex:0 1 auto;min-width:0}
 .nw{white-space:nowrap}
+#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:600;color:var(--mut);background:var(--bg);transition:height .22s ease}
+#ptr.drag{transition:none}
+#ptr .ptr-ic{transition:transform .2s ease;flex:0 0 auto}
+#ptr.ready{color:var(--ord)}#ptr.ready .ptr-ic{transform:rotate(180deg)}
+#ptr.busy{color:var(--ord)}#ptr.busy .ptr-ic{animation:ptrspin .8s linear infinite}
+#ptr.busy .ptr-ic path,#ptr.done .ptr-ic{display:none}
+#ptr.busy .ptr-ic{border:2px solid #F3D3BF;border-top-color:var(--ord);border-radius:50%;width:16px;height:16px}
+#ptr.done{color:var(--ok)}#ptr.done.ko{color:var(--bad)}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+#updated{cursor:pointer}
+@media (prefers-reduced-motion:reduce){#ptr,#ptr .ptr-ic{transition:none}#ptr.busy .ptr-ic{animation:none}}
 .sync{display:block;font-size:10px;color:var(--mut)}.sync.ko{color:var(--bad)}
 .upd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:11px;line-height:1.35;color:var(--mut);flex:0 1 auto;min-width:0}
 .upd b{color:var(--ink);font-size:12px}
@@ -280,13 +291,13 @@ function hdr() {
   if (LIVE.at) el.innerHTML = 'Agenda lu <span class="nw">' + fdate(LIVE.at) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Actualisation…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Pas de connexion</span>' : '');
   else el.innerHTML = 'Mis à jour <span class="nw">' + fdate(D.generatedAt) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Lecture de l’agenda…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Agenda injoignable</span>' : '');
 }
-async function goLive() {
+async function goLive(force) {
   const c = liveCfg(); if (!c || LIVE.state === 'loading') return;
-  if (Date.now() - LIVE.last < 30000) return;
+  if (!force && Date.now() - LIVE.last < 30000) return;
   LIVE.state = 'loading'; LIVE.last = Date.now(); hdr();
   try {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
+    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + (force ? '&frais=1' : '') + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
     clearTimeout(tm);
     const j = await r.json();
     if (!j || !j.ok || !j.months) throw new Error('réponse invalide');
@@ -312,6 +323,44 @@ function mergeLive(j) {
   });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D) goLive(); });
+// ---- tirer vers le bas pour actualiser (et clic sur « Agenda lu… » sur ordinateur) ----
+const PTR = document.createElement('div');
+PTR.id = 'ptr'; PTR.setAttribute('aria-live', 'polite');
+PTR.innerHTML = '<svg class="ptr-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="ptr-tx"></span>';
+document.querySelector('header.top').after(PTR);
+const ptrTxt = (t) => { PTR.querySelector('.ptr-tx').textContent = t; };
+const ptrReset = () => { PTR.className = ''; PTR.style.height = '0px'; };
+async function refresh() {
+  if (!D) return;
+  PTR.className = 'busy'; PTR.style.height = '44px'; ptrTxt('Lecture de l’agenda…');
+  if (!liveCfg()) { location.reload(); return; }
+  await goLive(true);
+  ptrTxt(LIVE.state === 'ok' ? 'À jour' : 'Pas de connexion');
+  PTR.className = LIVE.state === 'ok' ? 'done' : 'done ko';
+  setTimeout(ptrReset, 1100);
+}
+let ptrY = null, ptrX = 0, ptrD = 0, ptrOn = false;
+document.addEventListener('touchstart', (e) => {
+  ptrOn = false; ptrD = 0;
+  ptrY = D && !document.getElementById('app').classList.contains('hidden') && window.scrollY <= 0 && e.touches.length === 1 && PTR.className !== 'busy' ? e.touches[0].clientY : null;
+  if (ptrY !== null) ptrX = e.touches[0].clientX;
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (ptrY === null) return;
+  const d = e.touches[0].clientY - ptrY, dx = Math.abs(e.touches[0].clientX - ptrX);
+  if (!ptrOn && (d < 8 || dx > d)) { if (d < 0 || dx > 12) ptrY = null; return; }
+  ptrOn = true; ptrD = Math.max(0, Math.min(d, 150));
+  PTR.className = 'drag' + (ptrD > 80 ? ' ready' : '');
+  PTR.style.height = Math.round(ptrD * 0.5) + 'px';
+  ptrTxt(ptrD > 80 ? 'Relâcher pour actualiser' : 'Tirer pour actualiser');
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (ptrY === null) return;
+  ptrY = null;
+  if (ptrOn && ptrD > 80) refresh(); else if (ptrOn) ptrReset();
+  ptrOn = false;
+}, { passive: true });
+document.getElementById('updated').addEventListener('click', refresh);
 let rsz = null, lastW = window.innerWidth;
 window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
 
