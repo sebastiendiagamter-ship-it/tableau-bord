@@ -82,7 +82,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .nav-btn{width:44px;height:44px;border:none;background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
 .mtitle{display:flex;flex-direction:column;align-items:center}
 .mtitle b{font-size:20px;font-weight:800}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 40px;gap:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 50px;gap:4px}
 .wk{height:56px;border-radius:10px;background:var(--dayb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:800;color:var(--ord);line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
 .wk.done{background:var(--ord);color:#fff}
 .wk.todo{background:var(--todo);color:var(--todoink)}
@@ -97,8 +97,8 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px;margin-left:-1px}
 .dow{font-size:11px;color:var(--mut);font-weight:600;text-align:center;padding-bottom:4px}
 .day{height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--dayb);border:none;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:0}
-.day small{font-size:10px;font-weight:600;white-space:nowrap}
-@media (max-width:360px){.day small{font-size:9px}.day small .eu{display:none}}
+.day small{font-size:10px;font-weight:600}
+.fit{display:block;width:100%;padding:0 2px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums}
 .line-item b span{white-space:nowrap}
 .day.we{background:var(--we);color:var(--mut)}
 .day.done{background:var(--ord);color:#fff}
@@ -154,7 +154,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 @media (min-width:600px){
   #app{max-width:760px}
   .day{height:64px;font-size:14px}.day small{font-size:11px}
-  .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 56px}
+  .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 66px}
   .wk{font-size:12px;height:64px}
   nav.tabs{left:50%;right:auto;width:min(100%,760px);transform:translateX(-50%)}
 }
@@ -190,8 +190,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   .val{font-size:26px}
   .card{padding:18px}
   .day{height:76px;font-size:16px}.day small{font-size:12px}
-  .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 70px;gap:6px}
-  .wk{font-size:13px;flex-direction:row;gap:2px;height:76px}
+  .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 92px;gap:6px}
+  .wk{font-size:14px;height:76px}
   .hint{font-size:13px}
 }
 </style>
@@ -417,7 +417,7 @@ document.addEventListener('touchend', () => {
 }, { passive: true });
 document.getElementById('updated').addEventListener('click', refresh);
 let rsz = null, lastW = window.innerWidth;
-window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
+window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'cal') fitText(document.getElementById('view')); if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
 
 function pal() {
   const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue('--' + n).trim();
@@ -443,6 +443,7 @@ function render() {
   });
   v.querySelectorAll('[data-cm]').forEach((b) => b.onclick = () => { const i = +b.dataset.cm; state.cm = state.cm === i ? null : i; render(); });
   calSwipe(v);
+  fitText(v);
   if (state.tab === 'set') bindSet(v);
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
@@ -588,7 +589,7 @@ function vCal() {
   let cells = '', wk = 0, wkd = 0, col = 0;
   const flush = () => {
     const c = !wk ? ' z' : wkd >= wk - 0.005 ? ' done' : wkd > 0.005 ? ' mix' : ' todo';
-    cells += `<span class="wk${c}"${wk ? ` aria-label="Total de la semaine : ${eur(wk)}${c === ' mix' ? ', dont ' + eur(wkd) + ' fait' : ''}"` : ''}>${wk ? fnum(wk) + '<small>€</small>' : '<span aria-hidden="true">—</span>'}</span>`; wk = 0; wkd = 0; col = 0;
+    cells += `<span class="wk${c}"${wk ? ` aria-label="Total de la semaine : ${eur(wk)}${c === ' mix' ? ', dont ' + eur(wkd) + ' fait' : ''}"` : ''}>${wk ? `<span class="fit">${fnum(wk)}\u00a0€</span>` : '<span aria-hidden="true">—</span>'}</span>`; wk = 0; wkd = 0; col = 0;
   };
   for (let j = 0; j < first; j++) { cells += '<span class="day empty"></span>'; col++; }
   for (let d = 1; d <= nd; d++) {
@@ -598,7 +599,7 @@ function vCal() {
     if (isHol(e.n)) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo');
     if (iso === today) cls += ' today';
     if (String(d) === state.calDay) cls += ' sel';
-    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small>${amt ? fnum(amt) + '<span class="eu">\u00a0€</span>' : (isHol(e.n) ? 'férié' : (iso === today ? 'auj.' : ''))}</small></button>`;
+    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small class="fit">${amt ? fnum(amt) + '\u00a0€' : (isHol(e.n) ? 'férié' : (iso === today ? 'auj.' : ''))}</small></button>`;
     col++; if (col === 7) flush();
   }
   if (col) { for (; col < 7;) { cells += '<span class="day empty"></span>'; col++; } flush(); }
@@ -617,6 +618,19 @@ function vCal() {
     ${det}
     <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
   </main>`;
+}
+// Réduit la police des montants pour qu'ils tiennent sur une ligne ; même taille pour tous les jours, et pour toutes les semaines
+function fitText(root) {
+  [root.querySelectorAll('.day .fit'), root.querySelectorAll('.wk .fit')].forEach((els) => {
+    let min = Infinity;
+    els.forEach((el) => {
+      el.style.fontSize = '';
+      let fs = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 0.5 && fs > 6.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+      if (el.textContent.trim()) min = Math.min(min, fs);
+    });
+    if (min < Infinity) els.forEach((el) => { el.style.fontSize = min + 'px'; });
+  });
 }
 function calSwipe(v) {
   const el = v.querySelector('#calmain'); if (!el) return;
