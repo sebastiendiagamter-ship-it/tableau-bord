@@ -38,17 +38,17 @@ button,input{font-family:inherit}
 header.top{background:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;gap:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--or);position:sticky;top:0;z-index:5}
 header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-position:left center;display:block;flex:0 1 auto;min-width:0}
 .nw{white-space:nowrap}
-#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:600;color:var(--mut);background:var(--bg);transition:height .22s ease}
+#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut);background:var(--bg);transition:height .22s ease}
 #ptr.drag{transition:none}
-#ptr .ptr-ic{transition:transform .2s ease;flex:0 0 auto}
-#ptr.ready{color:var(--ord)}#ptr.ready .ptr-ic{transform:rotate(180deg)}
-#ptr.busy{color:var(--ord)}#ptr.busy .ptr-ic{animation:ptrspin .8s linear infinite}
-#ptr.busy .ptr-ic path,#ptr.done .ptr-ic{display:none}
-#ptr.busy .ptr-ic{border:2px solid #F3D3BF;border-top-color:var(--ord);border-radius:50%;width:16px;height:16px}
+#ptr .spin{width:28px;height:28px;flex:0 0 auto}
+#ptr .spin rect{fill:#8E8E93}
+#ptr.busy .spin{animation:ptrspin .9s steps(12) infinite}
+#ptr .ptr-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ptr.done .spin{display:none}#ptr.done .ptr-tx{position:static;width:auto;height:auto;clip:auto}
 #ptr.done{color:var(--ok)}#ptr.done.ko{color:var(--bad)}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 #updated{cursor:pointer}
-@media (prefers-reduced-motion:reduce){#ptr,#ptr .ptr-ic{transition:none}#ptr.busy .ptr-ic{animation:none}}
+@media (prefers-reduced-motion:reduce){#ptr{transition:none}#ptr.busy .spin{animation-duration:2.4s}}
 .sync{display:block;font-size:10px;color:var(--mut)}.sync.ko{color:var(--bad)}
 .upd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:11px;line-height:1.35;color:var(--mut);flex:0 1 auto;min-width:0}
 .upd b{color:var(--ink);font-size:12px}
@@ -326,13 +326,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && D)
 // ---- tirer vers le bas pour actualiser (et clic sur « Agenda lu… » sur ordinateur) ----
 const PTR = document.createElement('div');
 PTR.id = 'ptr'; PTR.setAttribute('aria-live', 'polite');
-PTR.innerHTML = '<svg class="ptr-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="ptr-tx"></span>';
+PTR.innerHTML = '<svg class="spin" viewBox="0 0 28 28" aria-hidden="true">' + Array.from({ length: 12 }, (_, i) => `<rect x="12.75" y="2" width="2.5" height="7" rx="1.25" transform="rotate(${i * 30} 14 14)"/>`).join('') + '</svg><span class="ptr-tx"></span>';
+const SPK = PTR.querySelectorAll('.spin rect');
+// n branches visibles pendant qu'on tire ; null = roue complète avec traîne (chargement)
+const ptrSpokes = (n) => SPK.forEach((r, i) => { r.style.opacity = n === null ? (0.22 + 0.78 * i / 11).toFixed(2) : (i < n ? '0.55' : '0'); });
 document.querySelector('header.top').after(PTR);
 const ptrTxt = (t) => { PTR.querySelector('.ptr-tx').textContent = t; };
 const ptrReset = () => { PTR.className = ''; PTR.style.height = '0px'; };
 async function refresh() {
   if (!D) return;
-  PTR.className = 'busy'; PTR.style.height = '44px'; ptrTxt('Lecture de l’agenda…');
+  PTR.className = 'busy'; PTR.style.height = '52px'; ptrSpokes(null); ptrTxt('Lecture de l’agenda…');
   if (!liveCfg()) { location.reload(); return; }
   await goLive(true);
   ptrTxt(LIVE.state === 'ok' ? 'À jour' : 'Pas de connexion');
@@ -351,7 +354,8 @@ document.addEventListener('touchmove', (e) => {
   if (!ptrOn && (d < 8 || dx > d)) { if (d < 0 || dx > 12) ptrY = null; return; }
   ptrOn = true; ptrD = Math.max(0, Math.min(d, 150));
   PTR.className = 'drag' + (ptrD > 80 ? ' ready' : '');
-  PTR.style.height = Math.round(ptrD * 0.5) + 'px';
+  PTR.style.height = Math.round(Math.min(ptrD, 110) * 0.55) + 'px';
+  ptrSpokes(Math.min(12, Math.ceil(ptrD / 80 * 12)));
   ptrTxt(ptrD > 80 ? 'Relâcher pour actualiser' : 'Tirer pour actualiser');
 }, { passive: true });
 document.addEventListener('touchend', () => {
