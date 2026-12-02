@@ -82,6 +82,10 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .nav-btn{width:44px;height:44px;border:none;background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
 .mtitle{display:flex;flex-direction:column;align-items:center}
 .mtitle b{font-size:20px;font-weight:800}
+.mtitle .sub{font-size:13px}
+.tlink{border:none;background:none;color:var(--ord);font-size:13px;font-weight:700;padding:2px 8px;min-height:28px;cursor:pointer}
+.mhead.in .nav-btn{background:var(--dayb)}
+.mhead.in .mtitle b{font-size:18px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 50px;gap:4px}
 .wk{height:56px;border-radius:10px;background:var(--dayb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:800;color:var(--ord);line-height:1.15;text-align:center;font-variant-numeric:tabular-nums}
 .wk.done{background:var(--ord);color:#fff}
@@ -483,6 +487,15 @@ function compare(k) {
   return { evol: null, sub: prevFull ? 'tout ' + MOIS[mo - 1] + ' ' + (y - 1) + '\u00a0: ' + eur(prevFull, 0) : 'pas de donnée', note: 'mois en cours' };
 }
 
+// En-tête « ‹ Décembre 2026 › » commun à l'accueil, au calendrier, aux courbes et aux réglages
+function navHead(attr, list, cur, title, sub, fem, extra) {
+  const i = list.indexOf(cur), w = fem ? ['Année précédente', 'Année suivante'] : ['Mois précédent', 'Mois suivant'];
+  return `<div class="mhead${extra || ''}">
+      <button class="nav-btn" aria-label="${w[0]}" ${i > 0 ? `${attr}="${list[i - 1]}"` : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="mtitle"><b>${title}</b>${sub || ''}</div>
+      <button class="nav-btn" aria-label="${w[1]}" ${i >= 0 && i < list.length - 1 ? `${attr}="${list[i + 1]}"` : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>`;
+}
 function vHome() {
   const keys = Object.keys(D.months), k = state.month, m = D.months[k];
   const pct = m.obj ? m.ca / m.obj * 100 : null;
@@ -497,10 +510,12 @@ function vHome() {
     } else if (st === 'future') pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à planifier</b><span>${m.nb ? plur(m.nb, 'dossier') + ' déjà au planning' : 'Aucun dossier au planning'}</span></div>` : `<div class="pace ok"><b>Objectif déjà couvert</b><span>par le planning</span></div>`;
     else pace = `<div class="pace ${rest <= 0 ? 'ok' : 'ko'}"><b>${rest <= 0 ? 'Objectif dépassé' : 'Objectif manqué'}</b><span>${rest <= 0 ? '+' : '−'} ${eur(Math.abs(rest), 0)}</span></div>`;
   }
-  return `<div class="chips" role="tablist" aria-label="Choix du mois">${keys.map((x) => `<button class="chip${x === k ? ' on' : ''}" role="tab" aria-selected="${x === k}" data-month="${x}">${label(x, true)}</button>`).join('')}</div>
-  <main>
+  const cur = nowParts().key;
+  const sub = k === cur ? '<span class="sub">Mois en cours</span>' : keys.includes(cur) ? `<button class="tlink" data-month="${cur}">Revenir à ${MOIS[+cur.slice(5) - 1]}</button>` : '';
+  return `<main data-swipe="home">
+    ${navHead('data-month', keys, k, label(k), sub)}
     <section class="card hero">
-      <div class="row"><b style="font-size:15px">${label(k)}</b><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
+      <div class="row"><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
       <span class="big">${eur(m.ca)}</span>
       ${m.obj ? `<div class="bar"><div style="width:${Math.min(pct, 100).toFixed(1)}%"></div></div>
       <div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
@@ -607,12 +622,8 @@ function vCal() {
   const det = sd ? `<section class="card daydet" style="gap:6px"><b style="font-size:14px">${JLONG[new Date(y, mo - 1, +sd).getDay()]} ${sd === '1' ? '1er' : sd} ${MOIS[mo - 1]}</b>
       ${(se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>'}
       ${se.n ? `<span class="sub">${esc(se.n)}</span>` : ''}</section>` : `<p class="hint daydet">Touchez un jour pour voir le détail · glissez pour changer de mois.</p>`;
-  return `<main id="calmain">
-    <div class="mhead">
-      <button class="nav-btn" aria-label="Mois précédent" ${i > 0 ? `data-cal="${keys[i - 1]}"` : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <div class="mtitle"><b>${label(k)}</b><span class="sub" style="font-size:13px">${eur(m.ca)} · ${plur(m.nb, 'dossier')}</span></div>
-      <button class="nav-btn" aria-label="Mois suivant" ${i < keys.length - 1 ? `data-cal="${keys[i + 1]}"` : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    </div>
+  return `<main id="calmain" data-swipe="cal">
+    ${navHead('data-cal', keys, k, label(k), `<span class="sub">${eur(m.ca)} · ${plur(m.nb, 'dossier')}</span>`)}
     ${m.fromRecap ? '<p class="hint">Détail jour par jour non disponible pour ce mois (total seulement).</p>' : ''}
     <section class="card calcard" style="padding:12px 8px 12px 12px"><div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span class="dow">${x}</span>`).join('')}<span class="dow">Sem.</span>${cells}</div></section>
     ${det}
@@ -633,15 +644,24 @@ function fitText(root) {
   });
 }
 function calSwipe(v) {
-  const el = v.querySelector('#calmain'); if (!el) return;
+  const el = v.querySelector('[data-swipe]'); if (!el) return;
+  const mode = el.dataset.swipe;
   let sx = null, sy = null;
   el.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchend', (e) => {
     if (sx === null) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-    const keys = Object.keys(D.months), i = keys.indexOf(state.calMonth), j = dx < 0 ? i + 1 : i - 1;
-    if (j >= 0 && j < keys.length) { state.calMonth = keys[j]; state.calDay = null; render(); }
+    const step = dx < 0 ? 1 : -1;
+    if (mode === 'curves') {
+      const ys = [...new Set(Object.keys(D.months).map((k) => +k.slice(0, 4)))], cy = state.year && ys.includes(state.year) ? state.year : ys[ys.length - 1], j = ys.indexOf(cy) + step;
+      if (j >= 0 && j < ys.length) { state.year = ys[j]; state.cm = null; render(); }
+      return;
+    }
+    const keys = Object.keys(D.months), cur = mode === 'home' ? state.month : state.calMonth, j = keys.indexOf(cur) + step;
+    if (j < 0 || j >= keys.length) return;
+    if (mode === 'home') state.month = keys[j]; else { state.calMonth = keys[j]; state.calDay = null; }
+    render();
   }, { passive: true });
 }
 
@@ -747,8 +767,9 @@ function vCurves() {
       <div class="ckpi"><span class="lab">Dossiers</span><b>${tNb}</b></div>
       <div class="ckpi"><span class="lab">Objectif ${y}</span><b>${tObj ? (future ? eur(tObj, 0) : pcY + '\u00a0%') : '—'}</b>${tObj && !future ? `<span class="sub">de ${eur(tObj, 0)}</span>` : ''}</div>
     </div>`;
-  return `<div class="years" style="--n:${years.length}" role="tablist" aria-label="Choix de l'année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-year="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
-  <main class="curves">
+  const ysub = y === n.y ? '<span class="sub">Année en cours</span>' : years.includes(n.y) ? `<button class="tlink" data-year="${n.y}">Revenir à ${n.y}</button>` : '';
+  return `<main class="curves" data-swipe="curves">
+    ${navHead('data-year', years, y, String(y), ysub, true)}
     <section class="card ch1" style="padding:14px 10px 10px;gap:8px">
       ${kpis}
       <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
@@ -801,7 +822,7 @@ function vSet() {
   return `<main class="narrow"><h2>Réglages</h2>
     <section class="card" style="gap:10px">
       <div class="row"><b style="font-size:16px">Objectifs</b><span class="sub">CA TTC par mois</span></div>
-      <div class="chips" style="padding:0;background:none" role="tablist" aria-label="Année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-sy="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
+      ${navHead('data-sy', years, y, String(y), '', true, ' in')}
       <span class="lab">Objectif annuel ${y}</span>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span class="inpw"><input class="inp" id="oyear" inputmode="decimal" autocomplete="off" value="${esc(SETD.annual)}" placeholder="ex. 120000" aria-label="Objectif annuel ${y}"></span><button class="btn2" data-dist>Répartir</button></div>
       <div class="seg" role="radiogroup" aria-label="Répartition">${[['saison', 'Selon la saisonnalité'], ['egal', 'Mois égaux']].map(([k, l]) => `<button role="radio" aria-checked="${SETD.rep === k}" class="${SETD.rep === k ? 'on' : ''}" data-rep="${k}">${l}</button>`).join('')}</div>
