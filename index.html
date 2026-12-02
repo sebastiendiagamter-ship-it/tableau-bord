@@ -16,10 +16,10 @@
 <style>
 :root{color-scheme:light;--or:#E2600C;--ord:#E2600C;--bg:#F6F4F1;--card:#FFFFFF;--surf:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6;
 --bd:#E6E0DA;--bd2:#EADFD6;--track:#F3E3D9;--soft:#FDF1E9;--okbg:#E8F5EC;--okink:#1E5B34;--kobg:#FDECEA;--we:#EDE8E3;--dayb:#F6F4F1;--todo:#F7D9C8;--todoink:#7A2E0B;--hol:#E5484D;
---grid:#EEE8E2;--axis:#8A847E;--selbg:#FBEADF;--plan:#F5BE9C;--prev:#A6A6A6;--cum:#8A3A0A;--cprev:#8C8C8C;--obj:#B42318;--sbar:#F3EEE9;--sbarlo:#E9A27D;--seroff:#BDB6B0;--hover:#F8F4F0;--frame:#ECE6E0;--spk:#8E8E93}
+--grid:#EEE8E2;--axis:#8A847E;--selbg:#FBEADF;--plan:#F5BE9C;--prev:#A6A6A6;--cum:#8A3A0A;--cprev:#8C8C8C;--obj:#B42318;--sbar:#F3EEE9;--sbarlo:#E9A27D;--seroff:#BDB6B0;--hover:#F8F4F0;--frame:#ECE6E0;--spk:#8E8E93;--offbg:#DCEBFC;--offink:#1F5FAD}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0B0B0C;--card:#1C1C1E;--surf:#161617;--ink:#F2F2F7;--mut:#A1A1A6;--line:#2C2C2E;--ok:#4CC38A;--bad:#FF6961;--blue:#64A8F5;--grey:#6E6E73;
 --bd:#2C2C2E;--bd2:#3A3A3C;--track:#3A2A21;--soft:#2B1E15;--okbg:#12281B;--okink:#6FD39A;--kobg:#36191A;--we:#222224;--dayb:#2A2A2C;--todo:#5A2E16;--todoink:#FFD2B8;--hol:#D93F44;
---grid:#2C2C2E;--axis:#8E8E93;--selbg:#3A2416;--plan:#7A3B1A;--prev:#5E5E62;--cum:#F2A272;--cprev:#A1A1A6;--obj:#FF6961;--sbar:#2C2C2E;--sbarlo:#9A5530;--seroff:#5E5E62;--hover:#2C2C2E;--frame:#2C2C2E;--spk:#8E8E93}
+--grid:#2C2C2E;--axis:#8E8E93;--selbg:#3A2416;--plan:#7A3B1A;--prev:#5E5E62;--cum:#F2A272;--cprev:#A1A1A6;--obj:#FF6961;--sbar:#2C2C2E;--sbarlo:#9A5530;--seroff:#5E5E62;--hover:#2C2C2E;--frame:#2C2C2E;--spk:#8E8E93;--offbg:#1B2B40;--offink:#8DBDF5}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
 #app,[data-swipe]{touch-action:pan-y pinch-zoom}
@@ -112,6 +112,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .day.done{background:var(--ord);color:#fff}
 .day.todo{background:var(--todo);color:var(--todoink)}
 .day.hol{background:var(--hol);color:#fff}
+.day.off{background:var(--offbg);color:var(--offink)}
 .day.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .day.empty{background:transparent;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
@@ -151,6 +152,27 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .btn2{min-height:44px;border:1.5px solid var(--ord);border-radius:12px;background:none;color:var(--ord);font-size:15px;font-weight:700;cursor:pointer;padding:0 14px}
 .btn.sm{height:48px;font-size:15px}
 .msg{font-size:13px;font-weight:600;min-height:18px}.msg.ok{color:var(--ok)}.msg.ko{color:var(--bad)}.msg.wait{color:var(--mut)}
+.mis{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mis:last-of-type{border-bottom:none}
+.mis .row b{font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tags span{font-size:11px;font-weight:600;background:var(--soft);color:var(--ord);border-radius:6px;padding:2px 7px}
+.stats{display:flex;flex-direction:column;gap:12px}
+.st{gap:8px}
+.hb{display:flex;flex-direction:column;gap:3px}
+.hb .row{font-size:13px}.hb small{font-size:11px;color:var(--mut);font-weight:500}
+.hbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar{height:7px;background:var(--line);border-radius:4px;overflow:hidden}.hbar i{display:block;height:7px;background:var(--or);border-radius:4px}
+.cg{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.cg:last-child{border-bottom:none}
+.cg div{flex:1;min-width:0;display:flex;flex-direction:column}.cg b{font-size:14px}
+.cg button{border:none;background:none;color:var(--bad);font-size:13px;font-weight:700;cursor:pointer;min-height:36px;padding:0 4px}
+.inp.txt{text-align:left;padding:0 10px}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dates label{display:flex;flex-direction:column;gap:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);gap:12px}
+.modal img{max-width:100%;max-height:calc(100dvh - 160px);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.modal .btn{padding:0 22px}.modal .btn2{background:#fff}
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
@@ -202,6 +224,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
   main.setmain{display:flex;flex-direction:column;align-items:stretch;max-width:1040px;width:100%;margin:0 auto}
   .setgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
   .setgrid .slist{position:sticky;top:76px}
@@ -388,7 +411,7 @@ function mergeLive(j) {
     const m = D.months[k] || (D.months[k] = { ca: 0, nb: 0, real: 0, realNb: 0, days: {}, obj: null, prevCa: null });
     const days = {};
     Object.entries(m.days || {}).forEach(([d, e]) => { if (e.n) days[d] = { n: e.n }; });
-    Object.entries(lm.days || {}).forEach(([d, e]) => { const v = (e.v || []).map(Number).filter((x) => x > 0); if (v.length) days[d] = Object.assign(days[d] || {}, { v }); });
+    Object.entries(lm.days || {}).forEach(([d, e]) => { const v = (e.v || []).map(Number).filter((x) => x > 0); if (v.length) days[d] = Object.assign(days[d] || {}, { v, m: Array.isArray(e.m) ? e.m : null }); });
     let ca = 0, nb = 0, real = 0, realNb = 0;
     Object.entries(days).forEach(([d, e]) => {
       const t = (e.v || []).reduce((a, b) => a + b, 0), n = (e.v || []).length;
@@ -471,6 +494,7 @@ function render() {
   calSwipe(v);
   fitText(v);
   if (state.tab === 'set') bindSet(v);
+  v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
@@ -486,7 +510,19 @@ function holidays(y) {
   HOL[y] = new Set(['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25', plus(1), plus(39), plus(50)]);
   return HOL[y];
 }
-function isWorkDay(y, mo, d) { const wd = new Date(y, mo - 1, d).getDay(); return wd !== 0 && wd !== 6 && !holidays(y).has(`${mo}-${d}`); }
+// Congés saisis dans Réglages : jours exclus des jours ouvrés (rythme, prorata, atterrissage)
+let OFF = { src: null, set: new Set() };
+function congeSet() {
+  const c = (REG && REG.conges) || [];
+  if (OFF.src !== c) {
+    const st = new Set();
+    c.forEach((p) => { for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) st.add(`${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`); });
+    OFF = { src: c, set: st };
+  }
+  return OFF.set;
+}
+const isConge = (y, mo, d) => congeSet().has(`${y}-${pad2(mo)}-${pad2(d)}`);
+function isWorkDay(y, mo, d) { const wd = new Date(y, mo - 1, d).getDay(); return wd !== 0 && wd !== 6 && !holidays(y).has(`${mo}-${d}`) && !isConge(y, mo, d); }
 function workDaysAfter(y, mo, d) { const nd = new Date(y, mo, 0).getDate(); let n = 0; for (let x = d + 1; x <= nd; x++) if (isWorkDay(y, mo, x)) n++; return n; }
 function nice(v) { const st = [500, 1000, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 30000, 40000, 50000]; const q = v / 4; return (st.find((x) => x >= q) || Math.ceil(q / 10000) * 10000) * 4; }
 const prevKey = (k) => `${+k.slice(0, 4) - 1}${k.slice(4)}`;
@@ -550,6 +586,7 @@ function vHome() {
       <section class="card"><span class="lab">vs année précédente</span><span class="val" style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</span><span class="sub">${cmp.note ? cmp.note.replace(/^./, (c) => c.toUpperCase()) + '<br>' : ''}${cmp.sub}</span></section>
     </div>
     ${yearCard(k)}
+    <button class="btn2" data-recap="${k}" style="align-self:center;padding:0 22px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager le récap de ${MOIS[mo - 1]}</button>
   </main>`;
 }
 // Atterrissage : réalisé + max(déjà planifié, rythme habituel) sur les jours ouvrés restants.
@@ -633,23 +670,24 @@ function vCal() {
     const e = m.days[d] || {}, wd = (first + d - 1) % 7, iso = `${k}-${String(d).padStart(2, '0')}`;
     const amt = (e.v || []).reduce((a, b) => a + b, 0); wk += amt; if (iso < today) wkd += amt;
     let cls = 'day' + (wd >= 5 ? ' we' : '');
-    if (isHol(e.n)) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo');
+    const off = !amt && !isHol(e.n) && isConge(y, mo, d);
+    if (isHol(e.n)) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo'); else if (off) cls = 'day off';
     if (iso === today) cls += ' today';
     if (String(d) === state.calDay) cls += ' sel';
-    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (isHol(e.n) ? 'férié' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
+    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (isHol(e.n) ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
     col++; if (col === 7) flush();
   }
   if (col) { for (; col < 7;) { cells += '<span class="day empty"></span>'; col++; } flush(); }
   const sd = state.calDay, se = sd ? (m.days[sd] || {}) : null;
   const det = sd ? `<section class="card daydet" style="gap:6px"><b style="font-size:14px">${JLONG[new Date(y, mo - 1, +sd).getDay()]} ${sd === '1' ? '1er' : sd} ${MOIS[mo - 1]}</b>
-      ${(se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>'}
+      ${missionsHtml(se)}
       ${se.n ? `<span class="sub">${esc(se.n)}</span>` : ''}</section>` : `<p class="hint daydet">Touchez un jour pour voir le détail · glissez pour changer de mois.</p>`;
   return `<main id="calmain" data-swipe="cal">
     ${navHead('data-cal', keys, k, label(k), `<span class="sub">${eur(m.ca)} · ${plur(m.nb, 'dossier')}</span>`)}
     ${m.fromRecap ? '<p class="hint">Détail jour par jour non disponible pour ce mois (total seulement).</p>' : ''}
     <section class="card calcard" style="padding:12px 8px 12px 12px"><div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span class="dow">${x}</span>`).join('')}<span class="dow">Sem.</span>${cells}</div></section>
     ${det}
-    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--offbg)"></i>Congé</span><span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
   </main>`;
 }
 // Réduit la police des montants pour qu'ils tiennent sur une ligne ; même taille pour tous les jours, et pour toutes les semaines
@@ -668,6 +706,135 @@ function fitText(root) {
     if (min < Infinity) els.forEach((el) => { el.style.fontSize = min + 'px'; });
   });
 }
+// ---- récap du mois en image (à partager : comptable, banque, réseau) ----
+function loadImg(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+async function drawRecap(k) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), F = (w, s) => `${w} ${s}px -apple-system, "SF Pro Display", "Helvetica Neue", Inter, Arial, sans-serif`;
+  const O = '#E2600C', INK = '#1C1B1A', MUT = '#6B6560', BG = '#F6F4F1';
+  const rr = (x, y, w, h, r, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const T = (t, x, y, font, col, al) => { g.font = font; g.fillStyle = col; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
+  const [y, mo] = k.split('-').map(Number), m = D.months[k], st = monthStatus(k), n = nowParts();
+  g.fillStyle = BG; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 150); g.fillStyle = O; g.fillRect(0, 150, W, 8);
+  const lg = D.logo ? await loadImg(D.logo) : null;
+  if (lg) { const h = 74, w = h * lg.width / lg.height; g.drawImage(lg, 60, 38, Math.min(w, 560), h); }
+  T('Bordeaux Nord', W - 60, 88, F(700, 34), INK, 'right');
+  T(`Récap ${MOIS[mo - 1]} ${y}`, 60, 250, F(800, 64), INK);
+  T(st === 'current' ? `Au ${n.d === 1 ? '1er' : n.d} ${MOIS[n.m - 1]} ${n.y}, planning du mois compris` : st === 'future' ? 'Planning à date' : 'Mois terminé', 60, 300, F(500, 30), MUT);
+  // carte principale
+  rr(40, 340, W - 80, 330, 32, '#fff'); g.fillStyle = O; g.fillRect(40, 340, W - 80, 10);
+  T('CA TTC', 90, 420, F(700, 30), MUT);
+  T(eur(m.ca), 90, 530, F(800, 110), O);
+  T(`soit ${eur(m.ca / 1.2)} HT (TVA 20 %)`, 90, 585, F(500, 30), MUT);
+  if (m.obj) {
+    const p = m.ca / m.obj;
+    rr(90, 612, W - 180, 18, 9, '#F3E3D9'); rr(90, 612, Math.max(18, Math.min(1, p) * (W - 180)), 18, 9, O);
+    T(`${fnum(p * 100, 0)} % de l’objectif (${eur(m.obj, 0)})`, 90, 660, F(700, 28), O);
+  }
+  // tuiles
+  const cmp = compare(k), ks = Object.keys(D.months).filter((x) => x.startsWith(y + '-') && +x.slice(5) <= mo);
+  const caY = ks.reduce((a, x) => a + D.months[x].ca, 0), objY = ks.reduce((a, x) => a + (D.months[x].obj || 0), 0);
+  const tiles = [['Dossiers', String(m.nb), m.nb ? 'dont ' + m.realNb + (m.realNb > 1 ? ' faits' : ' fait') : ''], ['Prix moyen', m.nb ? eur(m.ca / m.nb, 0) : '—', 'par dossier'],
+    ['vs ' + (y - 1), cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %', cmp.note || ''], ['Cumul ' + y, eur(caY, 0), objY ? fnum(caY / objY * 100, 0) + ' % de l’objectif' : 'janvier → ' + MOIS[mo - 1]]];
+  tiles.forEach(([l, v, sub], i) => {
+    const x = 40 + (i % 2) * ((W - 100) / 2 + 20), yy = 700 + Math.floor(i / 2) * 170, w = (W - 100) / 2;
+    rr(x, yy, w, 150, 26, '#fff');
+    T(l, x + 36, yy + 48, F(700, 26), MUT);
+    T(v, x + 36, yy + 102, F(800, 46), i === 2 && cmp.evol !== null ? (cmp.evol >= 0 ? '#1E6B45' : '#B42318') : INK);
+    T(sub, x + 36, yy + 136, F(500, 22), MUT);
+  });
+  // barres de l'année
+  const by = 1085, bh = 95, cw = (W - 160) / 12, max = Math.max(1, ...[...Array(12).keys()].map((i) => { const x = D.months[`${y}-${pad2(i + 1)}`]; return x ? Math.max(x.ca, x.obj || 0) : 0; }));
+  rr(40, by - 40, W - 80, bh + 108, 26, '#fff');
+  T(`${y} mois par mois`, 80, by - 2, F(700, 24), MUT);
+  for (let i = 0; i < 12; i++) {
+    const x = D.months[`${y}-${pad2(i + 1)}`], bx = 80 + i * cw + cw * 0.2, bw = cw * 0.6, base = by + 15 + bh;
+    if (x && x.ca) { const h = Math.max(4, x.ca / max * bh); rr(bx, base - h, bw, h, 6, i === mo - 1 ? O : '#F1BE9E'); }
+    if (x && x.obj) { g.fillStyle = '#B42318'; g.fillRect(bx - 4, base - x.obj / max * bh - 2, bw + 8, 4); }
+    T('JFMAMJJASOND'[i], bx + bw / 2, base + 30, F(i === mo - 1 ? 800 : 500, 24), i === mo - 1 ? O : MUT, 'center');
+  }
+  // top diagnostics et secteurs
+  const r = repart(missionsOf([k]));
+  if (r.n) {
+    const top = (rows) => rows.filter((x) => !x.k.startsWith('—') && x.k !== 'Saisie à la main' && x.k !== 'Non précisé' && x.k !== 'Non renseigné').slice(0, 3).map((x) => `${x.k} ${fnum(x.ca / r.tot * 100, 0)} %`).join(' · ');
+    const td = top(r.dg), tz = top(r.zo);
+    if (td) T('Diagnostics : ' + td, 60, 1272, F(600, 24), INK);
+    if (tz) T('Secteurs : ' + tz, 60, 1306, F(600, 24), INK);
+  }
+  T(`Tableau de bord · ${fdate(new Date().toISOString())}`, W - 60, H - 12, F(500, 17), MUT, 'right');
+  return cv;
+}
+async function openRecap(k) {
+  const [y, mo] = k.split('-').map(Number), name = `Recap-${MOIS[mo - 1]}-${y}.png`.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const mod = document.createElement('div'); mod.className = 'modal'; mod.setAttribute('role', 'dialog'); mod.setAttribute('aria-label', 'Récap du mois');
+  mod.innerHTML = '<div class="spin-txt" style="color:#fff">Préparation du récap…</div>'; document.body.appendChild(mod);
+  const close = () => mod.remove();
+  mod.addEventListener('click', (e) => { if (e.target === mod) close(); });
+  const cv = await drawRecap(k), url = cv.toDataURL('image/png');
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png')), file = new File([blob], name, { type: 'image/png' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  mod.innerHTML = `<img src="${url}" alt="Récap ${MOIS[mo - 1]} ${y}"><div class="mbtns">${canShare ? '<button class="btn" data-sh>Partager</button>' : ''}<a class="btn2" style="display:inline-flex;align-items:center;text-decoration:none" href="${url}" download="${name}">Enregistrer l’image</a><button class="btn2" data-x>Fermer</button></div>`;
+  mod.querySelector('[data-x]').onclick = close;
+  const sh = mod.querySelector('[data-sh]');
+  if (sh) sh.onclick = () => navigator.share({ files: [file], title: `Récap ${MOIS[mo - 1]} ${y}` }).catch(() => {});
+}
+
+// ---- détail des missions d'un jour ----
+const VILLE = (v) => String(v || '').toLowerCase().replace(/(^|[\s'-])\S/g, (c) => c.toUpperCase());
+const duree = (mn) => !mn ? '' : mn < 60 ? mn + ' min' : Math.floor(mn / 60) + 'h' + (mn % 60 ? pad2(mn % 60) : '');
+function missionsHtml(se) {
+  if (se.m && se.m.length) return se.m.map((x) => {
+    const quoi = x.lib ? esc(x.lib) + ' · saisie à la main' : esc([x.op, x.type].filter(Boolean).join(' '));
+    const plus = [duree(x.min), x.app ? 'via ' + esc(x.app) : ''].filter(Boolean).join(' · ');
+    return `<div class="mis"><div class="row"><b>${esc(x.h || '')}${x.ville ? ' · ' + esc(VILLE(x.ville)) : ''}</b><b class="nw">${eur(x.v)}</b></div>
+      ${quoi || plus ? `<span class="sub">${[quoi, plus].filter(Boolean).join(' · ')}</span>` : ''}
+      ${x.diag && x.diag.length ? `<div class="tags">${x.diag.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
+  }).join('') + (se.m.length > 1 ? `<div class="row" style="padding-top:6px"><span class="lab">Total du jour</span><b>${eur(se.m.reduce((a, x) => a + (+x.v || 0), 0))}</b></div>` : '');
+  return (se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>';
+}
+
+// ---- répartitions : diagnostics, secteurs, apporteurs ----
+const METRO = new Set(['AMBARES ET LAGRAVE', 'AMBES', 'ARTIGUES PRES BORDEAUX', 'BASSENS', 'BEGLES', 'BLANQUEFORT', 'BOULIAC', 'LE BOUSCAT', 'BRUGES', 'CARBON BLANC', 'CENON', 'EYSINES', 'FLOIRAC', 'GRADIGNAN', 'LE HAILLAN', 'LORMONT', 'MARTIGNAS SUR JALLE', 'MERIGNAC', 'PAREMPUYRE', 'PESSAC', 'SAINT AUBIN DE MEDOC', 'SAINT LOUIS DE MONTFERRAND', 'SAINT MEDARD EN JALLES', 'SAINT VINCENT DE PAUL', 'LE TAILLAN MEDOC', 'TALENCE', 'VILLENAVE D ORNON']);
+const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[-']/g, ' ').replace(/\bST\b/g, 'SAINT').replace(/\s+/g, ' ').trim();
+function zone(x) {
+  const v = norm(x.ville), cp = String(x.cp || '');
+  if (!v && !cp) return 'Non renseigné';
+  if (v === 'BORDEAUX') return 'Bordeaux';
+  if (METRO.has(v)) return 'Bordeaux Métropole';
+  if (cp.startsWith('33') || (!cp && v)) return 'Reste de la Gironde';
+  return 'Hors Gironde';
+}
+function apporteur(a) { const t = String(a || '').trim(); if (!t) return ''; if (/\biad\b/i.test(t)) return 'IAD'; if (/^safti/i.test(t)) return 'SAFTI'; return t.length > 3 && t === t.toUpperCase() ? VILLE(t) : t; }
+function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
+function repart(ms) {
+  const add = (map, key, ca, n = 1) => { const o = map[key] || (map[key] = { ca: 0, n: 0 }); o.ca += ca; o.n += n; };
+  const dg = {}, zo = {}, vi = {}, ap = {};
+  ms.forEach((x) => {
+    const v = +x.v || 0, ds = x.diag && x.diag.length ? x.diag : (x.lib ? ['Saisie à la main'] : ['Non précisé']);
+    ds.forEach((d) => add(dg, d, v / ds.length));
+    add(zo, zone(x), v); if (x.ville) add(vi, VILLE(x.ville), v);
+    add(ap, apporteur(x.app) || '— Sans apporteur identifié', v);
+  });
+  const list = (m) => Object.entries(m).map(([k, o]) => ({ k, ...o })).sort((a, b) => b.ca - a.ca);
+  return { dg: list(dg), zo: list(zo), vi: list(vi), ap: list(ap), tot: ms.reduce((a, x) => a + (+x.v || 0), 0), n: ms.length };
+}
+function barsHtml(rows, tot, unit, max) {
+  const top = rows.slice(0, max || 8), hi = Math.max(1, ...top.map((r) => r.ca));
+  return top.map((r) => `<div class="hb"><div class="row"><span class="hbl">${esc(r.k)} <small>${plur(Math.round(r.n), unit)}</small></span><b class="nw">${eur(r.ca, 0)} <small>${tot ? Math.round(r.ca / tot * 100) : 0} %</small></b></div><div class="hbar"><i style="width:${(r.ca / hi * 100).toFixed(1)}%${r.k.startsWith('—') ? ';background:var(--grey)' : ''}"></i></div></div>`).join('')
+    + (rows.length > top.length ? `<span class="sub">+ ${plur(rows.length - top.length, 'autre')} : ${eur(rows.slice(top.length).reduce((a, r) => a + r.ca, 0), 0)}</span>` : '');
+}
+function statsHtml(keys, titre) {
+  const ms = missionsOf(keys);
+  if (!ms.length) return `<p class="hint" style="text-align:center">Pas de détail de missions pour ${titre}.</p>`;
+  const r = repart(ms);
+  return `<div class="stats">
+    <section class="card st"><div class="row"><b>Par diagnostic</b><span class="sub">${titre}</span></div><span class="hint" style="padding:0">Prix de chaque mission réparti à parts égales entre ses diagnostics.</span>${barsHtml(r.dg, r.tot, 'diagnostic', 9)}</section>
+    <section class="card st"><div class="row"><b>Par secteur</b><span class="sub">${titre}</span></div>${barsHtml(r.zo, r.tot, 'dossier', 5)}<b style="font-size:13px;margin-top:8px">Villes</b>${barsHtml(r.vi, r.tot, 'dossier', 6)}</section>
+    <section class="card st"><div class="row"><b>Par apporteur</b><span class="sub">${titre}</span></div><span class="hint" style="padding:0">Agence du contact sur place ou mention « Reco… » dans le rendez-vous.</span>${barsHtml(r.ap, r.tot, 'dossier', 8)}</section>
+  </div>`;
+}
+
 function calSwipe(v) {
   const el = v.querySelector('[data-swipe]'); if (!el) return;
   const mode = el.dataset.swipe;
@@ -802,6 +969,7 @@ function vCurves() {
       ${sers}${anyPlan ? '<span class="hint">Orange estompé : missions à venir</span>' : ''}
     </section>
     ${det}
+    ${statsHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y)}
   </main>`;
 }
 
@@ -823,6 +991,7 @@ function distribute(total, rep) {
 }
 const SETPAGES = [
   { k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
+  { k: 'off', t: 'Congés', bg: '#30B158', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { k: 'look', t: 'Apparence', bg: '#5E5CE6', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'widget', t: 'Widget iPhone', bg: '#0A84FF', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'account', t: 'Cet appareil', bg: '#8E8E93', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
@@ -832,6 +1001,7 @@ function setSub(k) {
     const src = objSource(), n = nowParts(), yr = (y) => Object.entries(src).reduce((a, [kk, v]) => a + (kk.startsWith(y + '-') ? +v || 0 : 0), 0);
     return [n.y, n.y + 1].map((y) => `${y} : ${yr(y) ? eur(yr(y), 0) : 'à définir'}`).join(' · ');
   }
+  if (k === 'off') { const c = (REG && REG.conges) || [], fut = c.filter((p) => p.f >= nowParts().iso); return fut.length ? plur(fut.length, 'période') + ' à venir · prochaine ' + fper(fut.sort((a, b) => a.d < b.d ? -1 : 1)[0]) : 'Aucune période à venir'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return 'CA du mois sur l’écran d’accueil';
   return 'Mise à jour, déconnexion';
@@ -840,7 +1010,24 @@ const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18
 function setList(cur) {
   return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
 }
+const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
+const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
+function ouvresPer(p) { let n = 0; for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) { const wd = t.getDay(); if (wd && wd !== 6 && !holidays(t.getFullYear()).has(`${t.getMonth() + 1}-${t.getDate()}`)) n++; } return n; }
+let OFFD = { d: '', f: '', l: '', msg: null, saving: false };
 function setPage(k) {
+  if (k === 'off') {
+    const c = ((REG && REG.conges) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1), today = nowParts().iso;
+    const list = c.length ? c.map((p, i) => `<div class="cg"${p.f < today ? ' style="opacity:.55"' : ''}><div><b>${esc(cap(fper(p)))}</b><span class="sub">${p.l ? esc(p.l) + ' · ' : ''}${plur(ouvresPer(p), 'jour')} ouvré${ouvresPer(p) > 1 ? 's' : ''}${p.f < today ? ' · passé' : ''}</span></div><button data-deloff="${esc(p.d + '|' + p.f)}" ${OFFD.saving ? 'disabled' : ''}>Supprimer</button></div>`).join('') : '<span class="sub">Aucune période enregistrée.</span>';
+    return `<section class="card" style="gap:4px">${list}</section>
+    <section class="card" style="gap:10px">
+      <b style="font-size:15px">Ajouter une période</b>
+      <div class="dates"><label><span class="lab">Du</span><input class="inp txt" type="date" id="offd" value="${esc(OFFD.d)}"></label><label><span class="lab">Au</span><input class="inp txt" type="date" id="offf" value="${esc(OFFD.f)}"></label></div>
+      <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Libellé (facultatif)</span><input class="inp txt" id="offl" maxlength="40" placeholder="ex. Vacances de Noël" value="${esc(OFFD.l)}"></label>
+      <button class="btn sm" data-addoff ${OFFD.saving ? 'disabled' : ''}>${OFFD.saving ? 'Enregistrement…' : 'Ajouter'}</button>
+      ${OFFD.msg ? `<span class="msg ${OFFD.msg.c}" role="status">${esc(OFFD.msg.t)}</span>` : ''}
+      <span class="hint" style="padding:0">Les jours de congé ne comptent plus comme jours ouvrés : le « reste à trouver par jour », le prorata et l’atterrissage en tiennent compte. Ils apparaissent en bleu dans le calendrier. Partagé entre tes appareils.</span>
+    </section>`;
+  }
   if (k === 'obj') {
     const n = nowParts(), years = setYears();
     if (!state.setYear || !years.includes(state.setYear)) state.setYear = years.includes(n.y) ? n.y : years[years.length - 1];
@@ -902,6 +1089,20 @@ function bindSet(v) {
   v.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { state.setPage = b.dataset.sp; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-spback]').forEach((b) => b.onclick = () => { state.setPage = null; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-refresh]').forEach((b) => b.onclick = () => { refresh(); window.scrollTo(0, 0); });
+  ['offd', 'offf', 'offl'].forEach((id) => { const el = v.querySelector('#' + id); if (el) el.addEventListener('input', () => { OFFD[id.slice(3)] = el.value; if (id === 'offd' && (!OFFD.f || OFFD.f < el.value)) { OFFD.f = el.value; const f = v.querySelector('#offf'); if (f) f.value = el.value; } }); });
+  const saveOff = async (conges, ok) => {
+    OFFD.saving = true; OFFD.msg = null; render();
+    try { await pushReg({ conges }); OFFD = { d: '', f: '', l: '', msg: { c: 'ok', t: ok }, saving: false }; }
+    catch (e) { OFFD.saving = false; OFFD.msg = { c: 'ko', t: 'Non enregistré : ' + e.message }; }
+    render();
+  };
+  const ad = v.querySelector('[data-addoff]');
+  if (ad) ad.onclick = () => {
+    const d = OFFD.d, f = OFFD.f || OFFD.d;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{4}-\d{2}-\d{2}$/.test(f) || f < d) { OFFD.msg = { c: 'ko', t: 'Choisis une date de début et une date de fin (fin après le début).' }; render(); return; }
+    saveOff(((REG && REG.conges) || []).concat([{ d, f, l: OFFD.l.trim() }]), '✓ Congés ajoutés');
+  };
+  v.querySelectorAll('[data-deloff]').forEach((b) => b.onclick = () => { const [d, f] = b.dataset.deloff.split('|'); saveOff(((REG && REG.conges) || []).filter((p) => !(p.d === d && p.f === f)), '✓ Période supprimée'); });
   const totEl = v.querySelector('#otot');
   const dirty = () => { SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Modifications non enregistrées' }; const m = v.querySelector('.msg[role=status]'); if (m) { m.className = 'msg wait'; m.textContent = SETD.msg.t; } };
   v.querySelectorAll('[data-om]').forEach((el) => el.addEventListener('input', () => {
@@ -923,6 +1124,21 @@ function bindSet(v) {
   const lo = v.querySelector('[data-logout]');
   if (lo) lo.onclick = () => { if (!confirm('Se déconnecter de cet appareil ? Il faudra retaper l’e-mail et le code.')) return; try { ['tb-key-v1', 'tb-live', 'tb-reglages'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
 }
+async function pushReg(part) {
+  const c = liveCfg(); if (!c) throw new Error('lien avec l’agenda absent : reconnecte-toi');
+  const body = Object.assign({ objectifs: objSource(), annuels: (REG && REG.annuels) || {}, conges: (REG && REG.conges) || [] }, part);
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify(body))));
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + '&reglages=' + encodeURIComponent(b) + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error(j && j.erreur ? j.erreur : 'réponse invalide');
+    if (!j.reglages) throw new Error('le script Google n’est pas encore à jour');
+    setReg(j.reglages);
+  } catch (e) {
+    throw new Error(e && e.name === 'AbortError' ? 'pas de réponse' : e && e.message === 'Failed to fetch' ? 'pas de connexion' : (e && e.message) || 'erreur');
+  } finally { clearTimeout(tm); }
+}
 async function saveSet() {
   const y = SETD.year, vals = SETD.vals.map(num);
   if (vals.some((x) => Number.isNaN(x))) { SETD.msg = { c: 'ko', t: 'Un montant n’est pas valide (chiffres uniquement).' }; render(); return; }
@@ -934,18 +1150,11 @@ async function saveSet() {
   annuels[y] = { montant: Math.round(vals.reduce((t, x) => t + (x || 0), 0)), repartition: SETD.rep };
   SETD.saving = true; SETD.msg = null; render();
   try {
-    const b = btoa(unescape(encodeURIComponent(JSON.stringify({ objectifs, annuels }))));
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + '&reglages=' + encodeURIComponent(b) + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
-    clearTimeout(tm);
-    const j = await r.json();
-    if (!j || !j.ok) throw new Error(j && j.erreur ? j.erreur : 'réponse invalide');
-    if (!j.reglages) throw new Error('le script Google n’est pas encore à jour');
-    setReg(j.reglages);
+    await pushReg({ objectifs, annuels });
     SETD = draftFor(y); SETD.msg = { c: 'ok', t: '✓ Objectifs ' + y + ' enregistrés' };
   } catch (e) {
     SETD.saving = false;
-    SETD.msg = { c: 'ko', t: 'Non enregistré : ' + (e && e.name === 'AbortError' ? 'pas de réponse' : e && e.message === 'Failed to fetch' ? 'pas de connexion' : (e && e.message) || 'erreur') };
+    SETD.msg = { c: 'ko', t: 'Non enregistré : ' + e.message };
   }
   render();
 }

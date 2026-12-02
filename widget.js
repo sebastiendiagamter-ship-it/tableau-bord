@@ -14,9 +14,10 @@ function feries(y) {
   const plus = (n) => { const t = new Date(paques); t.setDate(t.getDate() + n); return (t.getMonth() + 1) + "-" + t.getDate(); };
   return new Set(["1-1", "5-1", "5-8", "7-14", "8-15", "11-1", "11-11", "12-25", plus(1), plus(39), plus(50)]);
 }
+let CONGES = new Set(); // jours de congé saisis dans l'appli (Réglages)
 function ouvresApres(y, mo, jour) {
   const nd = new Date(y, mo, 0).getDate(), fe = feries(y); let n = 0;
-  for (let d = jour + 1; d <= nd; d++) { const wd = new Date(y, mo - 1, d).getDay(); if (wd && wd !== 6 && !fe.has(mo + "-" + d)) n++; }
+  for (let d = jour + 1; d <= nd; d++) { const wd = new Date(y, mo - 1, d).getDay(); if (wd && wd !== 6 && !fe.has(mo + "-" + d) && !CONGES.has(y + "-" + p2(mo) + "-" + p2(d))) n++; }
   return n;
 }
 
@@ -38,6 +39,8 @@ async function lire() {
 function calculer(j) {
   const n = new Date(), y = n.getFullYear(), mo = n.getMonth() + 1, auj = y + "-" + p2(mo) + "-" + p2(n.getDate());
   const objs = (j.reglages && j.reglages.objectifs) || CONF.objectifs || {}, saison = CONF.saison || {};
+  CONGES = new Set();
+  ((j.reglages && j.reglages.conges) || []).forEach((p) => { for (let t = new Date(p.d + "T12:00:00"), f = new Date(p.f + "T12:00:00"); t <= f; t.setDate(t.getDate() + 1)) CONGES.add(t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate())); });
   const coef = (m) => Number(saison[p2(m)]) || 1;
   const mois = (yy, mm) => {
     const k = yy + "-" + p2(mm), jours = ((j.months || {})[k] || {}).days || {};
