@@ -158,7 +158,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .tags span{font-size:11px;font-weight:600;background:var(--soft);color:var(--ord);border-radius:6px;padding:2px 7px}
 .stats{display:flex;flex-direction:column;gap:12px}
-.st{gap:8px}
+.st{gap:8px;display:flex;flex-direction:column}
+.sec2{display:flex;flex-direction:column;gap:14px}
 .hb{display:flex;flex-direction:column;gap:3px}
 .hb .row{font-size:13px}.hb small{font-size:11px;color:var(--mut);font-weight:500}
 .hbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -224,7 +225,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
-  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  .sec2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
   main.setmain{display:flex;flex-direction:column;align-items:stretch;max-width:1040px;width:100%;margin:0 auto}
   .setgrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
   .setgrid .slist{position:sticky;top:76px}
@@ -758,9 +759,8 @@ async function drawRecap(k) {
   const r = repart(missionsOf([k]));
   if (r.n) {
     const top = (rows) => rows.filter((x) => !x.k.startsWith('—') && x.k !== 'Saisie à la main' && x.k !== 'Non précisé' && x.k !== 'Non renseigné').slice(0, 3).map((x) => `${x.k} ${fnum(x.ca / r.tot * 100, 0)} %`).join(' · ');
-    const td = top(r.dg), tz = top(r.zo);
-    if (td) T('Diagnostics : ' + td, 60, 1272, F(600, 24), INK);
-    if (tz) T('Secteurs : ' + tz, 60, 1306, F(600, 24), INK);
+    const tz = top(r.zo);
+    if (tz) T('Secteurs : ' + tz, 60, 1290, F(600, 24), INK);
   }
   T(`Tableau de bord · ${fdate(new Date().toISOString())}`, W - 60, H - 12, F(500, 17), MUT, 'right');
   return cv;
@@ -786,7 +786,7 @@ const duree = (mn) => !mn ? '' : mn < 60 ? mn + ' min' : Math.floor(mn / 60) + '
 function missionsHtml(se) {
   if (se.m && se.m.length) return se.m.map((x) => {
     const quoi = x.lib ? esc(x.lib) + ' · saisie à la main' : esc([x.op, x.type].filter(Boolean).join(' '));
-    const plus = [duree(x.min), x.app ? 'via ' + esc(x.app) : ''].filter(Boolean).join(' · ');
+    const plus = duree(x.min);
     return `<div class="mis"><div class="row"><b>${esc(x.h || '')}${x.ville ? ' · ' + esc(VILLE(x.ville)) : ''}</b><b class="nw">${eur(x.v)}</b></div>
       ${quoi || plus ? `<span class="sub">${[quoi, plus].filter(Boolean).join(' · ')}</span>` : ''}
       ${x.diag && x.diag.length ? `<div class="tags">${x.diag.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
@@ -794,7 +794,7 @@ function missionsHtml(se) {
   return (se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>';
 }
 
-// ---- répartitions : diagnostics, secteurs, apporteurs ----
+// ---- répartition par secteur ----
 const METRO = new Set(['AMBARES ET LAGRAVE', 'AMBES', 'ARTIGUES PRES BORDEAUX', 'BASSENS', 'BEGLES', 'BLANQUEFORT', 'BOULIAC', 'LE BOUSCAT', 'BRUGES', 'CARBON BLANC', 'CENON', 'EYSINES', 'FLOIRAC', 'GRADIGNAN', 'LE HAILLAN', 'LORMONT', 'MARTIGNAS SUR JALLE', 'MERIGNAC', 'PAREMPUYRE', 'PESSAC', 'SAINT AUBIN DE MEDOC', 'SAINT LOUIS DE MONTFERRAND', 'SAINT MEDARD EN JALLES', 'SAINT VINCENT DE PAUL', 'LE TAILLAN MEDOC', 'TALENCE', 'VILLENAVE D ORNON']);
 const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[-']/g, ' ').replace(/\bST\b/g, 'SAINT').replace(/\s+/g, ' ').trim();
 function zone(x) {
@@ -805,19 +805,16 @@ function zone(x) {
   if (cp.startsWith('33') || (!cp && v)) return 'Reste de la Gironde';
   return 'Hors Gironde';
 }
-function apporteur(a) { const t = String(a || '').trim(); if (!t) return ''; if (/\biad\b/i.test(t)) return 'IAD'; if (/^safti/i.test(t)) return 'SAFTI'; return t.length > 3 && t === t.toUpperCase() ? VILLE(t) : t; }
 function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
 function repart(ms) {
   const add = (map, key, ca, n = 1) => { const o = map[key] || (map[key] = { ca: 0, n: 0 }); o.ca += ca; o.n += n; };
-  const dg = {}, zo = {}, vi = {}, ap = {};
+  const zo = {}, vi = {};
   ms.forEach((x) => {
-    const v = +x.v || 0, ds = x.diag && x.diag.length ? x.diag : (x.lib ? ['Saisie à la main'] : ['Non précisé']);
-    ds.forEach((d) => add(dg, d, v / ds.length));
+    const v = +x.v || 0;
     add(zo, zone(x), v); if (x.ville) add(vi, VILLE(x.ville), v);
-    add(ap, apporteur(x.app) || '— Sans apporteur identifié', v);
   });
   const list = (m) => Object.entries(m).map(([k, o]) => ({ k, ...o })).sort((a, b) => b.ca - a.ca);
-  return { dg: list(dg), zo: list(zo), vi: list(vi), ap: list(ap), tot: ms.reduce((a, x) => a + (+x.v || 0), 0), n: ms.length };
+  return { zo: list(zo), vi: list(vi), tot: ms.reduce((a, x) => a + (+x.v || 0), 0), n: ms.length };
 }
 function barsHtml(rows, tot, unit, max) {
   const top = rows.slice(0, max || 8), hi = Math.max(1, ...top.map((r) => r.ca));
@@ -829,9 +826,8 @@ function statsHtml(keys, titre) {
   if (!ms.length) return `<p class="hint" style="text-align:center">Pas de détail de missions pour ${titre}.</p>`;
   const r = repart(ms);
   return `<div class="stats">
-    <section class="card st"><div class="row"><b>Par diagnostic</b><span class="sub">${titre}</span></div><span class="hint" style="padding:0">Prix de chaque mission réparti à parts égales entre ses diagnostics.</span>${barsHtml(r.dg, r.tot, 'diagnostic', 9)}</section>
-    <section class="card st"><div class="row"><b>Par secteur</b><span class="sub">${titre}</span></div>${barsHtml(r.zo, r.tot, 'dossier', 5)}<b style="font-size:13px;margin-top:8px">Villes</b>${barsHtml(r.vi, r.tot, 'dossier', 6)}</section>
-    <section class="card st"><div class="row"><b>Par apporteur</b><span class="sub">${titre}</span></div><span class="hint" style="padding:0">Agence du contact sur place ou mention « Reco… » dans le rendez-vous.</span>${barsHtml(r.ap, r.tot, 'dossier', 8)}</section>
+    <section class="card st"><div class="row"><b>Par secteur</b><span class="sub">${titre}</span></div>
+      <div class="sec2"><div class="st">${barsHtml(r.zo, r.tot, 'dossier', 5)}</div><div class="st"><b style="font-size:13px">Villes</b>${barsHtml(r.vi, r.tot, 'dossier', 6)}</div></div></section>
   </div>`;
 }
 
