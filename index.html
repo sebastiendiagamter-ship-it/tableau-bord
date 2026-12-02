@@ -352,7 +352,7 @@ function liveCfg() {
 }
 function hdr() {
   const el = document.getElementById('updated');
-  if (LIVE.at) el.innerHTML = 'Agenda lu <span class="nw">' + fdate(LIVE.at) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Actualisation…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Pas de connexion</span>' : '');
+  if (LIVE.at) el.innerHTML = 'Mis à jour <span class="nw">' + fdate(LIVE.at) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Actualisation…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Pas de connexion</span>' : '');
   else el.innerHTML = 'Mis à jour <span class="nw">' + fdate(D.generatedAt) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Lecture de l’agenda…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Agenda injoignable</span>' : '');
 }
 async function goLive(force) {
@@ -388,7 +388,7 @@ function mergeLive(j) {
   });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D) goLive(); });
-// ---- tirer vers le bas pour actualiser (et clic sur « Agenda lu… » sur ordinateur) ----
+// ---- tirer vers le bas pour actualiser (et clic sur « Mis à jour… » sur ordinateur) ----
 const PTR = document.createElement('div');
 PTR.id = 'ptr'; PTR.setAttribute('aria-live', 'polite');
 PTR.innerHTML = '<svg class="spin" viewBox="0 0 28 28" aria-hidden="true">' + Array.from({ length: 12 }, (_, i) => `<rect x="12.75" y="2" width="2.5" height="7" rx="1.25" transform="rotate(${i * 30} 14 14)"/>`).join('') + '</svg><span class="ptr-tx"></span>';

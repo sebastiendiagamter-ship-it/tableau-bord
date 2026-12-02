@@ -105,7 +105,7 @@ function logo(st, h) {
   p.addImage(LOGO).imageSize = new Size(Math.round(h * LOGO.size.width / LOGO.size.height), h);
   return true;
 }
-const heure = (c, frais) => { const h = c.at ? new Date(c.at) : null; return (frais ? "Agenda lu à " : "Hors connexion · ") + (h ? h.getHours() + "h" + p2(h.getMinutes()) : ""); };
+const heure = (c, frais) => { const h = c.at ? new Date(c.at) : null; return (frais ? "Mis à jour à " : "Hors connexion · ") + (h ? h.getHours() + "h" + p2(h.getMinutes()) : ""); };
 
 function tuile(st, l, v, w) {
   const t = st.addStack(); t.layoutVertically(); t.size = new Size(w, 0);
@@ -176,7 +176,7 @@ function moyen(w, c, frais) {
   const b = w.addStack(); b.centerAlignContent();
   if (logo(b, 13)) b.addSpacer(10);
   txt(b, "Réalisé " + c.y + " : " + eur(c.caY) + (c.objY ? " · " + Math.round(c.caY / c.objY * 100) + " %" : ""), 10, true, 0.85);
-  b.addSpacer(); txt(b, LOGO ? heure(c, frais).replace("Agenda lu à ", "") : heure(c, frais), 9, false, 0.7);
+  b.addSpacer(); txt(b, LOGO ? heure(c, frais).replace("Mis à jour à ", "") : heure(c, frais), 9, false, 0.7);
 }
 function petit(w, c, frais) {
   const pc = c.obj ? c.ca / c.obj : null, W = largeur() >= 364 ? 142 : 128;
