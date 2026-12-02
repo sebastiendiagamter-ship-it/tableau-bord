@@ -392,30 +392,38 @@ function vHome() {
       <section class="card"><span class="lab">Prix moyen</span><span class="val">${m.nb ? eur(m.ca / m.nb) : '—'}</span><span class="sub">${plur(m.nb, 'dossier')}</span></section>
       <section class="card"><span class="lab">vs année précédente</span><span class="val" style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</span><span class="sub">${cmp.note ? cmp.note.replace(/^./, (c) => c.toUpperCase()) + '<br>' : ''}${cmp.sub}</span></section>
     </div>
-    ${yearCard(y)}
+    ${yearCard(k)}
   </main>`;
 }
-function yearCard(y) {
-  const ks = Object.keys(D.months).filter((k) => k.startsWith(y + '-'));
-  const ca = ks.reduce((a, k) => a + D.months[k].ca, 0), nb = ks.reduce((a, k) => a + D.months[k].nb, 0);
-  const obj = ks.reduce((a, k) => a + (D.months[k].obj || 0), 0);
+function yearCard(k) {
+  const y = +k.slice(0, 4), mo = +k.slice(5), n = nowParts(), st = monthStatus(k);
+  const all = Object.keys(D.months).filter((x) => x.startsWith(y + '-'));
+  const ks = all.filter((x) => +x.slice(5) <= mo);
+  const sum = (arr, f) => arr.reduce((a, x) => a + (f(D.months[x]) || 0), 0);
+  const ca = sum(ks, (m) => m.ca), nb = sum(ks, (m) => m.nb), obj = sum(ks, (m) => m.obj);
+  const caY = sum(all, (m) => m.ca), objY = sum(all, (m) => m.obj);
   if (!obj) return '';
-  const p = ca / obj * 100, n = nowParts();
+  const p = ca / obj * 100, nomMois = MOIS[mo - 1];
+  const titre = mo === 1 ? `Cumul janvier ${y}` : `Cumul janvier → ${nomMois} ${y}`;
   let track = '', marker = '';
-  if (y === n.y) {
-    const nd = new Date(y, n.m, 0).getDate();
-    const expected = ks.reduce((a, k) => { const mo = +k.slice(5), o = D.months[k].obj || 0; return a + (mo < n.m ? o : mo === n.m ? o * (n.d - 1) / nd : 0); }, 0);
-    const done = ks.reduce((a, k) => a + (k <= n.key ? (D.months[k].real ?? D.months[k].ca) : 0), 0);
-    const gap = done - expected;
+  if (st === 'current') {
+    const nd = new Date(y, mo, 0).getDate();
+    const expected = ks.reduce((a, x) => { const m2 = +x.slice(5), o = D.months[x].obj || 0; return a + (m2 < mo ? o : o * (n.d - 1) / nd); }, 0);
+    const done = sum(ks, (m) => m.real ?? m.ca), gap = done - expected;
     marker = `<i class="mark" style="left:${Math.min(expected / obj * 100, 100).toFixed(1)}%"></i>`;
-    track = `<div class="pace ${gap >= 0 ? 'ok' : 'ko'}" style="margin-top:2px"><b>${gap >= 0 ? 'En avance' : 'En retard'} de ${eur(Math.abs(gap), 0)}</b><span>${nw('réalisé ' + eur(done, 0))} · ${nw('attendu au prorata ' + eur(expected, 0))}</span></div>`;
+    track = `<div class="pace ${gap >= 0 ? 'ok' : 'ko'}" style="margin-top:2px"><b>${gap >= 0 ? 'En avance' : 'En retard'} de ${eur(Math.abs(gap), 0)} à ce jour</b><span>${nw('réalisé ' + eur(done, 0))} · ${nw('attendu au prorata ' + eur(expected, 0))}</span></div>`;
+  } else if (st === 'past') {
+    const gap = ca - obj;
+    track = `<div class="pace ${gap >= 0 ? 'ok' : 'ko'}" style="margin-top:2px"><b>${gap >= 0 ? 'En avance' : 'En retard'} de ${eur(Math.abs(gap), 0)} fin ${nomMois}</b><span>${nw('réalisé ' + eur(ca, 0))} · ${nw('objectif cumulé ' + eur(obj, 0))}</span></div>`;
+  } else {
+    const rest = obj - ca;
+    track = `<div class="pace${rest <= 0 ? ' ok' : ''}" style="margin-top:2px"><b>${rest > 0 ? 'Reste ' + eur(rest, 0) + ' à planifier' : 'Objectif cumulé couvert'} d’ici fin ${nomMois}</b><span>${nw('réalisé + planifié ' + eur(ca, 0))} · ${nw('objectif cumulé ' + eur(obj, 0))}</span></div>`;
   }
-  return `<section class="card" style="gap:8px"><div class="row"><b style="font-size:14px">Année ${y}</b><span class="sub">${plur(nb, 'dossier')}</span></div>
+  return `<section class="card" style="gap:8px"><div class="row"><b style="font-size:14px">${titre}</b><span class="sub">${plur(nb, 'dossier')}</span></div>
     <span style="font-size:22px;font-weight:700">${eur(ca)} <span style="font-size:14px;color:var(--mut);font-weight:500">/ ${eur(obj, 0)}</span></span>
     <div class="bar" style="background:#EFE9E3;position:relative;overflow:visible"><div style="width:${Math.min(p, 100).toFixed(1)}%"></div>${marker}</div>
-    <span class="sub">${p.toFixed(1).replace('.', ',')} % · ${nw('reste ' + eur(Math.max(obj - ca, 0), 0))}${marker ? ' · ' + nw('trait = attendu à ce jour') : ''}</span>${track}</section>`;
+    <span class="sub">${p.toFixed(1).replace('.', ',')} % de l’objectif cumulé${marker ? ' · ' + nw('trait = attendu à ce jour') : ''} · ${nw('année : ' + eur(caY, 0) + ' / ' + eur(objY, 0))}</span>${track}</section>`;
 }
-
 function vCal() {
   const keys = Object.keys(D.months), k = state.calMonth, i = keys.indexOf(k), m = D.months[k];
   const [y, mo] = k.split('-').map(Number);
