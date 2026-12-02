@@ -328,6 +328,10 @@ function start() {
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
+  // mois vides jusqu'à décembre 2030 : années consultables et objectifs saisissables à l'avance
+  { const ks = Object.keys(D.months).sort(); let [y, m] = ks[0].split('-').map(Number);
+    while (y < 2030 || (y === 2030 && m <= 12)) { const k = `${y}-${pad2(m)}`; if (!D.months[k]) D.months[k] = { ca: 0, nb: 0, real: 0, realNb: 0, days: {}, obj: null, prevCa: null }; if (++m > 12) { m = 1; y++; } }
+    D.months = Object.fromEntries(Object.entries(D.months).sort()); }
   VOBJ = {}; Object.entries(D.months).forEach(([k, m]) => { if (m.obj) VOBJ[k] = m.obj; });
   applyReg();
   hdr();
