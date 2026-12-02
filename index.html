@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--or:#E2600C;--ord:#C24E14;--bg:#F6F4F1;--card:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6}
+:root{--or:#E2600C;--ord:#E2600C;--bg:#F6F4F1;--card:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input{font-family:inherit}
@@ -297,7 +297,7 @@ function vCurves() {
     const x = i * cw + cw / 2;
     if (prev[i]) svg += `<rect x="${(x - bw - 1).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="#A6A6A6"/>`;
     if (v) svg += `<rect x="${(x + 1).toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#E2600C"/>`;
-    svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="${i === sel ? '#C24E14' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
+    svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="${i === sel ? '#E2600C' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
   const op = obj.map((o, i) => o ? `${(i * cw + cw / 2).toFixed(1)},${yC(o).toFixed(1)}` : null).filter(Boolean);
   if (op.length) svg += `<polyline points="${op.join(' ')}" fill="none" stroke="#B42318" stroke-width="2" stroke-dasharray="6 4"/>`;
