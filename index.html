@@ -330,7 +330,7 @@ function vSeason() {
       <div style="display:flex;align-items:center;gap:6px"><div class="sbar"><i style="width:${co ? (co / 1.2 * 100).toFixed(1) : 0}%;background:${co >= 1 ? '#E26020' : '#E9A27D'}"></i><em></em></div><span style="width:34px;text-align:right" class="sub">${co ? co.toFixed(2).replace('.', ',') : '—'}</span></div>
       <b style="text-align:right">${m && m.obj ? eur(m.obj, 0) : '—'}</b></div>`;
   }).join('');
-  return `<main><h2>Saisonnalité</h2><p class="hint">Réseau Diagamter 2019–2025 (hors 2020) · objectifs ${objYear}</p>
+  return `<main><h2>Saisonnalité</h2><p class="hint">Réseau 2019–2025 (hors 2020) · objectifs ${objYear}</p>
     <section class="card" style="padding:10px 14px;gap:0"><div class="srow" style="min-height:28px"><span class="lab">Mois</span><span class="lab">Coefficient</span><span class="lab" style="text-align:right">Objectif</span></div>${rows}</section>
     <p class="hint">Le trait vertical marque un mois moyen (1,00).</p></main>`;
 }
