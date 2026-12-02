@@ -755,13 +755,6 @@ async function drawRecap(k) {
     if (x && x.obj) { g.fillStyle = '#B42318'; g.fillRect(bx - 4, base - x.obj / max * bh - 2, bw + 8, 4); }
     T('JFMAMJJASOND'[i], bx + bw / 2, base + 30, F(i === mo - 1 ? 800 : 500, 24), i === mo - 1 ? O : MUT, 'center');
   }
-  // top diagnostics et secteurs
-  const r = repart(missionsOf([k]));
-  if (r.n) {
-    const top = (rows) => rows.filter((x) => !x.k.startsWith('—') && x.k !== 'Saisie à la main' && x.k !== 'Non précisé' && x.k !== 'Non renseigné').slice(0, 3).map((x) => `${x.k} ${fnum(x.ca / r.tot * 100, 0)} %`).join(' · ');
-    const tz = top(r.zo);
-    if (tz) T('Secteurs : ' + tz, 60, 1290, F(600, 24), INK);
-  }
   T(`Tableau de bord · ${fdate(new Date().toISOString())}`, W - 60, H - 12, F(500, 17), MUT, 'right');
   return cv;
 }
@@ -792,43 +785,6 @@ function missionsHtml(se) {
       ${x.diag && x.diag.length ? `<div class="tags">${x.diag.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
   }).join('') + (se.m.length > 1 ? `<div class="row" style="padding-top:6px"><span class="lab">Total du jour</span><b>${eur(se.m.reduce((a, x) => a + (+x.v || 0), 0))}</b></div>` : '');
   return (se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>';
-}
-
-// ---- répartition par secteur ----
-const METRO = new Set(['AMBARES ET LAGRAVE', 'AMBES', 'ARTIGUES PRES BORDEAUX', 'BASSENS', 'BEGLES', 'BLANQUEFORT', 'BOULIAC', 'LE BOUSCAT', 'BRUGES', 'CARBON BLANC', 'CENON', 'EYSINES', 'FLOIRAC', 'GRADIGNAN', 'LE HAILLAN', 'LORMONT', 'MARTIGNAS SUR JALLE', 'MERIGNAC', 'PAREMPUYRE', 'PESSAC', 'SAINT AUBIN DE MEDOC', 'SAINT LOUIS DE MONTFERRAND', 'SAINT MEDARD EN JALLES', 'SAINT VINCENT DE PAUL', 'LE TAILLAN MEDOC', 'TALENCE', 'VILLENAVE D ORNON']);
-const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[-']/g, ' ').replace(/\bST\b/g, 'SAINT').replace(/\s+/g, ' ').trim();
-function zone(x) {
-  const v = norm(x.ville), cp = String(x.cp || '');
-  if (!v && !cp) return 'Non renseigné';
-  if (v === 'BORDEAUX') return 'Bordeaux';
-  if (METRO.has(v)) return 'Bordeaux Métropole';
-  if (cp.startsWith('33') || (!cp && v)) return 'Reste de la Gironde';
-  return 'Hors Gironde';
-}
-function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
-function repart(ms) {
-  const add = (map, key, ca, n = 1) => { const o = map[key] || (map[key] = { ca: 0, n: 0 }); o.ca += ca; o.n += n; };
-  const zo = {}, vi = {};
-  ms.forEach((x) => {
-    const v = +x.v || 0;
-    add(zo, zone(x), v); if (x.ville) add(vi, VILLE(x.ville), v);
-  });
-  const list = (m) => Object.entries(m).map(([k, o]) => ({ k, ...o })).sort((a, b) => b.ca - a.ca);
-  return { zo: list(zo), vi: list(vi), tot: ms.reduce((a, x) => a + (+x.v || 0), 0), n: ms.length };
-}
-function barsHtml(rows, tot, unit, max) {
-  const top = rows.slice(0, max || 8), hi = Math.max(1, ...top.map((r) => r.ca));
-  return top.map((r) => `<div class="hb"><div class="row"><span class="hbl">${esc(r.k)} <small>${plur(Math.round(r.n), unit)}</small></span><b class="nw">${eur(r.ca, 0)} <small>${tot ? Math.round(r.ca / tot * 100) : 0} %</small></b></div><div class="hbar"><i style="width:${(r.ca / hi * 100).toFixed(1)}%${r.k.startsWith('—') ? ';background:var(--grey)' : ''}"></i></div></div>`).join('')
-    + (rows.length > top.length ? `<span class="sub">+ ${plur(rows.length - top.length, 'autre')} : ${eur(rows.slice(top.length).reduce((a, r) => a + r.ca, 0), 0)}</span>` : '');
-}
-function statsHtml(keys, titre) {
-  const ms = missionsOf(keys);
-  if (!ms.length) return `<p class="hint" style="text-align:center">Pas de détail de missions pour ${titre}.</p>`;
-  const r = repart(ms);
-  return `<div class="stats">
-    <section class="card st"><div class="row"><b>Par secteur</b><span class="sub">${titre}</span></div>
-      <div class="sec2"><div class="st">${barsHtml(r.zo, r.tot, 'dossier', 5)}</div><div class="st"><b style="font-size:13px">Villes</b>${barsHtml(r.vi, r.tot, 'dossier', 6)}</div></div></section>
-  </div>`;
 }
 
 function calSwipe(v) {
@@ -965,7 +921,6 @@ function vCurves() {
       ${sers}${anyPlan ? '<span class="hint">Orange estompé : missions à venir</span>' : ''}
     </section>
     ${det}
-    ${statsHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y)}
   </main>`;
 }
 
