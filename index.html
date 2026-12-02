@@ -301,6 +301,8 @@ function mergeLive(j) {
   });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D) goLive(); });
+let rsz = null, lastW = window.innerWidth;
+window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
 
 function label(k, short) { const [y, m] = k.split('-'); return short ? MCOURT[+m - 1] + ' ' + y.slice(2) : MOIS[+m - 1].replace(/^./, (c) => c.toUpperCase()) + ' ' + y; }
 function isHol(note) { return note && /jour de l.an|pâques|fête du travail|victoire|ascension|pentec|fête nationale|assomption|toussaint|armistice|noël|14 juillet|1er mai|8 mai|11 novembre/i.test(note) && note.length < 30; }
@@ -464,7 +466,11 @@ function vCurves() {
   const years = [...new Set(Object.keys(D.months).map((k) => +k.slice(0, 4)))];
   const y = state.year && years.includes(state.year) ? state.year : years[years.length - 1];
   const n = nowParts();
-  const W = 340, H = 230, L = 26, R = 20, top = 16, bottom = 210, ch = bottom - top, PW = W - L - R;
+  // dessin à la taille réelle de l'écran (traits et textes nets, sans agrandissement)
+  const vw = window.innerWidth, appW = Math.min(vw, vw >= 960 ? 1180 : vw >= 600 ? 760 : vw);
+  const W = Math.max(280, Math.round(vw >= 960 ? (appW - 74) / 2 - 20 : appW - 52));
+  const H = Math.max(220, Math.min(400, Math.round(W * 0.64)));
+  const L = 36, R = 30, top = 14, bottom = H - 26, ch = bottom - top, PW = W - L - R;
   const get = (yy, i) => D.months[`${yy}-${String(i + 1).padStart(2, '0')}`];
   const ms = [...Array(12).keys()].map((i) => get(y, i));
   const ca = ms.map((m) => m ? m.ca : 0), nb = ms.map((m) => m ? m.nb : 0), obj = ms.map((m) => m ? m.obj : null);
@@ -496,16 +502,16 @@ function vCurves() {
   if (vis('cobj')) euros.push(...cObj);
   const maxCA = nice(Math.max(...euros) * 1.05);
   const maxNb = Math.ceil(Math.max(10, ...nb) * 1.1 / 4) * 4;
-  const cw = PW / 12, bw = cw * 0.36, X = (i) => L + i * cw + cw / 2;
+  const cw = PW / 12, bw = Math.min(cw * 0.36, 18), X = (i) => L + i * cw + cw / 2;
   const yC = (v) => bottom - v / maxCA * ch, yN = (v) => bottom - v / maxNb * ch;
   const sel = state.cm;
   const kfmt = (v) => fnum(Math.round(v / 100) / 10, Math.round(v / 100) % 10 ? 1 : 0) + 'k';
   let svg = sel !== null ? `<rect x="${(L + sel * cw + 1).toFixed(1)}" y="${top - 6}" width="${(cw - 2).toFixed(1)}" height="${bottom - top + 22}" rx="6" fill="#FBEADF"/>` : '';
   for (let g = 0; g <= 4; g++) {
     const yy = bottom - g * ch / 4;
-    svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#F0EAE4"/>`;
-    svg += `<text x="${L - 4}" y="${yy + 3}" font-size="9" fill="#6B6560" text-anchor="end">${kfmt(maxCA * g / 4)}</text>`;
-    if (vis('nb')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="9" fill="#2E6FB5">${Math.round(maxNb * g / 4)}</text>`;
+    svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#EEE8E2" stroke-width="1"/>`;
+    svg += `<text x="${L - 4}" y="${yy + 3}" font-size="11" fill="#8A847E" text-anchor="end">${kfmt(maxCA * g / 4)}</text>`;
+    if (vis('nb')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="11" fill="#2E6FB5">${Math.round(maxNb * g / 4)}</text>`;
   }
   let anyPlan = false;
   const both = vis('ca') && vis('prev');
@@ -517,20 +523,20 @@ function vCurves() {
       if (plan > 0.005) { anyPlan = true; svg += `<rect x="${bx.toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#F5BE9C"/>`; }
       if (r > 0.005) svg += `<rect x="${bx.toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="#E2600C"/>`;
     }
-    svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="${i === sel ? '#E2600C' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
+    svg += `<text x="${x.toFixed(1)}" y="${H - 7}" font-size="12" fill="${i === sel ? '#E2600C' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
   const line = (arr, from, upto, scale, col, extra) => {
     const pts = []; for (let i = Math.max(0, from); i <= upto; i++) if (arr[i] !== null && arr[i] !== undefined) pts.push(`${X(i).toFixed(1)},${scale(arr[i]).toFixed(1)}`);
     return pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-linejoin="round" ${extra}/>` : '';
   };
-  const dots = (arr, from, upto, scale, col) => { let o = ''; for (let i = Math.max(0, from); i <= upto; i++) o += `<circle cx="${X(i).toFixed(1)}" cy="${scale(arr[i]).toFixed(1)}" r="${i === sel ? 5 : 2.6}" fill="${col}"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`; return o; };
-  if (vis('cobj')) svg += line(cObj, 0, 11, yC, '#B42318', 'stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"');
-  if (vis('cprev')) svg += line(cPrev, prev.findIndex((v) => v > 0), 11, yC, '#7A7A7A', 'stroke-width="2.5"');
-  if (vis('obj')) svg += line(obj, 0, 11, yC, '#B42318', 'stroke-width="2" stroke-dasharray="6 4"');
+  const dots = (arr, from, upto, scale, col) => { let o = ''; for (let i = Math.max(0, from); i <= upto; i++) o += `<circle cx="${X(i).toFixed(1)}" cy="${scale(arr[i]).toFixed(1)}" r="${i === sel ? 5 : 2.8}" fill="${col}"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`; return o; };
+  if (vis('cobj')) svg += line(cObj, 0, 11, yC, '#B42318', 'stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round"');
+  if (vis('cprev')) svg += line(cPrev, prev.findIndex((v) => v > 0), 11, yC, '#8C8C8C', 'stroke-width="2"');
+  if (vis('obj')) svg += line(obj, 0, 11, yC, '#B42318', 'stroke-width="1.6" stroke-dasharray="7 5"');
   const fCa = Math.max(0, ca.findIndex((v) => v > 0));
-  if (vis('cca')) svg += line(cCa, fCa, lastCum, yC, '#8A3A0A', 'stroke-width="2.5"') + dots(cCa, fCa, lastCum, yC, '#8A3A0A');
+  if (vis('cca')) svg += line(cCa, fCa, lastCum, yC, '#8A3A0A', 'stroke-width="2.2"') + dots(cCa, fCa, lastCum, yC, '#8A3A0A');
   const f = nb.findIndex((v) => v > 0), lastData = (() => { let l = -1; nb.forEach((v, i) => { if (v > 0) l = i; }); return l; })();
-  if (vis('nb') && f >= 0) svg += line(nb, f, lastData, yN, '#2E6FB5', 'stroke-width="2.5"') + dots(nb, f, lastData, yN, '#2E6FB5');
+  if (vis('nb') && f >= 0) svg += line(nb, f, lastData, yN, '#2E6FB5', 'stroke-width="2.2"') + dots(nb, f, lastData, yN, '#2E6FB5');
   for (let i = 0; i < 12; i++) svg += `<rect data-cm="${i}" x="${(L + i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"><title>${MOIS[i]} ${y}</title></rect>`;
   const sers = `<div class="sers" role="group" aria-label="Choisir ce que le graphique affiche">${SER.map((x) => `<button class="ser${vis(x.k) ? ' on' : ''}" data-ser="${x.k}" aria-pressed="${vis(x.k)}">${x.sw}${x.l}</button>`).join('')}</div>`;
 
