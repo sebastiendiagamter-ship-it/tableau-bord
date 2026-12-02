@@ -9,11 +9,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Tableau CA">
 <title>Tableau de bord</title>
+<script>try{var t=localStorage.getItem('tb-theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <link rel="icon" href="icon-192.png?v=4">
 <style>
-:root{--or:#E2600C;--ord:#E2600C;--bg:#F6F4F1;--card:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6}
+:root{color-scheme:light;--or:#E2600C;--ord:#E2600C;--bg:#F6F4F1;--card:#FFFFFF;--surf:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6;
+--bd:#E6E0DA;--bd2:#EADFD6;--track:#F3E3D9;--soft:#FDF1E9;--okbg:#E8F5EC;--okink:#1E5B34;--kobg:#FDECEA;--we:#EDE8E3;--dayb:#F6F4F1;--todo:#F7D9C8;--todoink:#7A2E0B;--hol:#E5484D;
+--grid:#EEE8E2;--axis:#8A847E;--selbg:#FBEADF;--plan:#F5BE9C;--prev:#A6A6A6;--cum:#8A3A0A;--cprev:#8C8C8C;--obj:#B42318;--sbar:#F3EEE9;--sbarlo:#E9A27D;--seroff:#BDB6B0;--hover:#F8F4F0;--frame:#ECE6E0;--spk:#8E8E93}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0B0B0C;--card:#1C1C1E;--surf:#161617;--ink:#F2F2F7;--mut:#A1A1A6;--line:#2C2C2E;--ok:#4CC38A;--bad:#FF6961;--blue:#64A8F5;--grey:#6E6E73;
+--bd:#2C2C2E;--bd2:#3A3A3C;--track:#3A2A21;--soft:#2B1E15;--okbg:#12281B;--okink:#6FD39A;--kobg:#36191A;--we:#222224;--dayb:#2A2A2C;--todo:#5A2E16;--todoink:#FFD2B8;--hol:#D93F44;
+--grid:#2C2C2E;--axis:#8E8E93;--selbg:#3A2416;--plan:#7A3B1A;--prev:#5E5E62;--cum:#F2A272;--cprev:#A1A1A6;--obj:#FF6961;--sbar:#2C2C2E;--sbarlo:#9A5530;--seroff:#5E5E62;--hover:#2C2C2E;--frame:#2C2C2E;--spk:#8E8E93}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input{font-family:inherit}
@@ -26,7 +32,7 @@ button,input{font-family:inherit}
 .form{background:var(--card);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:13px;font-weight:700}
-.field input{height:48px;border:2px solid #E6DED7;border-radius:12px;padding:0 14px;font-size:16px;color:var(--ink);background:#fff}
+.field input{height:48px;border:2px solid var(--bd2);border-radius:12px;padding:0 14px;font-size:16px;color:var(--ink);background:var(--surf)}
 .field input:focus{outline:none;border-color:var(--ord)}
 .check{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--ord)}
@@ -35,13 +41,13 @@ button,input{font-family:inherit}
 .err{color:var(--bad);font-size:14px;text-align:center;min-height:20px;margin:0}
 /* app */
 #app{min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
-header.top{background:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;gap:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--or);position:sticky;top:0;z-index:5}
+header.top{background:var(--surf);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;gap:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--or);position:sticky;top:0;z-index:5}
 header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-position:left center;display:block;flex:0 1 auto;min-width:0}
 .nw{white-space:nowrap}
 #ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut);background:var(--bg);transition:height .22s ease}
 #ptr.drag{transition:none}
 #ptr .spin{width:28px;height:28px;flex:0 0 auto}
-#ptr .spin rect{fill:#8E8E93}
+#ptr .spin rect{fill:var(--spk)}
 #ptr.busy .spin{animation:ptrspin .9s steps(12) infinite}
 #ptr .ptr-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ptr.done .spin{display:none}#ptr.done .ptr-tx{position:static;width:auto;height:auto;clip:auto}
@@ -52,9 +58,9 @@ header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-po
 .sync{display:block;font-size:10px;color:var(--mut)}.sync.ko{color:var(--bad)}
 .upd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:11px;line-height:1.35;color:var(--mut);flex:0 1 auto;min-width:0}
 .upd b{color:var(--ink);font-size:12px}
-.chips{background:#fff;padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips{background:var(--surf);padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;border:2px solid #EADFD6;background:#fff;color:var(--ink);cursor:pointer}
+.chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;border:2px solid var(--bd2);background:var(--surf);color:var(--ink);cursor:pointer}
 .chip.on{background:var(--ord);border-color:var(--ord);color:#fff}
 main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}
@@ -64,37 +70,36 @@ main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:f
 .lab{font-size:12px;color:var(--mut);font-weight:600}
 .val{font-size:21px;font-weight:700}
 .sub{font-size:12px;color:var(--mut)}
-.bar{height:10px;background:#F3E3D9;border-radius:5px;overflow:hidden}
+.bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
 .bar>div{height:10px;border-radius:5px;background:var(--or)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.okline{background:#E8F5EC;color:#1E5B34;border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;border:none;width:100%;text-align:left;cursor:pointer}
-.warnline{background:#FEF0C7;color:#7A3E06}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E6E0DA;padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
+.okline{background:var(--okbg);color:var(--okink);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;border:none;width:100%;text-align:left;cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
 nav.tabs button{min-height:48px;border:none;background:none;color:var(--mut);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav.tabs button.on{color:var(--ord);font-weight:800}
 .mhead{display:flex;justify-content:space-between;align-items:center}
-.nav-btn{width:44px;height:44px;border:none;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.nav-btn{width:44px;height:44px;border:none;background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
 .mtitle{display:flex;flex-direction:column;align-items:center}
 .mtitle b{font-size:20px;font-weight:800}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 40px;gap:4px}
 .wk{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--ord);line-height:1.15;text-align:center}
 .wk small{font-size:9px;font-weight:600}
 .day.today{box-shadow:inset 0 0 0 2.5px var(--or)}
-.pace{display:flex;flex-direction:column;gap:2px;background:#FDF1E9;border-radius:12px;padding:10px 12px;font-size:14px}
+.pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pace span{color:var(--mut);font-size:12px}
-.pace.ok{background:#E8F5EC}.pace.ok b{color:#1E5B34}
-.pace.ko{background:#FDECEA}.pace.ko b{color:var(--bad)}
+.pace.ok{background:var(--okbg)}.pace.ok b{color:var(--okink)}
+.pace.ko{background:var(--kobg)}.pace.ko b{color:var(--bad)}
 .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px;margin-left:-1px}
 .dow{font-size:11px;color:var(--mut);font-weight:600;text-align:center;padding-bottom:4px}
-.day{height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--bg);border:none;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:0}
+.day{height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--dayb);border:none;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:0}
 .day small{font-size:10px;font-weight:600;white-space:nowrap}
 @media (max-width:360px){.day small{font-size:9px}.day small .eu{display:none}}
 .line-item b span{white-space:nowrap}
-.day.we{background:#EDE8E3;color:var(--mut)}
+.day.we{background:var(--we);color:var(--mut)}
 .day.done{background:var(--ord);color:#fff}
-.day.todo{background:#F7D9C8;color:#7A2E0B}
-.day.hol{background:#E5484D;color:#fff}
+.day.todo{background:var(--todo);color:var(--todoink)}
+.day.hol{background:var(--hol);color:#fff}
 .day.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .day.empty{background:transparent;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
@@ -102,11 +107,11 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .line-item{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
 .line-item:last-child{border-bottom:none}
-.years{background:#fff;padding:10px 16px;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.years{background:var(--surf);padding:10px 16px;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
 .chart{width:100%;height:auto;display:block}
-.srow{display:grid;grid-template-columns:84px minmax(0,1fr) 78px;gap:8px;align-items:center;min-height:38px;border-bottom:1px solid #F3EEE9;font-size:13px}
+.srow{display:grid;grid-template-columns:84px minmax(0,1fr) 78px;gap:8px;align-items:center;min-height:38px;border-bottom:1px solid var(--line);font-size:13px}
 .srow:last-child{border-bottom:none}
-.sbar{flex:1;height:10px;background:#F3EEE9;border-radius:5px;position:relative}
+.sbar{flex:1;height:10px;background:var(--sbar);border-radius:5px;position:relative}
 .sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
 .sbar em{position:absolute;left:83.3%;top:-3px;bottom:-3px;border-left:1px solid var(--mut)}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;align-self:flex-start}
@@ -114,11 +119,29 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .hint{font-size:12px;color:var(--mut);padding:0 4px}
 .sers{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 4px}
 .ser{display:flex;align-items:center;gap:6px;min-height:34px;padding:0;border:none;background:none;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ser:not(.on){color:#BDB6B0}
+.ser:not(.on){color:var(--seroff)}
 .ser:not(.on) .sw,.ser:not(.on) .ln{opacity:.25}
 .ser:hover{color:var(--ink)}
 .ser:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
 .ln{width:16px;height:0;display:inline-block}
+.land{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.land>div{display:flex;flex-direction:column;gap:2px;background:var(--dayb);border-radius:12px;padding:10px 12px;min-width:0}
+.land .val{white-space:nowrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--dayb);border-radius:10px;padding:3px;gap:3px}
+.seg button{min-height:36px;border:none;border-radius:8px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;padding:0 6px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:800}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) 40px 112px;gap:8px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);font-size:14px}
+.orow:last-child{border-bottom:none}
+.orow .sub{text-align:right}
+.inp{width:100%;height:40px;border:1.5px solid var(--bd2);border-radius:10px;padding:0 26px 0 10px;font-size:16px;font-weight:600;color:var(--ink);background:var(--surf);text-align:right;-moz-appearance:textfield}
+.inp:focus{outline:none;border-color:var(--ord)}
+.inpw{position:relative}.inpw::after{content:'€';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--mut);pointer-events:none}
+.btn2{min-height:44px;border:1.5px solid var(--ord);border-radius:12px;background:none;color:var(--ord);font-size:15px;font-weight:700;cursor:pointer;padding:0 14px}
+.btn.sm{height:48px;font-size:15px}
+.msg{font-size:13px;font-weight:600;min-height:18px}.msg.ok{color:var(--ok)}.msg.ko{color:var(--bad)}.msg.wait{color:var(--mut)}
+.steps{margin:0;padding-left:20px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:4px}
+.steps a{color:var(--ord);font-weight:600}
+:root[data-theme=dark] header.top img{background:#fff;border-radius:8px;padding:3px 6px;height:34px}
 .chead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 4px 10px;margin-bottom:2px;border-bottom:1px solid var(--line)}
 .ckpi{display:flex;flex-direction:column;gap:1px;min-width:0}
 .ckpi b{font-size:17px;font-weight:800;white-space:nowrap}
@@ -133,14 +156,14 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 }
 /* ---- ordinateur (PC, Mac) ---- */
 @media (min-width:960px){
-  #app{max-width:1180px;box-shadow:0 0 0 1px #ECE6E0}
+  #app{max-width:1180px;box-shadow:0 0 0 1px var(--frame)}
   header.top{position:static;padding:16px 28px 14px}
   header.top img{height:38px}
   .upd{font-size:13px}.upd b{font-size:15px}
-  nav.tabs{order:1;position:sticky;top:0;left:auto;right:auto;bottom:auto;width:auto;transform:none;display:flex;gap:6px;padding:8px 24px;border-top:none;border-bottom:1px solid #E6E0DA;background:#fff}
+  nav.tabs{order:1;position:sticky;top:0;left:auto;right:auto;bottom:auto;width:auto;transform:none;display:flex;gap:6px;padding:8px 24px;border-top:none;border-bottom:1px solid var(--bd);background:var(--surf)}
   nav.tabs button{flex-direction:row;gap:8px;font-size:15px;padding:0 18px;border-radius:12px;min-height:44px}
-  nav.tabs button.on{background:#FDF1E9}
-  nav.tabs button:hover{background:#F8F4F0}
+  nav.tabs button.on{background:var(--soft)}
+  nav.tabs button:hover{background:var(--hover)}
   #view{order:2}
   .chips,.years{padding:14px 28px}
   .years{grid-template-columns:repeat(var(--n,3),minmax(0,200px))}
@@ -154,7 +177,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   main>.det{grid-column:2}
   .ckpi b{font-size:20px}
   main>.det{position:sticky;top:76px}
-  main.narrow{display:flex;max-width:780px;width:100%;margin:0 auto}
+  main.narrow{display:flex;align-items:stretch;max-width:780px;width:100%;margin:0 auto}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
@@ -198,6 +221,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
     <button data-tab="season"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 16c3-6 5-6 8 0s5 6 8 0 3-4 4-2"/></svg>Saison</button>
+    <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </nav>
 </div>
 
@@ -219,6 +243,26 @@ const plur = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const KEY_STORE = 'tb-key-v1';
+const pad2 = (n) => String(n).padStart(2, '0');
+const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
+
+// ---- apparence : automatique (suit l'iPhone / le Mac), clair ou sombre ----
+const MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function themePref() { try { return localStorage.getItem('tb-theme') || 'auto'; } catch (e) { return 'auto'; } }
+function applyTheme() {
+  const t = themePref(), dark = t === 'dark' || (t === 'auto' && !!MQ && MQ.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#161617' : '#F6F4F1';
+}
+applyTheme();
+if (MQ) { const f = () => { if (themePref() === 'auto') { applyTheme(); if (D) render(); } }; MQ.addEventListener ? MQ.addEventListener('change', f) : MQ.addListener(f); }
+
+// ---- réglages partagés (objectifs) : enregistrés par le script Google, copie locale pour le hors-ligne ----
+let REG = (() => { try { return JSON.parse(localStorage.getItem('tb-reglages') || 'null'); } catch (e) { return null; } })();
+let VOBJ = {}; // objectifs du fichier chiffré (avant tout réglage)
+function objSource() { return REG && REG.objectifs ? REG.objectifs : VOBJ; }
+function applyReg() { const src = objSource(); Object.entries(D.months).forEach(([k, m]) => { const v = +src[k]; m.obj = v > 0 ? v : null; }); }
+function setReg(r) { REG = r; try { r ? localStorage.setItem('tb-reglages', JSON.stringify(r)) : localStorage.removeItem('tb-reglages'); } catch (e) {} if (D) applyReg(); }
 
 let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) return x; } catch (e) {} return ['ca', 'prev', 'obj', 'nb']; })() };
 
@@ -270,6 +314,8 @@ function start() {
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
+  VOBJ = {}; Object.entries(D.months).forEach(([k, m]) => { if (m.obj) VOBJ[k] = m.obj; });
+  applyReg();
   hdr();
   const t = D.today.slice(0, 7);
   const keys = Object.keys(D.months);
@@ -301,7 +347,8 @@ async function goLive(force) {
     clearTimeout(tm);
     const j = await r.json();
     if (!j || !j.ok || !j.months) throw new Error('réponse invalide');
-    mergeLive(j); LIVE.state = 'ok'; LIVE.at = j.generatedAt;
+    mergeLive(j); LIVE.state = 'ok'; LIVE.at = j.generatedAt; LIVE.reg = 'reglages' in j;
+    if ('reglages' in j && !(SETD && SETD.saving)) { setReg(j.reglages); if (SETD && !SETD.dirty) SETD = null; } else applyReg();
   } catch (e) { LIVE.state = 'err'; }
   hdr(); render();
 }
@@ -368,13 +415,17 @@ document.getElementById('updated').addEventListener('click', refresh);
 let rsz = null, lastW = window.innerWidth;
 window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (D && state.tab === 'curves' && Math.abs(window.innerWidth - lastW) > 20) { lastW = window.innerWidth; render(); } }, 150); });
 
+function pal() {
+  const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue('--' + n).trim();
+  return { or: g('or'), mut: g('mut'), card: g('card'), selbg: g('selbg'), grid: g('grid'), axis: g('axis'), blue: g('blue'), prev: g('prev'), plan: g('plan'), obj: g('obj'), cprev: g('cprev'), cum: g('cum') };
+}
 function label(k, short) { const [y, m] = k.split('-'); return short ? MCOURT[+m - 1] + ' ' + y.slice(2) : MOIS[+m - 1].replace(/^./, (c) => c.toUpperCase()) + ' ' + y; }
 function isHol(note) { return note && /jour de l.an|pâques|fête du travail|victoire|ascension|pentec|fête nationale|assomption|toussaint|armistice|noël|14 juillet|1er mai|8 mai|11 novembre/i.test(note) && note.length < 30; }
 
 function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   const v = document.getElementById('view');
-  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, season: vSeason, todo: vTodo })[state.tab]();
+  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, season: vSeason, set: vSet })[state.tab]();
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
@@ -388,6 +439,7 @@ function render() {
   });
   v.querySelectorAll('[data-cm]').forEach((b) => b.onclick = () => { const i = +b.dataset.cm; state.cm = state.cm === i ? null : i; render(); });
   calSwipe(v);
+  if (state.tab === 'set') bindSet(v);
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
@@ -448,6 +500,7 @@ function vHome() {
       ${m.obj ? `<div class="bar"><div style="width:${Math.min(pct, 100).toFixed(1)}%"></div></div>
       <div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
     </section>
+    ${st === 'current' ? landCard() : ''}
     <div class="grid2">
       <section class="card"><span class="lab">Réalisé</span><span class="val">${eur(m.real)}</span><span class="sub">${plur(m.realNb, 'dossier')}</span></section>
       <section class="card"><span class="lab">À venir</span><span class="val">${eur(m.ca - m.real)}</span><span class="sub">${plur(m.nb - m.realNb, 'dossier')}</span></section>
@@ -456,6 +509,43 @@ function vHome() {
     </div>
     ${yearCard(k)}
   </main>`;
+}
+// Atterrissage : réalisé + max(déjà planifié, rythme habituel) sur les jours ouvrés restants.
+// Rythme = CA par jour ouvré des 3 derniers mois terminés, corrigé de la saisonnalité.
+function landing() {
+  const n = nowParts(), co = D.seasonality || {}, c = (mo) => +co[pad2(mo)] || 1;
+  let caS = 0, wS = 0, used = 0;
+  for (let i = 1; i <= 3; i++) {
+    const d = new Date(n.y, n.m - 1 - i, 1), y = d.getFullYear(), mo = d.getMonth() + 1, m = D.months[`${y}-${pad2(mo)}`];
+    if (!m || !(m.ca > 0)) continue;
+    caS += m.ca; wS += workDaysAfter(y, mo, 0) * c(mo); used++;
+  }
+  if (!used || !wS) return null;
+  const base = caS / wS, m = D.months[n.key] || { ca: 0, real: 0 };
+  const left = workDaysAfter(n.y, n.m, n.d - 1); // aujourd'hui compris
+  const planned = Math.max(0, m.ca - m.real), flow = base * c(n.m) * left;
+  const month = m.real + Math.max(planned, flow);
+  let year = month, objY = 0;
+  for (let mo = 1; mo <= 12; mo++) {
+    const x = D.months[`${n.y}-${pad2(mo)}`]; objY += (x && x.obj) || 0;
+    if (mo < n.m) year += x ? x.ca : 0;
+    else if (mo > n.m) year += Math.max(x ? x.ca : 0, base * c(mo) * workDaysAfter(n.y, mo, 0));
+  }
+  return { month, year, real: m.real, planned, flow, left, used, objM: m.obj, objY };
+}
+function landCard() {
+  const L = landing(); if (!L) return '';
+  const n = nowParts(), pc = (v, o) => o ? Math.round(v / o * 100) : null;
+  const pm = pc(L.month, L.objM), py = pc(L.year, L.objY);
+  const tag = (p) => p === null ? '<span class="sub">pas d’objectif</span>' : `<span class="sub" style="color:${p >= 100 ? 'var(--ok)' : 'var(--mut)'};font-weight:600">${p} % de l’objectif</span>`;
+  const extra = L.flow > L.planned ? L.flow - L.planned : 0;
+  const detail = extra > 0
+    ? `${nw('réalisé ' + eur(L.real, 0))} + ${nw('planifié ' + eur(L.planned, 0))} + ${nw('≈ ' + eur(extra, 0) + ' à venir')} ${nw(`sur ${plur(L.left, 'jour')} ouvré${L.left > 1 ? 's' : ''} restant${L.left > 1 ? 's' : ''}`)} (aujourd’hui compris)`
+    : `${nw('réalisé ' + eur(L.real, 0))} + ${nw('planifié ' + eur(L.planned, 0))} · le planning dépasse déjà le rythme habituel`;
+  return `<section class="card" style="gap:8px"><div class="row"><b style="font-size:14px">Atterrissage estimé</b><span class="sub">${nw('rythme des ' + (L.used > 1 ? L.used + ' derniers mois' : 'dernier mois'))}</span></div>
+    <div class="land"><div><span class="lab">Fin ${MOIS[n.m - 1]}</span><span class="val">≈ ${eur(L.month, 0)}</span>${tag(pm)}</div>
+    <div><span class="lab">Fin ${n.y}</span><span class="val">≈ ${eur(L.year, 0)}</span>${tag(py)}</div></div>
+    <span class="sub">${detail}</span></section>`;
 }
 function yearCard(k) {
   const y = +k.slice(0, 4), mo = +k.slice(5), n = nowParts(), st = monthStatus(k);
@@ -483,7 +573,7 @@ function yearCard(k) {
   }
   return `<section class="card" style="gap:8px"><div class="row"><b style="font-size:14px">${titre}</b><span class="sub">${plur(nb, 'dossier')}</span></div>
     <span style="font-size:22px;font-weight:700">${eur(ca)} <span style="font-size:14px;color:var(--mut);font-weight:500">/ ${eur(obj, 0)}</span></span>
-    <div class="bar" style="background:#EFE9E3;position:relative;overflow:visible"><div style="width:${Math.min(p, 100).toFixed(1)}%"></div>${marker}</div>
+    <div class="bar" style="background:var(--line);position:relative;overflow:visible"><div style="width:${Math.min(p, 100).toFixed(1)}%"></div>${marker}</div>
     <span class="sub">${p.toFixed(1).replace('.', ',')} % de l’objectif cumulé${marker ? ' · ' + nw('trait = attendu à ce jour') : ''} · ${nw('année : ' + eur(caY, 0) + ' / ' + eur(objY, 0))}</span>${track}</section>`;
 }
 function vCal() {
@@ -518,7 +608,7 @@ function vCal() {
     ${m.fromRecap ? '<p class="hint">Détail jour par jour non disponible pour ce mois (total seulement).</p>' : ''}
     <section class="card calcard" style="padding:12px 8px 12px 12px"><div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span class="dow">${x}</span>`).join('')}<span class="dow">Sem.</span>${cells}</div></section>
     ${det}
-    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:#F7D9C8"></i>À venir</span><span><i class="sw" style="background:#E5484D"></i>Férié</span><span><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span></div>
   </main>`;
 }
 function calSwipe(v) {
@@ -535,6 +625,7 @@ function calSwipe(v) {
 }
 
 function vCurves() {
+  const P = pal();
   const years = [...new Set(Object.keys(D.months).map((k) => +k.slice(0, 4)))];
   const y = state.year && years.includes(state.year) ? state.year : years[years.length - 1];
   const n = nowParts();
@@ -556,13 +647,13 @@ function vCurves() {
   const cCa = cum(ca), cObj = cum(obj), cPrev = cum(prev);
   // ---- séries proposées (le choix est mémorisé sur l'appareil) ----
   const SER = [
-    { k: 'ca', l: String(y), sw: '<i class="sw" style="background:#E2600C"></i>' },
-    hasPrev && { k: 'prev', l: String(y - 1), sw: '<i class="sw" style="background:#A6A6A6"></i>' },
-    hasObj && { k: 'obj', l: 'Objectif', sw: '<i class="ln" style="border-top:2px dashed #B42318"></i>' },
-    { k: 'nb', l: 'Dossiers', sw: '<i class="ln" style="border-top:3px solid #2E6FB5"></i>' },
-    lastCum >= 0 && { k: 'cca', l: 'Cumul ' + y, sw: '<i class="ln" style="border-top:3px solid #8A3A0A"></i>' },
-    hasPrev && { k: 'cprev', l: 'Cumul ' + (y - 1), sw: '<i class="ln" style="border-top:3px solid #7A7A7A"></i>' },
-    hasObj && { k: 'cobj', l: 'Objectif cumulé', sw: '<i class="ln" style="border-top:2px dotted #B42318"></i>' },
+    { k: 'ca', l: String(y), sw: '<i class="sw" style="background:var(--or)"></i>' },
+    hasPrev && { k: 'prev', l: String(y - 1), sw: '<i class="sw" style="background:var(--prev)"></i>' },
+    hasObj && { k: 'obj', l: 'Objectif', sw: '<i class="ln" style="border-top:2px dashed var(--obj)"></i>' },
+    { k: 'nb', l: 'Dossiers', sw: '<i class="ln" style="border-top:3px solid var(--blue)"></i>' },
+    lastCum >= 0 && { k: 'cca', l: 'Cumul ' + y, sw: '<i class="ln" style="border-top:3px solid var(--cum)"></i>' },
+    hasPrev && { k: 'cprev', l: 'Cumul ' + (y - 1), sw: '<i class="ln" style="border-top:3px solid var(--cprev)"></i>' },
+    hasObj && { k: 'cobj', l: 'Objectif cumulé', sw: '<i class="ln" style="border-top:2px dotted var(--obj)"></i>' },
   ].filter(Boolean);
   const vis = (k) => state.series.includes(k) && SER.some((x) => x.k === k);
   const euros = [4000];
@@ -578,37 +669,37 @@ function vCurves() {
   const yC = (v) => bottom - v / maxCA * ch, yN = (v) => bottom - v / maxNb * ch;
   const sel = state.cm;
   const kfmt = (v) => fnum(Math.round(v / 100) / 10, Math.round(v / 100) % 10 ? 1 : 0) + 'k';
-  let svg = sel !== null ? `<rect x="${(L + sel * cw + 1).toFixed(1)}" y="${top - 6}" width="${(cw - 2).toFixed(1)}" height="${bottom - top + 22}" rx="6" fill="#FBEADF"/>` : '';
+  let svg = sel !== null ? `<rect x="${(L + sel * cw + 1).toFixed(1)}" y="${top - 6}" width="${(cw - 2).toFixed(1)}" height="${bottom - top + 22}" rx="6" fill="${P.selbg}"/>` : '';
   for (let g = 0; g <= 4; g++) {
     const yy = bottom - g * ch / 4;
-    svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#EEE8E2" stroke-width="1"/>`;
-    svg += `<text x="${L - 4}" y="${yy + 3}" font-size="11" fill="#8A847E" text-anchor="end">${kfmt(maxCA * g / 4)}</text>`;
-    if (vis('nb')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="11" fill="#2E6FB5">${Math.round(maxNb * g / 4)}</text>`;
+    svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${P.grid}" stroke-width="1"/>`;
+    svg += `<text x="${L - 4}" y="${yy + 3}" font-size="11" fill="${P.axis}" text-anchor="end">${kfmt(maxCA * g / 4)}</text>`;
+    if (vis('nb')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="11" fill="${P.blue}">${Math.round(maxNb * g / 4)}</text>`;
   }
   let anyPlan = false;
   const both = vis('ca') && vis('prev');
   ca.forEach((v, i) => {
     const x = X(i);
-    if (vis('prev') && prev[i]) svg += `<rect x="${(both ? x - bw - 1 : x - bw / 2).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="#A6A6A6"/>`;
+    if (vis('prev') && prev[i]) svg += `<rect x="${(both ? x - bw - 1 : x - bw / 2).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="${P.prev}"/>`;
     if (vis('ca') && v) {
       const r = Math.min(real[i], v), plan = v - r, bx = both ? x + 1 : x - bw / 2;
-      if (plan > 0.005) { anyPlan = true; svg += `<rect x="${bx.toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#F5BE9C"/>`; }
-      if (r > 0.005) svg += `<rect x="${bx.toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="#E2600C"/>`;
+      if (plan > 0.005) { anyPlan = true; svg += `<rect x="${bx.toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="${P.plan}"/>`; }
+      if (r > 0.005) svg += `<rect x="${bx.toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="${P.or}"/>`;
     }
-    svg += `<text x="${x.toFixed(1)}" y="${H - 7}" font-size="12" fill="${i === sel ? '#E2600C' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
+    svg += `<text x="${x.toFixed(1)}" y="${H - 7}" font-size="12" fill="${i === sel ? P.or : P.mut}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
   const line = (arr, from, upto, scale, col, extra) => {
     const pts = []; for (let i = Math.max(0, from); i <= upto; i++) if (arr[i] !== null && arr[i] !== undefined) pts.push(`${X(i).toFixed(1)},${scale(arr[i]).toFixed(1)}`);
     return pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-linejoin="round" ${extra}/>` : '';
   };
-  const dots = (arr, from, upto, scale, col) => { let o = ''; for (let i = Math.max(0, from); i <= upto; i++) o += `<circle cx="${X(i).toFixed(1)}" cy="${scale(arr[i]).toFixed(1)}" r="${i === sel ? 5 : 2.8}" fill="${col}"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`; return o; };
-  if (vis('cobj')) svg += line(cObj, 0, 11, yC, '#B42318', 'stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round"');
-  if (vis('cprev')) svg += line(cPrev, prev.findIndex((v) => v > 0), 11, yC, '#8C8C8C', 'stroke-width="2"');
-  if (vis('obj')) svg += line(obj, 0, 11, yC, '#B42318', 'stroke-width="1.6" stroke-dasharray="7 5"');
+  const dots = (arr, from, upto, scale, col) => { let o = ''; for (let i = Math.max(0, from); i <= upto; i++) o += `<circle cx="${X(i).toFixed(1)}" cy="${scale(arr[i]).toFixed(1)}" r="${i === sel ? 5 : 2.8}" fill="${col}"${i === sel ? ' stroke="' + P.card + '" stroke-width="2"' : ''}/>`; return o; };
+  if (vis('cobj')) svg += line(cObj, 0, 11, yC, P.obj, 'stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round"');
+  if (vis('cprev')) svg += line(cPrev, prev.findIndex((v) => v > 0), 11, yC, P.cprev, 'stroke-width="2"');
+  if (vis('obj')) svg += line(obj, 0, 11, yC, P.obj, 'stroke-width="1.6" stroke-dasharray="7 5"');
   const fCa = Math.max(0, ca.findIndex((v) => v > 0));
-  if (vis('cca')) svg += line(cCa, fCa, lastCum, yC, '#8A3A0A', 'stroke-width="2.2"') + dots(cCa, fCa, lastCum, yC, '#8A3A0A');
+  if (vis('cca')) svg += line(cCa, fCa, lastCum, yC, P.cum, 'stroke-width="2.2"') + dots(cCa, fCa, lastCum, yC, P.cum);
   const f = nb.findIndex((v) => v > 0), lastData = (() => { let l = -1; nb.forEach((v, i) => { if (v > 0) l = i; }); return l; })();
-  if (vis('nb') && f >= 0) svg += line(nb, f, lastData, yN, '#2E6FB5', 'stroke-width="2.2"') + dots(nb, f, lastData, yN, '#2E6FB5');
+  if (vis('nb') && f >= 0) svg += line(nb, f, lastData, yN, P.blue, 'stroke-width="2.2"') + dots(nb, f, lastData, yN, P.blue);
   for (let i = 0; i < 12; i++) svg += `<rect data-cm="${i}" x="${(L + i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"><title>${MOIS[i]} ${y}</title></rect>`;
   const sers = `<div class="sers" role="group" aria-label="Choisir ce que le graphique affiche">${SER.map((x) => `<button class="ser${vis(x.k) ? ' on' : ''}" data-ser="${x.k}" aria-pressed="${vis(x.k)}">${x.sw}${x.l}</button>`).join('')}</div>`;
 
@@ -620,12 +711,12 @@ function vCurves() {
     const li = (l, v, c) => `<div class="line-item"><span style="display:flex;align-items:center;gap:8px;color:var(--mut)">${c}${l}</span><b style="text-align:right">${v}</b></div>`;
     const evTxt = cmp.evol !== null ? ` <span style="font-weight:600;color:${cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">(${cmp.evol > 0 ? '+' : ''}${fnum(cmp.evol)} %${cmp.note ? ' ' + cmp.note : ''})</span>` : (cmp.note ? ` <span style="font-weight:500;color:var(--mut)">(${cmp.note})</span>` : '');
     det = `<section class="card det" style="gap:2px;border-left:5px solid var(--or)"><div class="row"><b style="font-size:16px">${mo} ${y}</b><button data-cm="${sel}" aria-label="Fermer" style="border:none;background:none;font-size:20px;color:var(--mut);cursor:pointer;min-width:44px;min-height:32px">×</button></div>
-      ${li('CA TTC ' + y, eur(ca[sel]), '<i class="sw" style="background:#E2600C"></i>')}
-      ${m && m.ca - m.real > 0.005 ? li('dont à venir', eur(m.ca - m.real) + ' · ' + plur(m.nb - m.realNb, 'dossier'), '<i class="sw" style="background:#F5BE9C"></i>') : ''}
-      ${li('CA TTC ' + (y - 1), prev[sel] ? eur(prev[sel]) + evTxt : '—', '<i class="sw" style="background:#A6A6A6"></i>')}
-      ${li('Dossiers', nb[sel] + (nb[sel] ? ' · ' + eur(ca[sel] / nb[sel]) + ' moy.' : ''), '<i class="sw" style="background:#2E6FB5"></i>')}
-      ${li('Objectif', m && m.obj ? eur(m.obj, 0) + ` <span style="font-weight:600;color:var(--ord)">(${pc.toFixed(0)} %)</span>` : '—', '<i style="width:10px;border-top:2px dashed #B42318;display:inline-block"></i>')}
-      ${sel <= lastCum ? li('Cumul fin ' + MOIS[sel], eur(cCa[sel], 0) + (hasObj ? ` <span style="font-weight:600;color:${cCa[sel] >= cObj[sel] ? 'var(--ok)' : 'var(--bad)'}">(${cCa[sel] >= cObj[sel] ? '+' : '−'} ${eur(Math.abs(cCa[sel] - cObj[sel]), 0)})</span>` : ''), '<i class="ln" style="border-top:3px solid #8A3A0A"></i>') : ''}</section>`;
+      ${li('CA TTC ' + y, eur(ca[sel]), '<i class="sw" style="background:var(--or)"></i>')}
+      ${m && m.ca - m.real > 0.005 ? li('dont à venir', eur(m.ca - m.real) + ' · ' + plur(m.nb - m.realNb, 'dossier'), '<i class="sw" style="background:var(--plan)"></i>') : ''}
+      ${li('CA TTC ' + (y - 1), prev[sel] ? eur(prev[sel]) + evTxt : '—', '<i class="sw" style="background:var(--prev)"></i>')}
+      ${li('Dossiers', nb[sel] + (nb[sel] ? ' · ' + eur(ca[sel] / nb[sel]) + ' moy.' : ''), '<i class="sw" style="background:var(--blue)"></i>')}
+      ${li('Objectif', m && m.obj ? eur(m.obj, 0) + ` <span style="font-weight:600;color:var(--ord)">(${pc.toFixed(0)} %)</span>` : '—', '<i style="width:10px;border-top:2px dashed var(--obj);display:inline-block"></i>')}
+      ${sel <= lastCum ? li('Cumul fin ' + MOIS[sel], eur(cCa[sel], 0) + (hasObj ? ` <span style="font-weight:600;color:${cCa[sel] >= cObj[sel] ? 'var(--ok)' : 'var(--bad)'}">(${cCa[sel] >= cObj[sel] ? '+' : '−'} ${eur(Math.abs(cCa[sel] - cObj[sel]), 0)})</span>` : ''), '<i class="ln" style="border-top:3px solid var(--cum)"></i>') : ''}</section>`;
   }
 
   const tCa = ca.reduce((a, b) => a + b, 0), tNb = nb.reduce((a, b) => a + b, 0), tObj = obj.reduce((a, b) => a + (b || 0), 0);
@@ -641,7 +732,7 @@ function vCurves() {
       ${kpis}
       <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
-      ${sers}${anyPlan ? '<span class="hint">Orange clair : missions à venir</span>' : ''}
+      ${sers}${anyPlan ? '<span class="hint">Orange estompé : missions à venir</span>' : ''}
     </section>
     ${det}
   </main>`;
@@ -653,7 +744,7 @@ function vSeason() {
   const rows = MOIS.map((n, i) => {
     const co = c[String(i + 1).padStart(2, '0')]; const m = D.months[`${objYear}-${String(i + 1).padStart(2, '0')}`];
     return `<div class="srow"><b>${n.replace(/^./, (x) => x.toUpperCase())}</b>
-      <div style="display:flex;align-items:center;gap:6px"><div class="sbar"><i style="width:${co ? (co / 1.2 * 100).toFixed(1) : 0}%;background:${co >= 1 ? '#E2600C' : '#E9A27D'}"></i><em></em></div><span style="width:34px;text-align:right" class="sub">${co ? co.toFixed(2).replace('.', ',') : '—'}</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><div class="sbar"><i style="width:${co ? (co / 1.2 * 100).toFixed(1) : 0}%;background:${co >= 1 ? 'var(--or)' : 'var(--sbarlo)'}"></i><em></em></div><span style="width:34px;text-align:right" class="sub">${co ? co.toFixed(2).replace('.', ',') : '—'}</span></div>
       <b style="text-align:right">${m && m.obj ? eur(m.obj, 0) : '—'}</b></div>`;
   }).join('');
   return `<main class="narrow"><h2>Saisonnalité</h2><p class="hint">Réseau 2019–2025 (hors 2020) · objectifs ${objYear}</p>
@@ -661,14 +752,223 @@ function vSeason() {
     <p class="hint">Le trait vertical marque un mois moyen (1,00).</p></main>`;
 }
 
-function vTodo() {
-  const a = D.alerts || {}, items = a.items || [];
-  const col = { 'À corriger': ['#B54708', '#FEF0C7'], 'Ajouté': ['#1F5FAD', '#DCEBFC'], 'À vérifier': ['#4A4540', '#EFE9E3'], 'Sans prix': ['#4A4540', '#EFE9E3'] };
-  const when = a.checkedAt ? fdate(a.checkedAt) : '';
-  return `<main><h2>À traiter</h2><p class="hint">${when ? 'Contrôle agenda ↔ fichier ' + when : 'Pas encore de contrôle agenda ↔ fichier'}</p>
-    ${items.length ? items.map((it) => { const c = col[it.type] || col['À vérifier']; return `<section class="card" style="gap:6px"><div class="row"><span class="tag" style="color:${c[0]};background:${c[1]}">${esc(it.type)}</span><span class="sub">${esc(it.cell || '')}</span></div><b style="font-size:15px">${esc(it.title)}</b><span class="sub" style="font-size:14px">${esc(it.detail || '')}</span></section>`; }).join('')
-    : `<section class="card" style="background:#E8F5EC;flex-direction:row;gap:14px;align-items:center;padding:18px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1E5B34" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg><div><b style="color:#1E5B34;font-size:16px">Tout est à jour</b><div style="font-size:13px;color:#2F6B44">Le fichier correspond à l'agenda.</div></div></section>`}
+// ================= Réglages =================
+let SETD = null; // brouillon des objectifs de l'année affichée
+const num = (t) => { t = String(t ?? '').replace(/[\s  €]/g, '').replace(',', '.'); if (t === '') return null; const v = Number(t); return isFinite(v) && v >= 0 ? v : NaN; };
+function setYears() { const n = nowParts(), ys = new Set(Object.keys(D.months).map((k) => +k.slice(0, 4))); Object.keys(objSource()).forEach((k) => ys.add(+k.slice(0, 4))); ys.add(n.y); ys.add(n.y + 1); return [...ys].filter((y) => y >= 2025).sort(); }
+function draftFor(y) {
+  const src = objSource(), a = (REG && REG.annuels && REG.annuels[y]) || {};
+  const vals = [...Array(12).keys()].map((i) => { const v = src[`${y}-${pad2(i + 1)}`]; return v ? String(Math.round(v * 100) / 100) : ''; });
+  const tot = vals.reduce((t, v) => t + (num(v) || 0), 0);
+  return { year: y, vals, annual: a.montant ? String(a.montant) : (tot ? String(Math.round(tot)) : ''), rep: a.repartition || 'saison', dirty: false, msg: null, saving: false };
+}
+function distribute(total, rep) {
+  const co = D.seasonality || {}, w = [...Array(12).keys()].map((i) => rep === 'egal' ? 1 : (+co[pad2(i + 1)] || 1));
+  const sw = w.reduce((a, b) => a + b, 0), vals = w.map((x) => Math.round(total * x / sw));
+  vals[11] += Math.round(total) - vals.reduce((a, b) => a + b, 0);
+  return vals;
+}
+function vSet() {
+  const n = nowParts(), years = setYears();
+  if (!state.setYear || !years.includes(state.setYear)) state.setYear = years.includes(n.y) ? n.y : years[years.length - 1];
+  const y = state.setYear;
+  if (!SETD || SETD.year !== y) SETD = draftFor(y);
+  const co = D.seasonality || {}, t = themePref();
+  const tot = SETD.vals.reduce((a, v) => a + (num(v) || 0), 0);
+  const rows = MOIS.map((nm, i) => `<label class="orow"><span>${cap(nm)}</span><span class="sub">${co[pad2(i + 1)] ? (+co[pad2(i + 1)]).toFixed(2).replace('.', ',') : ''}</span><span class="inpw"><input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-om="${i}" value="${esc(SETD.vals[i])}" placeholder="—" aria-label="Objectif ${nm} ${y}"></span></label>`).join('');
+  const msg = SETD.msg ? `<span class="msg ${SETD.msg.c}" role="status">${esc(SETD.msg.t)}</span>` : `<span class="msg wait" role="status">${REG && REG.majLe ? 'Enregistré ' + fdate(REG.majLe) + ' · partagé entre tes appareils' : 'Objectifs issus du fichier d’origine'}</span>`;
+  return `<main class="narrow"><h2>Réglages</h2>
+    <section class="card" style="gap:10px">
+      <div class="row"><b style="font-size:16px">Objectifs</b><span class="sub">CA TTC par mois</span></div>
+      <div class="chips" style="padding:0;background:none" role="tablist" aria-label="Année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-sy="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
+      <span class="lab">Objectif annuel ${y}</span>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span class="inpw"><input class="inp" id="oyear" inputmode="decimal" autocomplete="off" value="${esc(SETD.annual)}" placeholder="ex. 120000" aria-label="Objectif annuel ${y}"></span><button class="btn2" data-dist>Répartir</button></div>
+      <div class="seg" role="radiogroup" aria-label="Répartition">${[['saison', 'Selon la saisonnalité'], ['egal', 'Mois égaux']].map(([k, l]) => `<button role="radio" aria-checked="${SETD.rep === k}" class="${SETD.rep === k ? 'on' : ''}" data-rep="${k}">${l}</button>`).join('')}</div>
+      <span class="hint" style="padding:0">« Répartir » remplit les 12 mois ; tu peux ensuite corriger chaque mois à la main.</span>
+      <div style="margin-top:4px">${rows}</div>
+      <div class="row" style="padding:4px 0"><b>Total ${y}</b><b id="otot">${eur(tot, 0)}</b></div>
+      <button class="btn sm" data-save ${SETD.saving ? 'disabled' : ''}>${SETD.saving ? 'Enregistrement…' : 'Enregistrer les objectifs ' + y}</button>
+      ${msg}
+    </section>
+    <section class="card" style="gap:10px">
+      <b style="font-size:16px">Apparence</b>
+      <div class="seg" role="radiogroup" aria-label="Thème">${[['auto', 'Automatique'], ['light', 'Clair'], ['dark', 'Sombre']].map(([k, l]) => `<button role="radio" aria-checked="${t === k}" class="${t === k ? 'on' : ''}" data-theme="${k}">${l}</button>`).join('')}</div>
+      <span class="hint" style="padding:0">Automatique suit le réglage de l’appareil (sombre le soir si l’iPhone l’est). Choix propre à cet appareil.</span>
+    </section>
+    <section class="card" style="gap:10px">
+      <b style="font-size:16px">Widget pour l’écran d’accueil</b>
+      <ol class="steps">
+        <li>Installe l’app gratuite <a href="https://apps.apple.com/fr/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>.</li>
+        <li>Touche « Copier le script » ci-dessous.</li>
+        <li>Dans Scriptable : <b>+</b>, colle, puis nomme le script « Tableau de bord ».</li>
+        <li>Écran d’accueil : appui long → <b>+</b> → Scriptable → choisis la taille → « Ajouter ». Touche le widget → Script : « Tableau de bord ».</li>
+      </ol>
+      <button class="btn2" data-copyw>Copier le script</button>
+      <span class="msg" id="wmsg" role="status"></span>
+      <span class="hint" style="padding:0">Le script contient la clé de ton agenda : ne le partage pas.</span>
+    </section>
+    <section class="card" style="gap:8px">
+      <b style="font-size:16px">Cet appareil</b>
+      <button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad)">Se déconnecter</button>
+    </section>
   </main>`;
+}
+function bindSet(v) {
+  const totEl = v.querySelector('#otot');
+  const dirty = () => { SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Modifications non enregistrées' }; const m = v.querySelector('.msg[role=status]'); if (m) { m.className = 'msg wait'; m.textContent = SETD.msg.t; } };
+  v.querySelectorAll('[data-om]').forEach((el) => el.addEventListener('input', () => {
+    SETD.vals[+el.dataset.om] = el.value; dirty();
+    if (totEl) totEl.textContent = eur(SETD.vals.reduce((a, x) => a + (num(x) || 0), 0), 0);
+  }));
+  const oy = v.querySelector('#oyear'); if (oy) oy.addEventListener('input', () => { SETD.annual = oy.value; dirty(); });
+  v.querySelectorAll('[data-sy]').forEach((b) => b.onclick = () => { state.setYear = +b.dataset.sy; render(); });
+  v.querySelectorAll('[data-rep]').forEach((b) => b.onclick = () => { SETD.rep = b.dataset.rep; render(); });
+  const dist = v.querySelector('[data-dist]');
+  if (dist) dist.onclick = () => {
+    const a = num(SETD.annual);
+    if (!a) { SETD.msg = { c: 'ko', t: 'Indique d’abord l’objectif annuel.' }; render(); return; }
+    SETD.vals = distribute(a, SETD.rep).map(String); SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Répartition faite : pense à enregistrer.' }; render();
+  };
+  const sv = v.querySelector('[data-save]'); if (sv) sv.onclick = saveSet;
+  v.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { try { localStorage.setItem('tb-theme', b.dataset.theme); } catch (e) {} applyTheme(); render(); });
+  const cw = v.querySelector('[data-copyw]'); if (cw) cw.onclick = copyWidget;
+  const lo = v.querySelector('[data-logout]');
+  if (lo) lo.onclick = () => { if (!confirm('Se déconnecter de cet appareil ? Il faudra retaper l’e-mail et le code.')) return; try { ['tb-key-v1', 'tb-live', 'tb-reglages'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
+}
+async function saveSet() {
+  const y = SETD.year, vals = SETD.vals.map(num);
+  if (vals.some((x) => Number.isNaN(x))) { SETD.msg = { c: 'ko', t: 'Un montant n’est pas valide (chiffres uniquement).' }; render(); return; }
+  const c = liveCfg();
+  if (!c) { SETD.msg = { c: 'ko', t: 'Lien avec l’agenda absent : reconnecte-toi.' }; render(); return; }
+  const objectifs = Object.assign({}, objSource());
+  vals.forEach((x, i) => { const k = `${y}-${pad2(i + 1)}`; if (x) objectifs[k] = x; else delete objectifs[k]; });
+  const annuels = Object.assign({}, (REG && REG.annuels) || {});
+  annuels[y] = { montant: Math.round(vals.reduce((t, x) => t + (x || 0), 0)), repartition: SETD.rep };
+  SETD.saving = true; SETD.msg = null; render();
+  try {
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify({ objectifs, annuels }))));
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + '&reglages=' + encodeURIComponent(b) + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
+    clearTimeout(tm);
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error(j && j.erreur ? j.erreur : 'réponse invalide');
+    if (!j.reglages) throw new Error('le script Google n’est pas encore à jour');
+    setReg(j.reglages);
+    SETD = draftFor(y); SETD.msg = { c: 'ok', t: '✓ Objectifs ' + y + ' enregistrés' };
+  } catch (e) {
+    SETD.saving = false;
+    SETD.msg = { c: 'ko', t: 'Non enregistré : ' + (e && e.name === 'AbortError' ? 'pas de réponse' : e && e.message === 'Failed to fetch' ? 'pas de connexion' : (e && e.message) || 'erreur') };
+  }
+  render();
+}
+
+// ---- widget Scriptable (écran d'accueil / écran verrouillé) ----
+function widgetScript() {
+  const c = liveCfg() || {}, app = location.origin + location.pathname.replace(/index\.html$/, '');
+  const obj = {}; Object.entries(objSource()).forEach(([k, v]) => { if (k >= nowParts().y + '-01') obj[k] = v; });
+  return `// Tableau de bord — widget (Scriptable)
+// Copié depuis l'appli, onglet Réglages. Ne le partage pas : il contient la clé de ton agenda.
+const URL_SCRIPT = ${JSON.stringify(c.url || '')};
+const CLE = ${JSON.stringify(c.key || '')};
+const APPLI = ${JSON.stringify(app)};
+const OBJECTIFS = ${JSON.stringify(obj)}; // de secours, si l'agenda ne renvoie pas les objectifs
+const ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), BLANC = Color.white();
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const p2 = (n) => String(n).padStart(2, "0");
+const eur = (v) => String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, "\\u202f") + "\\u00a0€";
+
+async function lire() {
+  const fm = FileManager.local(), f = fm.joinPath(fm.documentsDirectory(), "tableau-bord-widget.json");
+  try {
+    const r = new Request(URL_SCRIPT + "?k=" + encodeURIComponent(CLE) + "&t=" + Date.now());
+    r.timeoutInterval = 25;
+    const j = await r.loadJSON();
+    if (!j || !j.ok || !j.months) throw new Error("réponse invalide");
+    fm.writeString(f, JSON.stringify(j));
+    return { j, frais: true };
+  } catch (e) {
+    if (fm.fileExists(f)) return { j: JSON.parse(fm.readString(f)), frais: false };
+    return null;
+  }
+}
+function calculer(j) {
+  const n = new Date(), y = n.getFullYear(), mo = n.getMonth() + 1, k = y + "-" + p2(mo), auj = k + "-" + p2(n.getDate());
+  const objs = (j.reglages && j.reglages.objectifs) || OBJECTIFS;
+  const jours = (kk) => ((j.months || {})[kk] || {}).days || {};
+  let ca = 0, nb = 0, fait = 0, caY = 0, objY = 0;
+  for (const d in jours(k)) {
+    const v = (jours(k)[d].v || []).map(Number).filter((x) => x > 0), t = v.reduce((a, b) => a + b, 0);
+    ca += t; nb += v.length; if (k + "-" + p2(d) < auj) fait += t;
+  }
+  for (let m = 1; m <= 12; m++) {
+    const kk = y + "-" + p2(m); objY += Number(objs[kk]) || 0;
+    if (m <= mo) for (const d in jours(kk)) (jours(kk)[d].v || []).forEach((x) => { caY += Number(x) || 0; });
+  }
+  return { mois: MOIS[mo - 1], y, ca, nb, fait, obj: Number(objs[k]) || 0, caY, objY, at: j.generatedAt };
+}
+function barre(p, w, h) {
+  const dc = new DrawContext(); dc.size = new Size(w, h); dc.opaque = false; dc.respectScreenScale = true;
+  const fond = new Path(); fond.addRoundedRect(new Rect(0, 0, w, h), h / 2, h / 2); dc.addPath(fond); dc.setFillColor(new Color("#ffffff", 0.3)); dc.fillPath();
+  if (p > 0) { const pl = new Path(); pl.addRoundedRect(new Rect(0, 0, Math.max(h, Math.min(1, p) * w), h), h / 2, h / 2); dc.addPath(pl); dc.setFillColor(BLANC); dc.fillPath(); }
+  return dc.getImage();
+}
+function txt(st, t, taille, gras, op) {
+  const e = st.addText(t); e.font = gras ? Font.boldSystemFont(taille) : Font.mediumSystemFont(taille);
+  e.textColor = op ? new Color("#ffffff", op) : BLANC; e.lineLimit = 1; e.minimumScaleFactor = 0.6; return e;
+}
+async function main() {
+  const fam = config.widgetFamily || "medium";
+  const res = await lire();
+  const w = new ListWidget(); w.url = APPLI; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+  if (fam.startsWith("accessory")) {
+    if (!res) { w.addText("CA indisponible"); return w; }
+    const c = calculer(res.j), pc = c.obj ? Math.round(c.ca / c.obj * 100) : null;
+    if (fam === "accessoryInline") { w.addText("CA " + eur(c.ca) + (pc !== null ? " · " + pc + " %" : "")); return w; }
+    const a = w.addText("CA " + c.mois); a.font = Font.semiboldSystemFont(12);
+    const b = w.addText(eur(c.ca)); b.font = Font.boldSystemFont(20); b.minimumScaleFactor = 0.6;
+    if (pc !== null) { const d = w.addText(pc + " % de " + eur(c.obj)); d.font = Font.systemFont(11); }
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  w.setPadding(14, 14, 12, 14);
+  if (!res) { txt(w, "Tableau de bord", 13, true); w.addSpacer(6); txt(w, "Agenda injoignable", 12, false, 0.8); return w; }
+  const c = calculer(res.j), pc = c.obj ? c.ca / c.obj : null;
+  const ligne = w.addStack(); ligne.layoutHorizontally();
+  const g1 = ligne.addStack(); g1.layoutVertically();
+  txt(g1, "CA " + c.mois.toUpperCase(), 11, true, 0.85);
+  g1.addSpacer(2);
+  txt(g1, eur(c.ca), fam === "small" ? 26 : 30, true);
+  g1.addSpacer(8);
+  const bw = fam === "small" ? 128 : 150;
+  g1.addImage(barre(pc || 0, bw, 7)).imageSize = new Size(bw, 7);
+  g1.addSpacer(5);
+  txt(g1, pc !== null ? Math.round(pc * 100) + " % · obj. " + eur(c.obj) : (c.nb + " dossier" + (c.nb > 1 ? "s" : "")), 11, false, 0.9);
+  if (fam !== "small") {
+    ligne.addSpacer();
+    const g2 = ligne.addStack(); g2.layoutVertically();
+    const info = (l, v) => { const s = g2.addStack(); s.layoutVertically(); txt(s, l, 10, false, 0.75); txt(s, v, 14, true); g2.addSpacer(5); };
+    info("Réalisé", eur(c.fait));
+    info("À venir", eur(c.ca - c.fait));
+    info("Année " + c.y, eur(c.caY) + (c.objY ? " · " + Math.round(c.caY / c.objY * 100) + " %" : ""));
+  }
+  w.addSpacer();
+  const h = c.at ? new Date(c.at) : null;
+  txt(w, (res.frais ? "Agenda lu à " : "Hors connexion · ") + (h ? h.getHours() + "h" + p2(h.getMinutes()) : ""), 9, false, 0.7);
+  return w;
+}
+const widget = await main();
+if (config.runsInWidget) Script.setWidget(widget); else await widget.presentMedium();
+Script.complete();
+`;
+}
+async function copyWidget() {
+  const m = document.getElementById('wmsg'), t = widgetScript();
+  try { await navigator.clipboard.writeText(t); m.className = 'msg ok'; m.textContent = '✓ Script copié : colle-le dans Scriptable.'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+    m.className = 'msg ' + (ok ? 'ok' : 'ko'); m.textContent = ok ? '✓ Script copié : colle-le dans Scriptable.' : 'Copie impossible sur cet appareil.';
+  }
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
