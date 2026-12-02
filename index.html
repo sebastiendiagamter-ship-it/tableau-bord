@@ -101,6 +101,11 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;align-self:flex-start}
 h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .hint{font-size:12px;color:var(--mut);padding:0 4px}
+.sers{display:flex;flex-wrap:wrap;gap:6px;padding:2px}
+.ser{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:20px;border:1.5px solid #EADFD6;background:#fff;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
+.ser.on{border-color:#1C1B1A;color:var(--ink);background:#FBF7F3}
+.ser:not(.on) .sw,.ser:not(.on) .ln{opacity:.3}
+.ln{width:16px;height:0;display:inline-block}
 /* ---- tablette ---- */
 @media (min-width:600px){
   #app{max-width:760px}
@@ -128,7 +133,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
   main>.grid2{grid-column:2;align-self:stretch;grid-auto-rows:1fr;gap:18px}
   main>.calcard{grid-column:1}
   main>.daydet{grid-column:2}
-  main>.ch1,main>.ch2{grid-column:1}
+  main>.ch1{grid-column:1;grid-row:span 2}
   main>.det,main>.grid3{grid-column:2}
   main>.det{position:sticky;top:76px}
   main.narrow{display:flex;max-width:780px;width:100%;margin:0 auto}
@@ -193,7 +198,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const KEY_STORE = 'tb-key-v1';
 
-let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null };
+let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) return x; } catch (e) {} return ['ca', 'prev', 'obj', 'nb']; })() };
 
 async function fetchVault() {
   const r = await fetch('vault.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
@@ -309,6 +314,12 @@ function render() {
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
   v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; state.cm = null; render(); });
+  v.querySelectorAll('[data-ser]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.ser, i = state.series.indexOf(k);
+    if (i >= 0) { if (v.querySelectorAll('.ser.on').length > 1) state.series.splice(i, 1); } else state.series.push(k);
+    try { localStorage.setItem('tb-series', JSON.stringify(state.series)); } catch (e) {}
+    render();
+  });
   v.querySelectorAll('[data-cm]').forEach((b) => b.onclick = () => { const i = +b.dataset.cm; state.cm = state.cm === i ? null : i; render(); });
   calSwipe(v);
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -459,67 +470,69 @@ function vCurves() {
   const ca = ms.map((m) => m ? m.ca : 0), nb = ms.map((m) => m ? m.nb : 0), obj = ms.map((m) => m ? m.obj : null);
   const real = ms.map((m) => m ? (m.real ?? m.ca) : 0);
   const prev = [...Array(12).keys()].map((i) => { const p = get(y - 1, i); const m = get(y, i); return p ? p.ca : (m && m.prevCa) || 0; });
-  const maxCA = nice(Math.max(4000, ...ca, ...prev, ...obj.map((o) => o || 0)) * 1.05);
+  const hasObj = obj.some((o) => o), hasPrev = prev.some((p) => p);
+  const curIdx = y === n.y ? n.m - 1 : y < n.y ? 11 : -1;
+  const lastCa = (() => { let l = -1; ca.forEach((v, i) => { if (v > 0) l = i; }); return l; })();
+  const lastCum = Math.max(curIdx, lastCa);
+  const cum = (arr) => { let t = 0; return arr.map((v) => (t += v || 0)); };
+  const cCa = cum(ca), cObj = cum(obj), cPrev = cum(prev);
+  // ---- séries proposées (le choix est mémorisé sur l'appareil) ----
+  const SER = [
+    { k: 'ca', l: String(y), sw: '<i class="sw" style="background:#E2600C"></i>' },
+    hasPrev && { k: 'prev', l: String(y - 1), sw: '<i class="sw" style="background:#A6A6A6"></i>' },
+    hasObj && { k: 'obj', l: 'Objectif', sw: '<i class="ln" style="border-top:2px dashed #B42318"></i>' },
+    { k: 'nb', l: 'Dossiers', sw: '<i class="ln" style="border-top:3px solid #2E6FB5"></i>' },
+    lastCum >= 0 && { k: 'cca', l: 'Cumul ' + y, sw: '<i class="ln" style="border-top:3px solid #8A3A0A"></i>' },
+    hasPrev && { k: 'cprev', l: 'Cumul ' + (y - 1), sw: '<i class="ln" style="border-top:3px solid #7A7A7A"></i>' },
+    hasObj && { k: 'cobj', l: 'Objectif cumulé', sw: '<i class="ln" style="border-top:2px dotted #B42318"></i>' },
+  ].filter(Boolean);
+  const vis = (k) => state.series.includes(k) && SER.some((x) => x.k === k);
+  const euros = [4000];
+  if (vis('ca')) euros.push(...ca);
+  if (vis('prev')) euros.push(...prev);
+  if (vis('obj')) euros.push(...obj.map((o) => o || 0));
+  if (vis('cca')) euros.push(...cCa.slice(0, lastCum + 1));
+  if (vis('cprev')) euros.push(...cPrev);
+  if (vis('cobj')) euros.push(...cObj);
+  const maxCA = nice(Math.max(...euros) * 1.05);
   const maxNb = Math.ceil(Math.max(10, ...nb) * 1.1 / 4) * 4;
   const cw = PW / 12, bw = cw * 0.36, X = (i) => L + i * cw + cw / 2;
   const yC = (v) => bottom - v / maxCA * ch, yN = (v) => bottom - v / maxNb * ch;
   const sel = state.cm;
-  const kfmt = (v) => fnum(Math.round(v / 100) / 10, Math.round(v / 100) % 10 ? 1 : 0) + 'k';
+  const kfmt = (v) => fnum(Math.round(v / 100) / 10, Math.round(v / 100) % 10 ? 1 : 0) + 'k';
   let svg = sel !== null ? `<rect x="${(L + sel * cw + 1).toFixed(1)}" y="${top - 6}" width="${(cw - 2).toFixed(1)}" height="${bottom - top + 22}" rx="6" fill="#FBEADF"/>` : '';
   for (let g = 0; g <= 4; g++) {
     const yy = bottom - g * ch / 4;
     svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#F0EAE4"/>`;
     svg += `<text x="${L - 4}" y="${yy + 3}" font-size="9" fill="#6B6560" text-anchor="end">${kfmt(maxCA * g / 4)}</text>`;
-    svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="9" fill="#2E6FB5">${Math.round(maxNb * g / 4)}</text>`;
+    if (vis('nb')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="9" fill="#2E6FB5">${Math.round(maxNb * g / 4)}</text>`;
   }
   let anyPlan = false;
+  const both = vis('ca') && vis('prev');
   ca.forEach((v, i) => {
     const x = X(i);
-    if (prev[i]) svg += `<rect x="${(x - bw - 1).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="#A6A6A6"/>`;
-    if (v) {
-      const r = Math.min(real[i], v), plan = v - r;
-      if (plan > 0.005) { anyPlan = true; svg += `<rect x="${(x + 1).toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#F5BE9C"/>`; }
-      if (r > 0.005) svg += `<rect x="${(x + 1).toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="#E2600C"/>`;
+    if (vis('prev') && prev[i]) svg += `<rect x="${(both ? x - bw - 1 : x - bw / 2).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="#A6A6A6"/>`;
+    if (vis('ca') && v) {
+      const r = Math.min(real[i], v), plan = v - r, bx = both ? x + 1 : x - bw / 2;
+      if (plan > 0.005) { anyPlan = true; svg += `<rect x="${bx.toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#F5BE9C"/>`; }
+      if (r > 0.005) svg += `<rect x="${bx.toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="#E2600C"/>`;
     }
     svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="${i === sel ? '#E2600C' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
-  const op = obj.map((o, i) => o ? `${X(i).toFixed(1)},${yC(o).toFixed(1)}` : null).filter(Boolean);
-  if (op.length) svg += `<polyline points="${op.join(' ')}" fill="none" stroke="#B42318" stroke-width="2" stroke-dasharray="6 4"/>`;
+  const line = (arr, from, upto, scale, col, extra) => {
+    const pts = []; for (let i = Math.max(0, from); i <= upto; i++) if (arr[i] !== null && arr[i] !== undefined) pts.push(`${X(i).toFixed(1)},${scale(arr[i]).toFixed(1)}`);
+    return pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-linejoin="round" ${extra}/>` : '';
+  };
+  const dots = (arr, from, upto, scale, col) => { let o = ''; for (let i = Math.max(0, from); i <= upto; i++) o += `<circle cx="${X(i).toFixed(1)}" cy="${scale(arr[i]).toFixed(1)}" r="${i === sel ? 5 : 2.6}" fill="${col}"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`; return o; };
+  if (vis('cobj')) svg += line(cObj, 0, 11, yC, '#B42318', 'stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"');
+  if (vis('cprev')) svg += line(cPrev, prev.findIndex((v) => v > 0), 11, yC, '#7A7A7A', 'stroke-width="2.5"');
+  if (vis('obj')) svg += line(obj, 0, 11, yC, '#B42318', 'stroke-width="2" stroke-dasharray="6 4"');
+  const fCa = Math.max(0, ca.findIndex((v) => v > 0));
+  if (vis('cca')) svg += line(cCa, fCa, lastCum, yC, '#8A3A0A', 'stroke-width="2.5"') + dots(cCa, fCa, lastCum, yC, '#8A3A0A');
   const f = nb.findIndex((v) => v > 0), lastData = (() => { let l = -1; nb.forEach((v, i) => { if (v > 0) l = i; }); return l; })();
-  if (f >= 0) {
-    const pts = nb.map((v, i) => i >= f && i <= lastData ? `${X(i).toFixed(1)},${yN(v).toFixed(1)}` : null).filter(Boolean);
-    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#2E6FB5" stroke-width="2.5" stroke-linejoin="round"/>`;
-    nb.forEach((v, i) => { if (i >= f && i <= lastData) svg += `<circle cx="${X(i).toFixed(1)}" cy="${yN(v).toFixed(1)}" r="${i === sel ? 5.5 : 3}" fill="#2E6FB5"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`; });
-  }
+  if (vis('nb') && f >= 0) svg += line(nb, f, lastData, yN, '#2E6FB5', 'stroke-width="2.5"') + dots(nb, f, lastData, yN, '#2E6FB5');
   for (let i = 0; i < 12; i++) svg += `<rect data-cm="${i}" x="${(L + i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"><title>${MOIS[i]} ${y}</title></rect>`;
-
-  // ---- cumul de l'année ----
-  const curIdx = y === n.y ? n.m - 1 : y < n.y ? 11 : -1;
-  const lastCa = (() => { let l = -1; ca.forEach((v, i) => { if (v > 0) l = i; }); return l; })();
-  const lastCum = Math.max(curIdx, lastCa);
-  const cum = (arr) => { let s = 0; return arr.map((v) => (s += v || 0)); };
-  const cCa = cum(ca), cObj = cum(obj), cPrev = cum(prev), hasObj = obj.some((o) => o), hasPrev = prev.some((p) => p);
-  let cum2 = '';
-  if (lastCum >= 0) {
-    const H2 = 180, b2 = 158, t2 = 12, h2 = b2 - t2;
-    const mx = nice(Math.max(1000, cCa[lastCum], hasObj ? cObj[11] : 0, hasPrev ? cPrev[11] : 0) * 1.03), y2 = (v) => b2 - v / mx * h2;
-    let s2 = sel !== null ? `<rect x="${(L + sel * cw + 1).toFixed(1)}" y="${t2 - 6}" width="${(cw - 2).toFixed(1)}" height="${b2 - t2 + 22}" rx="6" fill="#FBEADF"/>` : '';
-    for (let g = 0; g <= 4; g++) { const yy = b2 - g * h2 / 4; s2 += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#F0EAE4"/><text x="${L - 4}" y="${yy + 3}" font-size="9" fill="#6B6560" text-anchor="end">${kfmt(mx * g / 4)}</text>`; }
-    const line = (arr, upto, col, extra, from = 0) => `<polyline points="${arr.slice(0, upto + 1).map((v, i) => i >= from ? `${X(i).toFixed(1)},${y2(v).toFixed(1)}` : '').filter(Boolean).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" ${extra || ''}/>`;
-    if (hasPrev) s2 += line(cPrev, 11, '#A6A6A6', '', Math.max(0, prev.findIndex((v) => v > 0)));
-    if (hasObj) s2 += line(cObj, 11, '#B42318', 'stroke-dasharray="6 4" stroke-width="2"');
-    const fCa = Math.max(0, ca.findIndex((v) => v > 0));
-    s2 += line(cCa, lastCum, '#E2600C', '', fCa);
-    for (let i = fCa; i <= lastCum; i++) s2 += `<circle cx="${X(i).toFixed(1)}" cy="${y2(cCa[i]).toFixed(1)}" r="${i === sel ? 5 : 2.5}" fill="#E2600C"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`;
-    for (let i = 0; i < 12; i++) s2 += `<text x="${X(i).toFixed(1)}" y="${H2 - 4}" font-size="10" fill="${i === sel ? '#E2600C' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text><rect data-cm="${i}" x="${(L + i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H2}" fill="transparent" style="cursor:pointer"/>`;
-    const ref = sel !== null && sel <= lastCum ? sel : lastCum;
-    const gap = hasObj ? cCa[ref] - cObj[ref] : null;
-    cum2 = `<section class="card ch2" style="padding:14px 10px 10px;gap:8px">
-      <div class="row" style="padding:0 2px"><span class="lab" style="font-size:12px">Cumul annuel</span>${gap !== null ? `<span style="font-size:12px;font-weight:700;color:${gap >= 0 ? 'var(--ok)' : 'var(--bad)'}">${gap >= 0 ? '+' : '−'} ${eur(Math.abs(gap), 0)} vs objectif</span>` : ''}</div>
-      <svg class="chart" viewBox="0 0 ${W} ${H2}" role="img" aria-label="CA cumulé ${y} comparé à l'objectif cumulé">${s2}</svg>
-      <div class="legend"><span><i class="sw" style="background:#E2600C;height:3px;width:14px"></i>${y}</span>${hasPrev ? `<span><i class="sw" style="background:#A6A6A6;height:3px;width:14px"></i>${y - 1}</span>` : ''}${hasObj ? '<span><i style="width:14px;border-top:2px dashed #B42318;display:inline-block"></i>Objectif cumulé</span>' : ''}</div>
-    </section>`;
-  }
+  const sers = `<div class="sers" role="group" aria-label="Choisir ce que le graphique affiche">${SER.map((x) => `<button class="ser${vis(x.k) ? ' on' : ''}" data-ser="${x.k}" aria-pressed="${vis(x.k)}">${x.sw}${x.l}</button>`).join('')}</div>`;
 
   // ---- fiche du mois touché ----
   let det = '<p class="hint det" style="text-align:center">Touchez un mois du graphique pour voir ses valeurs.</p>';
@@ -534,7 +547,7 @@ function vCurves() {
       ${li('CA TTC ' + (y - 1), prev[sel] ? eur(prev[sel]) + evTxt : '—', '<i class="sw" style="background:#A6A6A6"></i>')}
       ${li('Dossiers', nb[sel] + (nb[sel] ? ' · ' + eur(ca[sel] / nb[sel]) + ' moy.' : ''), '<i class="sw" style="background:#2E6FB5"></i>')}
       ${li('Objectif', m && m.obj ? eur(m.obj, 0) + ` <span style="font-weight:600;color:var(--ord)">(${pc.toFixed(0)} %)</span>` : '—', '<i style="width:10px;border-top:2px dashed #B42318;display:inline-block"></i>')}
-      ${sel <= lastCum ? li('Cumul fin ' + MOIS[sel], eur(cCa[sel], 0) + (hasObj ? ` <span style="font-weight:600;color:${cCa[sel] >= cObj[sel] ? 'var(--ok)' : 'var(--bad)'}">(${cCa[sel] >= cObj[sel] ? '+' : '−'} ${eur(Math.abs(cCa[sel] - cObj[sel]), 0)})</span>` : ''), '<i class="sw" style="background:#E2600C;height:3px"></i>') : ''}</section>`;
+      ${sel <= lastCum ? li('Cumul fin ' + MOIS[sel], eur(cCa[sel], 0) + (hasObj ? ` <span style="font-weight:600;color:${cCa[sel] >= cObj[sel] ? 'var(--ok)' : 'var(--bad)'}">(${cCa[sel] >= cObj[sel] ? '+' : '−'} ${eur(Math.abs(cCa[sel] - cObj[sel]), 0)})</span>` : ''), '<i class="ln" style="border-top:3px solid #8A3A0A"></i>') : ''}</section>`;
   }
 
   const tCa = ca.reduce((a, b) => a + b, 0), tNb = nb.reduce((a, b) => a + b, 0), tObj = obj.reduce((a, b) => a + (b || 0), 0);
@@ -545,12 +558,11 @@ function vCurves() {
   return `<div class="years" style="--n:${years.length}" role="tablist" aria-label="Choix de l'année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-year="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
   <main>
     <section class="card ch1" style="padding:14px 10px 10px;gap:8px">
-      <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span><span style="color:var(--blue)">Dossiers</span></div>
+      <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
-      <div class="legend">${prev.some((p) => p) ? `<span><i class="sw" style="background:#A6A6A6"></i>${y - 1}</span>` : ''}<span><i class="sw" style="background:#E2600C"></i>${y}</span>${anyPlan ? '<span><i class="sw" style="background:#F5BE9C"></i>À venir</span>' : ''}${f >= 0 ? '<span><i class="sw" style="background:#2E6FB5;height:3px;width:14px"></i>Dossiers</span>' : ''}${op.length ? '<span><i style="width:14px;border-top:2px dashed #B42318;display:inline-block"></i>Objectif</span>' : ''}</div>
+      ${sers}${anyPlan ? '<span class="hint">Orange clair : missions à venir</span>' : ''}
     </section>
     ${det}
-    ${cum2}
     <div class="grid3">${cards}</div>
   </main>`;
 }
