@@ -64,7 +64,25 @@ function calculer(j) {
   let caY = 0, objY = 0, attendu = 0;
   const nd = new Date(y, mo, 0).getDate();
   an.forEach((x, i) => { objY += x.obj; if (i < mo) caY += i < mo - 1 ? x.ca : x.fait; if (i < mo - 1) attendu += x.obj; else if (i === mo - 1) attendu += x.obj * (n.getDate() - 1) / nd; });
-  return { y, mo, mois: MOIS[mo - 1], ...c, an, atterrissage, reste, caY, objY, attendu, at: j.generatedAt };
+  // semaine en cours (lundi → dimanche), prochains rendez-vous, mois suivant (pour le très grand widget)
+  const jourDe = (d) => (((j.months || {})[d.getFullYear() + "-" + p2(d.getMonth() + 1)] || {}).days || {})[String(d.getDate())];
+  const isoDe = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+  const lun = new Date(y, mo - 1, n.getDate() - ((n.getDay() + 6) % 7));
+  const sem = { ca: 0, nb: 0, fait: 0 };
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), e = jourDe(d); if (!e) continue;
+    const v = (e.v || []).map(Number).filter((x) => x > 0), t = v.reduce((a, b) => a + b, 0);
+    sem.ca += t; sem.nb += v.length; if (isoDe(d) < auj) sem.fait += t;
+  }
+  const prochains = [], hNow = p2(n.getHours()) + ":" + p2(n.getMinutes());
+  for (let i = 0; i < 90 && prochains.length < 3; i++) {
+    const d = new Date(y, mo - 1, n.getDate() + i), e = jourDe(d);
+    if (!e || !e.m) continue;
+    e.m.forEach((x) => { if (prochains.length < 3 && !(i === 0 && (x.h || "") < hNow)) prochains.push(Object.assign({ date: d }, x)); });
+  }
+  const suiv = mois(mo === 12 ? y + 1 : y, mo === 12 ? 1 : mo + 1);
+  suiv.nom = MOIS[mo === 12 ? 0 : mo];
+  return { y, mo, mois: MOIS[mo - 1], ...c, an, atterrissage, reste, caY, objY, attendu, sem, prochains, suiv, at: j.generatedAt };
 }
 
 // ---- dessin ----
@@ -110,14 +128,15 @@ function logo(st, h) {
 }
 const heure = (c, frais) => { const h = c.at ? new Date(c.at) : null; return (frais ? "Mis à jour à " : "Hors connexion · ") + (h ? h.getHours() + "h" + p2(h.getMinutes()) : ""); };
 
-function tuile(st, l, v, w) {
+function tuile(st, l, v, w, sub) {
   const t = st.addStack(); t.layoutVertically(); t.size = new Size(w, 0);
   t.backgroundColor = blanc(0.14); t.cornerRadius = 12; t.setPadding(8, 10, 8, 8);
   const a = t.addStack(); txt(a, l, 10, false, 0.8); a.addSpacer();
   const b = t.addStack(); txt(b, v, 16, true); b.addSpacer();
+  if (sub) { const s2 = t.addStack(); txt(s2, sub, 10, false, 0.8); s2.addSpacer(); }
 }
 
-function grand(w, c, frais) {
+function grand(w, c, frais, xl) {
   const W = largeur() - 32, pc = c.obj ? c.ca / c.obj : null;
   w.setPadding(16, 16, 14, 16);
   const h = w.addStack(); h.centerAlignContent();
@@ -141,7 +160,25 @@ function grand(w, c, frais) {
   w.addSpacer(10);
   const gh = w.addStack(); txt(gh, c.y + " mois par mois", 10, true, 0.8); gh.addSpacer(); const lg = txt(gh, "▬ ", 10, true); lg.textColor = FONCE; txt(gh, "objectif", 9, false, 0.75);
   w.addSpacer(4);
-  const GH = LOGO ? 64 : 84; w.addImage(graphe(c.an, c.mo, W, GH)).imageSize = new Size(W, GH);
+  const GH = xl ? 96 : LOGO ? 64 : 84; w.addImage(graphe(c.an, c.mo, W, GH)).imageSize = new Size(W, GH);
+  if (xl) {
+    w.addSpacer();
+    const tw2 = (W - 8) / 2, t2 = w.addStack();
+    tuile(t2, "Cette semaine", eur(c.sem.ca), tw2, c.sem.nb + " dossier" + (c.sem.nb > 1 ? "s" : "") + (c.sem.fait ? " · " + eur(c.sem.fait) + " fait" : ""));
+    t2.addSpacer(8);
+    tuile(t2, "En " + c.suiv.nom + " (planifié)", eur(c.suiv.ca), tw2, c.suiv.nb + " dossier" + (c.suiv.nb > 1 ? "s" : "") + (c.suiv.obj ? " · " + Math.round(c.suiv.ca / c.suiv.obj * 100) + " % obj." : ""));
+    w.addSpacer();
+    const pt = w.addStack(); txt(pt, "Prochains rendez-vous", 10, true, 0.8); pt.addSpacer();
+    w.addSpacer(3);
+    if (!c.prochains.length) txt(w, "Aucun rendez-vous à venir", 11, false, 0.8);
+    c.prochains.forEach((x) => {
+      const r2 = w.addStack(); r2.centerAlignContent();
+      const jj = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."][x.date.getDay()] + " " + x.date.getDate() + " " + ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][x.date.getMonth()];
+      const ville = x.lib || (x.ville ? String(x.ville).toLowerCase().replace(/(^|[\s'-])\S/g, (m) => m.toUpperCase()) : "");
+      txt(r2, jj + " · " + (x.h || "").replace(":", "h") + (ville ? " · " + ville : ""), 11, false, 0.95); r2.addSpacer(); txt(r2, eur(x.v), 11, true);
+      w.addSpacer(2);
+    });
+  }
   w.addSpacer(8);
   w.addSpacer();
   const y1 = w.addStack(); y1.bottomAlignContent();
@@ -213,12 +250,15 @@ async function main() {
   const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
   if (!res) { w.setPadding(14, 14, 14, 14); txt(w, "Tableau de bord", 13, true); w.addSpacer(6); txt(w, "Agenda injoignable", 12, false, 0.8); return w; }
   const c = calculer(res.j);
-  if (fam === "small") petit(w, c, res.frais); else if (fam === "medium") moyen(w, c, res.frais); else grand(w, c, res.frais);
+  // très grand (4×6, iOS 27) : famille « extraLarge », ou paramètre du widget « xl »
+  const xl = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
+  if (fam === "small") petit(w, c, res.frais); else if (fam === "medium") moyen(w, c, res.frais); else grand(w, c, res.frais, xl);
   return w;
 }
 const widget = await main();
 if (config.runsInWidget) Script.setWidget(widget);
 else if ((CONF.apercu || "large") === "small") await widget.presentSmall();
 else if (CONF.apercu === "medium") await widget.presentMedium();
+else if (/extra/i.test(String(CONF.apercu))) await (widget.presentExtraLarge ? widget.presentExtraLarge() : widget.presentLarge());
 else await widget.presentLarge();
 Script.complete();
