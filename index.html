@@ -135,7 +135,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const KEY_STORE = 'tb-key-v1';
 
-let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null };
+let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null };
 
 async function fetchVault() {
   const r = await fetch('vault.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
@@ -206,7 +206,8 @@ function render() {
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
-  v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; render(); });
+  v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; state.cm = null; render(); });
+  v.querySelectorAll('[data-cm]').forEach((b) => b.onclick = () => { const i = +b.dataset.cm; state.cm = state.cm === i ? null : i; render(); });
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
@@ -289,13 +290,14 @@ function vCurves() {
   const maxNb = Math.max(10, ...nb) * 1.15;
   const cw = W / 12, bw = cw * 0.36;
   const yC = (v) => bottom - v / maxCA * ch, yN = (v) => bottom - v / maxNb * ch;
-  let svg = '';
+  const sel = state.cm;
+  let svg = sel !== null ? `<rect x="${(sel * cw + 1).toFixed(1)}" y="${top - 6}" width="${(cw - 2).toFixed(1)}" height="${bottom - top + 22}" rx="6" fill="#FBEADF"/>` : '';
   for (let g = 0; g <= 4; g++) { const yy = bottom - g * ch / 4; svg += `<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#F0EAE4"/>`; svg += `<text x="0" y="${yy - 3}" font-size="9" fill="#6B6560">${Math.round(maxCA * g / 4 / 1000)}k</text>`; }
   ca.forEach((v, i) => {
     const x = i * cw + cw / 2;
     if (prev[i]) svg += `<rect x="${(x - bw - 1).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="#A6A6A6"/>`;
     if (v) svg += `<rect x="${(x + 1).toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#E26020"/>`;
-    svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="#6B6560" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
+    svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="${i === sel ? '#C24E14' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
   const op = obj.map((o, i) => o ? `${(i * cw + cw / 2).toFixed(1)},${yC(o).toFixed(1)}` : null).filter(Boolean);
   if (op.length) svg += `<polyline points="${op.join(' ')}" fill="none" stroke="#B42318" stroke-width="2" stroke-dasharray="6 4"/>`;
@@ -303,7 +305,20 @@ function vCurves() {
   if (f >= 0) {
     const pts = nb.map((n, i) => i >= f && i <= lastData ? `${(i * cw + cw / 2).toFixed(1)},${yN(n).toFixed(1)}` : null).filter(Boolean);
     svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#2E6FB5" stroke-width="2.5" stroke-linejoin="round"/>`;
-    nb.forEach((n, i) => { if (i >= f && i <= lastData) svg += `<circle cx="${(i * cw + cw / 2).toFixed(1)}" cy="${yN(n).toFixed(1)}" r="3" fill="#2E6FB5"/>`; });
+    nb.forEach((n, i) => { if (i >= f && i <= lastData) svg += `<circle cx="${(i * cw + cw / 2).toFixed(1)}" cy="${yN(n).toFixed(1)}" r="${i === sel ? 5.5 : 3}" fill="#2E6FB5"${i === sel ? ' stroke="#fff" stroke-width="2"' : ''}/>`; });
+  }
+  for (let i = 0; i < 12; i++) svg += `<rect data-cm="${i}" x="${(i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"><title>${MOIS[i]} ${y}</title></rect>`;
+  let det = '<p class="hint" style="text-align:center">Touchez un mois du graphique pour voir ses valeurs.</p>';
+  if (sel !== null) {
+    const m = ms[sel], mo = MOIS[sel].replace(/^./, (c) => c.toUpperCase());
+    const pc = m && m.obj ? m.ca / m.obj * 100 : null, ev = prev[sel] ? Math.round((ca[sel] / prev[sel] - 1) * 100) : null;
+    const li = (l, v, c) => `<div class="line-item"><span style="display:flex;align-items:center;gap:8px;color:var(--mut)">${c}${l}</span><b>${v}</b></div>`;
+    det = `<section class="card" style="gap:2px;border-left:5px solid var(--or)"><div class="row"><b style="font-size:16px">${mo} ${y}</b><button data-cm="${sel}" aria-label="Fermer" style="border:none;background:none;font-size:20px;color:var(--mut);cursor:pointer;min-width:44px;min-height:32px">×</button></div>
+      ${li('CA TTC ' + y, eur(ca[sel]), '<i class="sw" style="background:#E26020"></i>')}
+      ${li('CA TTC ' + (y - 1), prev[sel] ? eur(prev[sel]) + (ev !== null ? ` <span style="font-weight:600;color:${ev >= 0 ? 'var(--ok)' : 'var(--bad)'}">(${ev > 0 ? '+' : ''}${ev} %)</span>` : '') : '—', '<i class="sw" style="background:#A6A6A6"></i>')}
+      ${li('Dossiers', nb[sel] + (nb[sel] ? ' · ' + eur(ca[sel] / nb[sel]) + ' moy.' : ''), '<i class="sw" style="background:#2E6FB5"></i>')}
+      ${li('Objectif', m && m.obj ? eur(m.obj, 0) + ` <span style="font-weight:600;color:var(--ord)">(${pc.toFixed(0)} %)</span>` : '—', '<i style="width:10px;border-top:2px dashed #B42318;display:inline-block"></i>')}
+      ${m && m.real !== undefined && m.ca - m.real > 0.005 ? li('Dont à venir', eur(m.ca - m.real) + ' · ' + plur(m.nb - m.realNb, 'dossier'), '<i class="sw" style="background:#F7D9C8"></i>') : ''}</section>`;
   }
   const tCa = ca.reduce((a, b) => a + b, 0), tNb = nb.reduce((a, b) => a + b, 0), tObj = obj.reduce((a, b) => a + (b || 0), 0);
   return `<div class="years" style="--n:${years.length}" role="tablist" aria-label="Choix de l'année">${years.map((yy) => `<button class="chip${yy === y ? ' on' : ''}" data-year="${yy}" role="tab" aria-selected="${yy === y}">${yy}</button>`).join('')}</div>
@@ -313,6 +328,7 @@ function vCurves() {
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
       <div class="legend"><span><i class="sw" style="background:#A6A6A6"></i>${y - 1}</span><span><i class="sw" style="background:#E26020"></i>${y}</span><span><i class="sw" style="background:#2E6FB5;height:3px;width:14px"></i>Dossiers</span><span><i style="width:14px;border-top:2px dashed #B42318;display:inline-block"></i>Objectif</span></div>
     </section>
+    ${det}
     <div class="grid3">
       <section class="card"><span class="lab">CA TTC</span><b style="font-size:16px">${eur(tCa, 0)}</b></section>
       <section class="card"><span class="lab">Dossiers</span><b style="font-size:16px">${tNb}</b></section>
