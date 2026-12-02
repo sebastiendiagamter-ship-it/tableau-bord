@@ -101,10 +101,12 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;align-self:flex-start}
 h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .hint{font-size:12px;color:var(--mut);padding:0 4px}
-.sers{display:flex;flex-wrap:wrap;gap:6px;padding:2px}
-.ser{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:20px;border:1.5px solid #EADFD6;background:#fff;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
-.ser.on{border-color:#1C1B1A;color:var(--ink);background:#FBF7F3}
-.ser:not(.on) .sw,.ser:not(.on) .ln{opacity:.3}
+.sers{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 4px}
+.ser{display:flex;align-items:center;gap:6px;min-height:34px;padding:0;border:none;background:none;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ser:not(.on){color:#BDB6B0}
+.ser:not(.on) .sw,.ser:not(.on) .ln{opacity:.25}
+.ser:hover{color:var(--ink)}
+.ser:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
 .ln{width:16px;height:0;display:inline-block}
 /* ---- tablette ---- */
 @media (min-width:600px){
