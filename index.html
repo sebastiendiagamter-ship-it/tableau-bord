@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--or:#E26020;--ord:#C24E14;--bg:#F6F4F1;--card:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6}
+:root{--or:#E2600C;--ord:#C24E14;--bg:#F6F4F1;--card:#FFFFFF;--ink:#1C1B1A;--mut:#6B6560;--line:#EFE9E3;--ok:#1E6B45;--bad:#B42318;--blue:#2E6FB5;--grey:#A6A6A6}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input{font-family:inherit}
@@ -296,7 +296,7 @@ function vCurves() {
   ca.forEach((v, i) => {
     const x = i * cw + cw / 2;
     if (prev[i]) svg += `<rect x="${(x - bw - 1).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="#A6A6A6"/>`;
-    if (v) svg += `<rect x="${(x + 1).toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#E26020"/>`;
+    if (v) svg += `<rect x="${(x + 1).toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="#E2600C"/>`;
     svg += `<text x="${x.toFixed(1)}" y="${H - 6}" font-size="10" fill="${i === sel ? '#C24E14' : '#6B6560'}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
   const op = obj.map((o, i) => o ? `${(i * cw + cw / 2).toFixed(1)},${yC(o).toFixed(1)}` : null).filter(Boolean);
@@ -314,7 +314,7 @@ function vCurves() {
     const pc = m && m.obj ? m.ca / m.obj * 100 : null, ev = prev[sel] ? Math.round((ca[sel] / prev[sel] - 1) * 100) : null;
     const li = (l, v, c) => `<div class="line-item"><span style="display:flex;align-items:center;gap:8px;color:var(--mut)">${c}${l}</span><b>${v}</b></div>`;
     det = `<section class="card" style="gap:2px;border-left:5px solid var(--or)"><div class="row"><b style="font-size:16px">${mo} ${y}</b><button data-cm="${sel}" aria-label="Fermer" style="border:none;background:none;font-size:20px;color:var(--mut);cursor:pointer;min-width:44px;min-height:32px">×</button></div>
-      ${li('CA TTC ' + y, eur(ca[sel]), '<i class="sw" style="background:#E26020"></i>')}
+      ${li('CA TTC ' + y, eur(ca[sel]), '<i class="sw" style="background:#E2600C"></i>')}
       ${li('CA TTC ' + (y - 1), prev[sel] ? eur(prev[sel]) + (ev !== null ? ` <span style="font-weight:600;color:${ev >= 0 ? 'var(--ok)' : 'var(--bad)'}">(${ev > 0 ? '+' : ''}${ev} %)</span>` : '') : '—', '<i class="sw" style="background:#A6A6A6"></i>')}
       ${li('Dossiers', nb[sel] + (nb[sel] ? ' · ' + eur(ca[sel] / nb[sel]) + ' moy.' : ''), '<i class="sw" style="background:#2E6FB5"></i>')}
       ${li('Objectif', m && m.obj ? eur(m.obj, 0) + ` <span style="font-weight:600;color:var(--ord)">(${pc.toFixed(0)} %)</span>` : '—', '<i style="width:10px;border-top:2px dashed #B42318;display:inline-block"></i>')}
@@ -326,7 +326,7 @@ function vCurves() {
     <section class="card" style="padding:14px 10px 10px;gap:8px">
       <div class="row" style="font-size:10px;font-weight:600"><span class="lab" style="font-size:10px">CA TTC (€)</span><span style="color:var(--blue)">Courbe : dossiers</span></div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
-      <div class="legend"><span><i class="sw" style="background:#A6A6A6"></i>${y - 1}</span><span><i class="sw" style="background:#E26020"></i>${y}</span><span><i class="sw" style="background:#2E6FB5;height:3px;width:14px"></i>Dossiers</span><span><i style="width:14px;border-top:2px dashed #B42318;display:inline-block"></i>Objectif</span></div>
+      <div class="legend"><span><i class="sw" style="background:#A6A6A6"></i>${y - 1}</span><span><i class="sw" style="background:#E2600C"></i>${y}</span><span><i class="sw" style="background:#2E6FB5;height:3px;width:14px"></i>Dossiers</span><span><i style="width:14px;border-top:2px dashed #B42318;display:inline-block"></i>Objectif</span></div>
     </section>
     ${det}
     <div class="grid3">
@@ -343,7 +343,7 @@ function vSeason() {
   const rows = MOIS.map((n, i) => {
     const co = c[String(i + 1).padStart(2, '0')]; const m = D.months[`${objYear}-${String(i + 1).padStart(2, '0')}`];
     return `<div class="srow"><b>${n.replace(/^./, (x) => x.toUpperCase())}</b>
-      <div style="display:flex;align-items:center;gap:6px"><div class="sbar"><i style="width:${co ? (co / 1.2 * 100).toFixed(1) : 0}%;background:${co >= 1 ? '#E26020' : '#E9A27D'}"></i><em></em></div><span style="width:34px;text-align:right" class="sub">${co ? co.toFixed(2).replace('.', ',') : '—'}</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><div class="sbar"><i style="width:${co ? (co / 1.2 * 100).toFixed(1) : 0}%;background:${co >= 1 ? '#E2600C' : '#E9A27D'}"></i><em></em></div><span style="width:34px;text-align:right" class="sub">${co ? co.toFixed(2).replace('.', ',') : '—'}</span></div>
       <b style="text-align:right">${m && m.obj ? eur(m.obj, 0) : '—'}</b></div>`;
   }).join('');
   return `<main><h2>Saisonnalité</h2><p class="hint">Réseau 2019–2025 (hors 2020) · objectifs ${objYear}</p>
