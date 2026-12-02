@@ -104,7 +104,9 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .dow{font-size:11px;color:var(--mut);font-weight:600;text-align:center;padding-bottom:4px}
 .day{height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--dayb);border:none;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:0}
 .day small{font-size:10px;font-weight:600}
-.fit{display:block;width:100%;padding:0 2px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums}
+.fit{display:block;width:100%;padding:0 6px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums}
+.day.today .fit,.day.sel .fit{padding:0 8px}
+@media (max-width:360px){.fit{padding:0 3px}.day.today .fit,.day.sel .fit{padding:0 5px}}
 .line-item b span{white-space:nowrap}
 .day.we{background:var(--we);color:var(--mut)}
 .day.done{background:var(--ord);color:#fff}
@@ -605,7 +607,7 @@ function vCal() {
   let cells = '', wk = 0, wkd = 0, col = 0;
   const flush = () => {
     const c = !wk ? ' z' : wkd >= wk - 0.005 ? ' done' : wkd > 0.005 ? ' mix' : ' todo';
-    cells += `<span class="wk${c}"${wk ? ` aria-label="Total de la semaine : ${eur(wk)}${c === ' mix' ? ', dont ' + eur(wkd) + ' fait' : ''}"` : ''}>${wk ? `<span class="fit">${fnum(wk)}\u00a0€</span>` : '<span aria-hidden="true">—</span>'}</span>`; wk = 0; wkd = 0; col = 0;
+    cells += `<span class="wk${c}"${wk ? ` aria-label="Total de la semaine : ${eur(wk)}${c === ' mix' ? ', dont ' + eur(wkd) + ' fait' : ''}"` : ''}>${wk ? `<span class="fit"><span>${fnum(wk)}\u00a0€</span></span>` : '<span aria-hidden="true">—</span>'}</span>`; wk = 0; wkd = 0; col = 0;
   };
   for (let j = 0; j < first; j++) { cells += '<span class="day empty"></span>'; col++; }
   for (let d = 1; d <= nd; d++) {
@@ -615,7 +617,7 @@ function vCal() {
     if (isHol(e.n)) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo');
     if (iso === today) cls += ' today';
     if (String(d) === state.calDay) cls += ' sel';
-    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small class="fit">${amt ? fnum(amt) + '\u00a0€' : (isHol(e.n) ? 'férié' : (iso === today ? 'auj.' : ''))}</small></button>`;
+    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${amt ? ', ' + eur(amt) : ''}${e.n ? ', ' + esc(e.n) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (isHol(e.n) ? 'férié' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
     col++; if (col === 7) flush();
   }
   if (col) { for (; col < 7;) { cells += '<span class="day empty"></span>'; col++; } flush(); }
@@ -633,13 +635,16 @@ function vCal() {
 }
 // Réduit la police des montants pour qu'ils tiennent sur une ligne ; même taille pour tous les jours, et pour toutes les semaines
 function fitText(root) {
+  // mesure le texte lui-même (Safari laisse déborder dans la marge intérieure) : il doit tenir entre les marges
   [root.querySelectorAll('.day .fit'), root.querySelectorAll('.wk .fit')].forEach((els) => {
     let min = Infinity;
     els.forEach((el) => {
       el.style.fontSize = '';
-      let fs = parseFloat(getComputedStyle(el).fontSize);
-      while (el.scrollWidth > el.clientWidth + 0.5 && fs > 6.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
-      if (el.textContent.trim()) min = Math.min(min, fs);
+      const t = el.firstElementChild; if (!t || !t.textContent.trim()) return;
+      const cs = getComputedStyle(el), avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      let fs = parseFloat(cs.fontSize);
+      while (t.getBoundingClientRect().width > avail - 1 && fs > 6.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+      min = Math.min(min, fs);
     });
     if (min < Infinity) els.forEach((el) => { el.style.fontSize = min + 'px'; });
   });
