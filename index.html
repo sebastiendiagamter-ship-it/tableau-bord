@@ -318,6 +318,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .ring.sm{width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:-2px}
 input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!important}
 .hcal{display:flex;align-items:center;gap:10px}.lcal{width:1.4em;height:1.4em;flex:none;margin-right:-2px}
+.avt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}.avt.ouv{display:block;-webkit-line-clamp:unset}.avm{align-self:flex-start;font-size:13px;padding:2px 0}
 .ced.stps{gap:0}.ced.stps>.cact{padding-bottom:12px}
 .ced.stps .cact a{flex:1;justify-content:center;min-height:46px}
 .ced.stps .cact a{white-space:nowrap}.ced.stps .cact a[href^="tel:"]{flex:2.2}
@@ -555,7 +556,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v84'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v85'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1370,7 +1371,7 @@ async function loadAvisA(force) {
   if (!liveCfg() || SEO.aBusy) return; if (!force && SEO.aState === 'ok') return;
   SEO.aBusy = true; if (!SEO.aLu) { SEO.aState = 'loading'; if (state.tab === 'seo') render(); }
   try { const j = await seoCall('&avisA=1'); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
-    Object.assign(SEO, { avis: j.avis || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], concur: j.concur || null, carteA: j.carte, aLu: 1 }); SEO.aState = 'ok'; }
+    Object.assign(SEO, { avis: j.avis || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], concur: j.concur || null, carteA: j.carte, textes: j.textes || {}, aLu: 1 }); SEO.aState = 'ok'; }
   catch (e) { SEO.aState = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.aBusy = false; if (state.tab === 'seo') render();
 }
@@ -1381,7 +1382,7 @@ function vAvisA() {
   if (SEO.aState !== 'ok') loadAvisA();
   return `<main class="narrow calls seo"><h2>Avis clients</h2>${seoAvisBloc()}</main>`;
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [] })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; SEO.textes = j.textes || SEO.textes || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], textes: j.textes || {} })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1576,7 +1577,7 @@ function tpRappel(court) {
   const a = tpAge();
   return `<button class="okline tprap" data-tpgo><span>⭐ Trustpilot à mettre à jour${a != null ? ' · dernière mise à jour il y a ' + plur(a, 'jour') : ''}</span><b>${court ? '›' : 'Comment ›'}</b></button>`;
 }
-const TP_FAVORI = "javascript:(function(){var s=document.getElementById('__NEXT_DATA__');if(!s||location.host.indexOf('trustpilot')<0||location.pathname.indexOf('bordeaux-nord')<0){alert('Ouvre d\\u2019abord ta page Trustpilot Bordeaux Nord, puis reclique sur ce favori.');window.open('https://fr.trustpilot.com/review/diagamter.com/location/diagnostic-immobilier-bordeaux-nord','_self');return;}var p=JSON.parse(s.textContent).props.pageProps,L=p.location||{};var d={note:L.trustScore,etoiles:L.stars,nb:L.totalNumberOfReviews,lu:new Date().toISOString().slice(0,16),l:(p.reviews||[]).map(function(x){return[((x.dates&&x.dates.publishedDate)||'').slice(0,10),x.rating,x.reply?1:0,((x.consumer&&x.consumer.displayName)||'').replace(/\\s+/g,' ').trim().slice(0,30),(x.text||'').replace(/\\s+/g,' ').slice(0,90)];})};location.href='https://sebastiendiagamter-ship-it.github.io/tableau-bord/#tp='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));})();";
+const TP_FAVORI = "javascript:(function(){var s=document.getElementById('__NEXT_DATA__');if(!s||location.host.indexOf('trustpilot')<0||location.pathname.indexOf('bordeaux-nord')<0){alert('Ouvre d\\u2019abord ta page Trustpilot Bordeaux Nord, puis reclique sur ce favori.');window.open('https://fr.trustpilot.com/review/diagamter.com/location/diagnostic-immobilier-bordeaux-nord','_self');return;}var p=JSON.parse(s.textContent).props.pageProps,L=p.location||{};var d={note:L.trustScore,etoiles:L.stars,nb:L.totalNumberOfReviews,lu:new Date().toISOString().slice(0,16),l:(p.reviews||[]).map(function(x){return[((x.dates&&x.dates.publishedDate)||'').slice(0,10),x.rating,x.reply?1:0,((x.consumer&&x.consumer.displayName)||'').replace(/\\s+/g,' ').trim().slice(0,30),(x.text||'').replace(/\\s+/g,' ').slice(0,350)];})};location.href='https://sebastiendiagamter-ship-it.github.io/tableau-bord/#tp='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));})();";
 function tpBloc() {
   const t = SEO.avisTP, a = tpAge();
   return `<section class="card" style="gap:10px">
@@ -1624,7 +1625,7 @@ function seoAvisBloc() {
     if (t) svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${t}</text>`;
     svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${GBP_MC[+k.slice(5, 7) - 1].replace('.', '')}</text>`;
   });
-  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : RO ? '<span class="pl ko">Sans réponse</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
+  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : RO ? '<span class="pl ko">Sans réponse</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${(() => { const t = (SEO.textes || {})[o.p.k + '|' + x[0] + '|' + x[3]] || x[4]; return t ? `<span class="sub avt">« ${esc(t)}${t === x[4] && x[4].length >= 85 ? '…' : ''} »</span>` : ''; })()}</div>`; };
   const lim = SEO.avAll ? 120 : 6;
   const procheMot = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let pv = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, pv + (a[i - 1] === b[j - 1] ? 0 : 1)); pv = t; } } return m[b.length] <= 1; }; // une faute de frappe tolérée
   // recherche dans les avis : nom, mot, date (« novembre », « 20/11 », « 2026 »), étoiles (« 5★ », « 4 étoiles »), « sans réponse »
@@ -1636,7 +1637,7 @@ function seoAvisBloc() {
     q = q.replace(/\b(?:sans|pas de|non)\s*repon(?:se|du)s?\b|\ba repondre\b/g, () => { nonRep = true; return ' '; });
     if (/^[1-5]$/.test(af)) etoile = +af; const etMax = af === 'bas' ? 2 : null;
     const mots = q.split(/\s+/).filter(Boolean);
-    const foin = (o) => { const x = o.x, d = new Date(x[0]); return norm([x[3], x[4], o.p.nom, x[0], isNaN(d) ? '' : `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()} ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${d.getDate()}/${d.getMonth() + 1} ${MOIS[d.getMonth()].slice(0, 3)}`, x[2] ? 'repondu' : 'sans reponse'].join(' ')); };
+    const foin = (o) => { const x = o.x, d = new Date(x[0]); return norm([x[3], (SEO.textes || {})[o.p.k + '|' + x[0] + '|' + x[3]] || x[4], o.p.nom, x[0], isNaN(d) ? '' : `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()} ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${d.getDate()}/${d.getMonth() + 1} ${MOIS[d.getMonth()].slice(0, 3)}`, x[2] ? 'repondu' : 'sans reponse'].join(' ')); };
     trouves = tous.filter((o) => (etoile == null || o.x[1] === etoile) && (etMax == null || (o.x[1] != null && o.x[1] <= etMax)) && (!nonRep || !o.x[2]) && (() => { const w = foin(o).split(/[\s,.;:!?'’«»"()]+/).filter(Boolean); return mots.every((m) => w.some((x) => x.startsWith(m) || (m.length >= 5 && /^\p{L}+$/u.test(m) && Math.abs(x.length - m.length) <= 1 && procheMot(x, m)))); })());
   }
   const fChip = (k, l) => `<button class="chip${af === k ? ' on' : ''}" data-af="${k}">${l}</button>`;
@@ -1713,6 +1714,7 @@ function bindSeo(v) {
   v.querySelectorAll('[data-avis-go]').forEach((b) => b.onclick = async () => { SEO.avisBusy = true; SEO.msgAvis = null; render(); try { await seoMaj({ avisGo: 1 }); SEO.msgAvis = { c: 'ok', t: 'Avis relus.' }; } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } SEO.avisBusy = false; render(); });
   v.querySelectorAll('[data-avok]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = '…'; try { await seoMaj({ avisOk: { k: b.dataset.avok, on: 1 } }); } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } render(); });
   const av = v.querySelector('[data-avall]'); if (av) av.onclick = () => { SEO.avAll = true; render(); };
+  v.querySelectorAll('.avt').forEach((t) => { if (t.scrollHeight > t.clientHeight + 4) { const b = document.createElement('button'); b.className = 'lnk avm'; b.textContent = 'Lire la suite ▾'; b.onclick = () => { const o = t.classList.toggle('ouv'); b.textContent = o ? 'Réduire ▴' : 'Lire la suite ▾'; }; t.after(b); } });
   const aqi = v.querySelector('#aq'); if (aqi) aqi.addEventListener('input', () => { SEO.aq = aqi.value; const pos = aqi.selectionStart; render(); const n2 = document.getElementById('aq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
   v.querySelectorAll('[data-af]').forEach((b) => b.onclick = () => { SEO.af = SEO.af === b.dataset.af ? '' : b.dataset.af; render(); });
   const aqx = v.querySelector('[data-aqx]'); if (aqx) aqx.onclick = () => { SEO.aq = ''; SEO.af = ''; render(); };
