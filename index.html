@@ -77,7 +77,7 @@ main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:f
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .okline{background:var(--okbg);color:var(--okink);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;border:none;width:100%;text-align:left;cursor:pointer}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5}
 nav.tabs button{min-height:48px;border:none;background:none;color:var(--mut);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav.tabs button.on{color:var(--ord);font-weight:800}
 .mhead{display:flex;justify-content:space-between;align-items:center}
@@ -232,6 +232,18 @@ nav.tabs.pl button.on{background:none}
 #splash.fin{animation:fxLeve .45s cubic-bezier(.4,0,.2,1) forwards}
 @media (prefers-reduced-motion:reduce){.entree *,.entree,.rv,#splash,#splash *{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.tick{overflow-x:auto}.tick .tr{animation:none}}
 
+.seo .schips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}.seo .schips::-webkit-scrollbar{display:none}
+.seo .chip small{opacity:.6;font-weight:600;margin-left:2px}
+.skw .chd{align-items:center}.spk{flex:none;display:block}
+.trd{font-size:11px;font-weight:800;border-radius:6px;padding:2px 5px;white-space:nowrap}.trd.up{color:var(--okink);background:var(--okbg)}.trd.dn{color:var(--bad);background:var(--kobg)}.trd.eq{color:var(--mut);background:var(--dayb)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips button{min-width:42px;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pchips button.on{background:var(--or);border-color:var(--or);color:#fff}
+.shist{display:flex;flex-direction:column;gap:2px;font-size:13px}.shist span{display:flex;align-items:center;gap:6px}.shist b{min-width:96px;font-weight:600;color:var(--mut)}
+.xdel{border:none;background:none;color:var(--mut);cursor:pointer;font-size:12px;padding:2px 6px;margin-left:auto}
+.gprog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gprog i{display:block;height:100%;background:var(--or);transition:width .4s}
+.gmot{font-size:24px;font-weight:800;line-height:1.2}
+.seo a.btn,.seo a.btn2{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.skw .spk{margin-top:4px}.skw .cnm b{white-space:normal;overflow:visible}
+
 .calls{gap:10px}
 .pl.star .plat{margin-left:5px;letter-spacing:0;font-size:10.5px;font-weight:800;color:var(--ink)}
 .fld .seg+.seg{margin-top:2px}
@@ -372,6 +384,7 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
     <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels<span class="nbadge" id="callsBadge" hidden></span></button>
+    <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 13l2-2 2 1.5 2.5-3"/></svg>Google</button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </nav>
 </div>
@@ -568,6 +581,7 @@ const ptrReset = () => { PTR.className = ''; PTR.style.height = '0px'; };
 async function refresh() {
   if (!D) return;
   PTR.className = 'busy'; PTR.style.height = '52px'; ptrSpokes(null); ptrTxt('Lecture de l’agenda…');
+  if (state.tab === 'seo') { await loadSeo(true); ptrTxt(SEO.state === 'ok' ? 'À jour' : 'Pas de connexion'); PTR.className = SEO.state === 'ok' ? 'done' : 'done ko'; setTimeout(ptrReset, 1100); return; }
   if (D.role === 'assistant' || state.tab === 'calls') {
     await loadCalls(true);
     ptrTxt(CALLS.state === 'ok' ? 'À jour' : 'Pas de connexion'); PTR.className = CALLS.state === 'ok' ? 'done' : 'done ko';
@@ -615,7 +629,7 @@ function isHol(note) { return note && /jour de l.an|pâques|fête du travail|vic
 function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   const v = document.getElementById('view');
-  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls })[state.tab]();
+  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
@@ -632,6 +646,7 @@ function render() {
   fitText(v);
   if (state.tab === 'set') bindSet(v);
   if (state.tab === 'calls') bindCalls(v);
+  if (state.tab === 'seo') bindSeo(v);
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   try { fxApres(v); } catch (e) {}
@@ -1150,7 +1165,7 @@ function fxSuivre(v, entree) {
 // Joue l'entrée quand on change d'onglet, de mois ou quand les chiffres arrivent (pas à chaque clic)
 function fxApres(v) {
   placerPill();
-  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : CALLS.rows ? 'ok' : '', waiting() ? 'w' : 'd'].join('|');
+  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' : '') : CALLS.rows ? 'ok' : '', waiting() ? 'w' : 'd'].join('|');
   const entree = key !== FX.key; FX.key = key;
   if (fxReduit() || (state.tab === 'home' && waiting())) return;
   if (!entree) { fxSuivre(v, false); return; }
@@ -1210,6 +1225,135 @@ function splash() {
   const fin = () => { el.classList.add('fin'); FX.splashFin = Date.now() + 300; setTimeout(() => el.remove(), 500); };
   el.addEventListener('click', fin);
   setTimeout(() => el.remove(), 3600);
+}
+
+
+// ================= Positionnement Google (mots clés suivis, relevés de position) =================
+const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false };
+try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; } } catch (e) {}
+const SEO_COMMUNES = /m[ée]rignac|bouscat|bruges|pessac|eysines|blanquefort|talence|villenave|l[ée]ognan|b[èe]gles|cenon|lormont|gradignan|m[ée]dard|haillan|floirac|bassens|parempuyre|ambar[èe]s|libourne|arcachon/i;
+const seoGroupe = (m) => /diagamter/i.test(m) ? 'marque' : SEO_COMMUNES.test(m) ? 'communes' : /projet|audit|collectif|copro|amiante|plomb|crep|[ée]lectri|gaz|termite|loi carrez|boutin|assainissement/i.test(m) ? 'prestations' : 'bordeaux';
+const SEO_GR = { bordeaux: 'Bordeaux', prestations: 'Prestations', communes: 'Communes', marque: 'Marque' };
+const seoUrl = (m) => 'https://www.google.fr/search?q=' + encodeURIComponent(m) + '&hl=fr&gl=fr&pws=0';
+const seoLib = (p) => p == null ? '—' : p === 0 ? 'Absent' : p <= 10 ? p + 'e' : p <= 20 ? '2e page' : 'Au-delà';
+const seoCls = (p) => p == null ? 'none' : p === 0 ? 'ko' : p <= 3 ? 'ok' : p <= 10 ? 'mid' : 'ko';
+const seoDer = (id) => { const h = SEO.hist[id] || []; return h[h.length - 1] || null; };
+const seoAvt = (id) => { const h = SEO.hist[id] || []; return h[h.length - 2] || null; };
+const seoRang = (p) => p == null ? null : p === 0 ? 40 : p; // pour comparer (absent = très loin)
+function seoCall(extra) { const c = liveCfg(); return fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + extra + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then((r) => r.json()); }
+async function loadSeo(force) {
+  if (!liveCfg() || SEO.busy) return; if (!force && SEO.state === 'ok') return;
+  SEO.busy = true; if (!SEO.mots) { SEO.state = 'loading'; if (state.tab === 'seo') render(); }
+  try { const j = await seoCall('&seo=1'); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide'); seoSet(j); SEO.state = 'ok'; }
+  catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
+  SEO.busy = false; if (state.tab === 'seo') render();
+}
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist })); } catch (e) {} }
+async function seoMaj(o) {
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
+  if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
+  seoSet(j); return j;
+}
+function seoSpark(id) {
+  const h = (SEO.hist[id] || []).slice(-12).filter((x) => x[1] != null); if (h.length < 2) return '';
+  const vals = h.map((r) => Math.min(seoRang(r[1]), 30)); let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 6) { const c = (hi + lo) / 2; lo = Math.max(1, c - 3); hi = lo + 6; }
+  const W = 120, H = 26, y = (p) => 3 + (Math.min(seoRang(p), 30) - lo) / (hi - lo) * (H - 6), x = (i) => 3 + i * (W - 6) / (h.length - 1);
+  const pts = h.map((r, i) => x(i).toFixed(1) + ',' + y(r[1]).toFixed(1)).join(' ');
+  return `<svg class="spk" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${lo <= 10 && hi > 10 ? `<line x1="0" x2="${W}" y1="${y(10.5).toFixed(1)}" y2="${y(10.5).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>` : ''}<polyline class="fxl" pathLength="1" points="${pts}" fill="none" stroke="var(--or)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(h.length - 1).toFixed(1)}" cy="${y(h[h.length - 1][1]).toFixed(1)}" r="3" fill="var(--or)"/></svg>`;
+}
+const SEO_P = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 30, 0], SEO_C = [1, 2, 3, 0];
+function seoChoix(cur, curC) {
+  return `<span class="lab">Position dans les résultats</span><div class="pchips">${SEO_P.map((p) => `<button type="button" class="${cur === p ? 'on' : ''}" data-sp="${p}">${p === 15 ? '2e page' : p === 30 ? 'Au-delà' : p === 0 ? 'Absent' : p}</button>`).join('')}</div>
+    <span class="lab">Dans la carte Google (les 3 fiches avec le plan)</span><div class="pchips">${SEO_C.map((c) => `<button type="button" class="${curC === c ? 'on' : ''}" data-sc="${c}">${c ? c + 'e' : 'Pas dans la carte'}</button>`).join('')}</div>`;
+}
+function vSeo() {
+  if (!liveCfg()) return '<main class="narrow"><h2>Positionnement Google</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
+  if (!SEO.mots) { loadSeo(); return `<main class="narrow"><h2>Positionnement Google</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${SEO.state === 'err' ? 'Script injoignable' : 'Lecture des mots clés…'}</b></div>${SEO.state === 'err' ? `<span class="sub">${esc(SEO.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
+  if (SEO.state !== 'ok') loadSeo();
+  const today = nowParts().iso, il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const der = SEO.mots.map((k) => ({ k, r: seoDer(k.id), a: seoAvt(k.id), g: seoGroupe(k.mot) }));
+  const top3 = der.filter((x) => x.r && x.r[1] >= 1 && x.r[1] <= 3).length, p1 = der.filter((x) => x.r && x.r[1] >= 1 && x.r[1] <= 10).length;
+  const carte = der.filter((x) => x.r && x.r[2] >= 1).length, aFaire = der.filter((x) => !x.r || x.r[0] < il7);
+  const dernier = der.reduce((a, x) => x.r && x.r[0] > a ? x.r[0] : a, '');
+  // relevé guidé
+  if (SEO.guide) {
+    const G = SEO.guide, k = SEO.mots.find((x) => x.id === G.ids[G.i]);
+    if (!k) { SEO.guide = null; return vSeo(); }
+    const r = seoDer(k.id), sameDay = r && r[0] === today;
+    return `<main class="narrow seo">
+      <div class="row"><h2>Relevé Google</h2><button class="tlink" data-sg-stop>Terminer</button></div>
+      <div class="gprog"><i style="width:${((G.i) / G.ids.length * 100).toFixed(1)}%"></i></div><span class="sub">${G.i + 1} / ${G.ids.length} · ${SEO_GR[seoGroupe(k.mot)]}</span>
+      <section class="card hero" style="gap:14px">
+        <span class="lab">Mot clé</span><b class="gmot">${esc(k.mot)}</b>
+        <a class="btn" href="${seoUrl(k.mot)}" target="_blank" rel="noopener">Ouvrir dans Google ↗</a>
+        <span class="sub">Compte la place de <b>Diagamter Bordeaux Nord</b> parmi les résultats (sans les annonces « Sponsorisé »).${r ? ' Dernier relevé : ' + seoLib(r[1]) + ' · ' + fdate(r[0], false) + '.' : ''}</span>
+        ${seoChoix(G.p, G.c)}
+        <div class="row" style="gap:10px"><button class="btn2" data-sg-skip style="flex:1">Passer</button><button class="btn" data-sg-ok style="flex:2" ${G.p == null || SEO.saving ? 'disabled' : ''}>${SEO.saving ? 'Enregistrement…' : G.i + 1 < G.ids.length ? 'Enregistrer et suivant' : 'Enregistrer et terminer'}</button></div>
+        ${SEO.msg ? `<span class="msg ${SEO.msg.c}" role="status">${esc(SEO.msg.t)}</span>` : ''}
+        ${sameDay ? '<span class="sub">Déjà relevé aujourd’hui : ton choix remplacera le relevé du jour.</span>' : ''}
+      </section>
+    </main>`;
+  }
+  const list = der.filter((x) => SEO.f === 'all' || x.g === SEO.f);
+  const card = (x) => {
+    const { k, r, a } = x, open = SEO.open === k.id;
+    let tr = '';
+    if (r && a && r[1] != null && a[1] != null) { const d = seoRang(a[1]) - seoRang(r[1]); tr = d > 0 ? `<span class="trd up" title="Gagne ${d} place${d > 1 ? 's' : ''}">▲ ${d}</span>` : d < 0 ? `<span class="trd dn" title="Perd ${-d} place${d < -1 ? 's' : ''}">▼ ${-d}</span>` : '<span class="trd eq">=</span>'; }
+    const h = (SEO.hist[k.id] || []).slice().reverse();
+    return `<article class="call skw${open ? ' open' : ''}">
+      <button class="chd" data-so="${k.id}" aria-expanded="${open}"><span class="cnm"><b>${esc(k.mot)}</b><span class="sub">${r ? 'Relevé ' + fdate(r[0], false).replace(/^le /, 'le ') : 'Jamais relevé'}${r && r[0] < il7 ? ' · <span style="color:var(--ord)">à refaire</span>' : ''}</span>${seoSpark(k.id)}</span>
+        <span class="pls">${tr}<span class="pl ${seoCls(r && r[1])}">${r ? seoLib(r[1]) : '—'}</span>${r && r[2] != null ? `<span class="pl ${r[2] ? 'ok' : 'none'}" title="Carte Google">📍 ${r[2] ? r[2] + 'e' : '—'}</span>` : ''}</span></button>
+      ${open ? `<div class="ced">
+        <div class="cact"><a class="btn2" href="${seoUrl(k.mot)}" target="_blank" rel="noopener">Ouvrir dans Google ↗</a></div>
+        ${seoChoix(SEO.draft && SEO.draft.p, SEO.draft && SEO.draft.c)}
+        <button class="btn sm" data-ss ${SEO.draft && SEO.draft.p != null && !SEO.saving ? '' : 'disabled'}>${SEO.saving ? 'Enregistrement…' : 'Enregistrer le relevé du jour'}</button>
+        ${SEO.msg ? `<span class="msg ${SEO.msg.c}" role="status">${esc(SEO.msg.t)}</span>` : ''}
+        ${h.length ? `<span class="lab">Historique</span><div class="shist">${h.slice(0, 10).map((x) => `<span><b>${fdate(x[0], false).replace(/^le /, '')}</b> ${seoLib(x[1])}${x[2] != null ? ' · 📍 ' + (x[2] ? x[2] + 'e' : '—') : ''} <button class="xdel" data-sdel="${x[0]}" aria-label="Effacer le relevé du ${x[0]}">✕</button></span>`).join('')}</div>` : ''}
+        <button class="tlink" data-srm style="color:var(--bad);align-self:flex-start">Ne plus suivre ce mot clé</button>
+      </div>` : ''}
+    </article>`;
+  };
+  const chips = ['all', 'bordeaux', 'prestations', 'communes', 'marque'].map((g) => `<button class="chip${SEO.f === g ? ' on' : ''}" data-sf="${g}">${g === 'all' ? 'Tous' : SEO_GR[g]} <small>${g === 'all' ? der.length : der.filter((x) => x.g === g).length}</small></button>`).join('');
+  return `<main class="narrow calls seo">
+    <h2>Positionnement Google</h2>
+    <div class="ctiles">
+      <div class="ct"><span class="lab">Top 3</span><b>${top3}</b></div>
+      <div class="ct"><span class="lab">Page 1</span><b>${p1}</b></div>
+      <div class="ct"><span class="lab">Dans la carte</span><b>${carte}</b></div>
+      <div class="ct"><span class="lab">À relever</span><b>${aFaire.length}</b></div>
+    </div>
+    <button class="btn" data-sg>${aFaire.length ? `▶ Faire le relevé (${aFaire.length} mot${aFaire.length > 1 ? 's' : ''} clé${aFaire.length > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button>
+    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Un relevé par semaine suffit : les positions bougent lentement.</span>
+    <div class="schips">${chips}</div>
+    <div class="clist">${list.map(card).join('')}</div>
+    <section class="card" style="gap:10px">
+      <span class="lab">Suivre un nouveau mot clé</span>
+      <div class="row" style="gap:8px"><input class="inp txt" id="snew" placeholder="ex. diagnostic immobilier Talence" maxlength="80" style="flex:1"><button class="btn sm" data-sadd style="width:auto;padding:0 18px">Ajouter</button></div>
+      ${SEO.msgAdd ? `<span class="msg ${SEO.msgAdd.c}" role="status">${esc(SEO.msgAdd.t)}</span>` : ''}
+    </section>
+    <section class="card" style="gap:6px"><b style="font-size:14px">Search Console</b><span class="sub">Accès à la page de l’agence pas encore ouvert par le réseau. Dès qu’il le sera, les positions moyennes, impressions et clics de chaque mot clé s’ajouteront ici automatiquement.</span></section>
+  </main>`;
+}
+function bindSeo(v) {
+  const rr = () => render();
+  v.querySelectorAll('[data-sf]').forEach((b) => b.onclick = () => { SEO.f = b.dataset.sf; SEO.open = null; rr(); });
+  v.querySelectorAll('[data-so]').forEach((b) => b.onclick = () => { const id = b.dataset.so; SEO.msg = null; if (SEO.open === id) { SEO.open = null; SEO.draft = null; } else { SEO.open = id; const r = seoDer(id); SEO.draft = r && r[0] === nowParts().iso ? { p: r[1], c: r[2] } : { p: null, c: null }; } rr(); });
+  v.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { const t = SEO.guide || SEO.draft; if (t) { t.p = +b.dataset.sp; rr(); } });
+  v.querySelectorAll('[data-sc]').forEach((b) => b.onclick = () => { const t = SEO.guide || SEO.draft; if (t) { t.c = t.c === +b.dataset.sc ? null : +b.dataset.sc; rr(); } });
+  const save = async (id, p, c) => { SEO.saving = true; SEO.msg = null; rr(); try { await seoMaj({ rel: { id, d: nowParts().iso, p, c } }); SEO.msg = { c: 'ok', t: '✓ Relevé enregistré' }; return true; } catch (e) { SEO.msg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; return false; } finally { SEO.saving = false; } };
+  const ss = v.querySelector('[data-ss]'); if (ss) ss.onclick = async () => { await save(SEO.open, SEO.draft.p, SEO.draft.c); rr(); };
+  v.querySelectorAll('[data-sdel]').forEach((b) => b.onclick = async () => { try { await seoMaj({ rel: { id: SEO.open, d: b.dataset.sdel, efface: 1 } }); } catch (e) {} rr(); });
+  const rm = v.querySelector('[data-srm]'); if (rm) rm.onclick = async () => { const k = SEO.mots.find((x) => x.id === SEO.open); if (!k || !confirm('Ne plus suivre « ' + k.mot + ' » ? Son historique sera effacé.')) return; try { await seoMaj({ retrait: k.id }); SEO.open = null; } catch (e) {} rr(); };
+  const add = v.querySelector('[data-sadd]'), inp = v.querySelector('#snew');
+  if (add) add.onclick = async () => { const m = inp.value.trim(); if (!m) return; try { await seoMaj({ ajout: m }); SEO.msgAdd = { c: 'ok', t: '✓ « ' + m + ' » ajouté' }; } catch (e) { SEO.msgAdd = { c: 'ko', t: e.message }; } rr(); };
+  if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') add.click(); });
+  const g = v.querySelector('[data-sg]');
+  if (g) g.onclick = () => { const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); let ids = SEO.mots.filter((k) => { const r = seoDer(k.id); return !r || r[0] < il7; }).map((k) => k.id); if (!ids.length) ids = SEO.mots.map((k) => k.id); SEO.guide = { ids, i: 0, p: null, c: null }; SEO.msg = null; rr(); window.scrollTo(0, 0); };
+  const next = () => { const G = SEO.guide; G.i++; G.p = null; G.c = null; if (G.i >= G.ids.length) { SEO.guide = null; SEO.msgFin = true; } rr(); window.scrollTo(0, 0); };
+  const ok = v.querySelector('[data-sg-ok]'); if (ok) ok.onclick = async () => { const G = SEO.guide; if (await save(G.ids[G.i], G.p, G.c)) { SEO.msg = null; next(); } else rr(); };
+  const sk = v.querySelector('[data-sg-skip]'); if (sk) sk.onclick = () => { SEO.msg = null; next(); };
+  const st = v.querySelector('[data-sg-stop]'); if (st) st.onclick = () => { SEO.guide = null; SEO.msg = null; rr(); };
 }
 
 // ================= Appels câlins (fichier Google Sheets « Appels calin ») =================
