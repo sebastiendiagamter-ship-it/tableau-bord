@@ -716,6 +716,7 @@ function isHol(note) { return note && /jour de l.an|pâques|fête du travail|vic
 function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   const v = document.getElementById('view');
+  const fa = document.activeElement, fid = fa && fa.id && v.contains(fa) && /^(INPUT|TEXTAREA)$/.test(fa.tagName) ? fa.id : null, fpos = fid ? [fa.selectionStart, fa.selectionEnd] : null; // garde la saisie en cours si l'écran se redessine
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
@@ -734,6 +735,7 @@ function render() {
   if (state.tab === 'set') bindSet(v);
   if (state.tab === 'calls') bindCalls(v);
   if (state.tab === 'seo') bindSeo(v);
+  if (fid) { const n = document.getElementById(fid); if (n && document.activeElement !== n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(fpos[0], fpos[1]); } catch (e) {} } }
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   v.querySelectorAll('[data-tpgo]').forEach((b) => b.onclick = () => { state.tab = 'set'; state.setPage = 'google'; render(); window.scrollTo(0, 0); });
   seoBadge();
@@ -1614,6 +1616,22 @@ function seoAvisBloc() {
   });
   const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : RO ? '<span class="pl ko">Sans réponse</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
   const lim = SEO.avAll ? 120 : 6;
+  const procheMot = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let pv = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, pv + (a[i - 1] === b[j - 1] ? 0 : 1)); pv = t; } } return m[b.length] <= 1; }; // une faute de frappe tolérée
+  // recherche dans les avis : nom, mot, date (« novembre », « 20/11 », « 2026 »), étoiles (« 5★ », « 4 étoiles »), « sans réponse »
+  const aq = String(SEO.aq || ''), af = SEO.af || '';
+  let trouves = null;
+  if (aq.trim() || af) {
+    let q = norm(aq), etoile = null, nonRep = af === 'sans';
+    q = q.replace(/([1-5])\s*(?:etoiles?|★|\*|e\b)/g, (m, k) => { etoile = +k; return ' '; }).replace(/(★{1,5})/g, (m) => { etoile = m.length; return ' '; });
+    q = q.replace(/\b(?:sans|pas de|non)\s*repon(?:se|du)s?\b|\ba repondre\b/g, () => { nonRep = true; return ' '; });
+    if (/^[1-5]$/.test(af)) etoile = +af; const etMax = af === 'bas' ? 2 : null;
+    const mots = q.split(/\s+/).filter(Boolean);
+    const foin = (o) => { const x = o.x, d = new Date(x[0]); return norm([x[3], x[4], o.p.nom, x[0], isNaN(d) ? '' : `${d.getDate()} ${MOIS[d.getMonth()]} ${d.getFullYear()} ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${d.getDate()}/${d.getMonth() + 1} ${MOIS[d.getMonth()].slice(0, 3)}`, x[2] ? 'repondu' : 'sans reponse'].join(' ')); };
+    trouves = tous.filter((o) => (etoile == null || o.x[1] === etoile) && (etMax == null || (o.x[1] != null && o.x[1] <= etMax)) && (!nonRep || !o.x[2]) && (() => { const w = foin(o).split(/[\s,.;:!?'’«»"()]+/).filter(Boolean); return mots.every((m) => w.some((x) => x.startsWith(m) || (m.length >= 5 && /^\p{L}+$/u.test(m) && Math.abs(x.length - m.length) <= 1 && procheMot(x, m)))); })());
+  }
+  const fChip = (k, l) => `<button class="chip${af === k ? ' on' : ''}" data-af="${k}">${l}</button>`;
+  const recherche = `<input class="inp txt" id="aq" type="search" placeholder="🔍 Nom, mot, date, 5★…" value="${esc(aq)}" aria-label="Rechercher un avis" autocomplete="off">
+      <div class="schips">${fChip('5', '★5')}${fChip('4', '★4')}${fChip('3', '★3')}${fChip('bas', '★1–2')}${fChip('sans', 'Sans réponse')}</div>`;
   // appels câlins → avis
   let calls = '';
   if (D && D.role !== 'assistant') {
@@ -1649,7 +1667,9 @@ function seoAvisBloc() {
     <section class="card" style="gap:8px"><b style="font-size:15px">Avis reçus par mois</b><svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Avis reçus par mois et par plateforme">${svg}</svg>
       <div class="legend">${P.map((p) => `<span><i class="dot" style="background:${p.coul}"></i>${p.nom}</span>`).join('')}</div></section>
     ${sans.length ? `<section class="card" style="gap:6px"><b style="font-size:15px">Sans réponse (${sans.length})</b>${sans.slice(0, 12).map(ligne).join('')}</section>` : ''}
-    <section class="card" style="gap:6px"><b style="font-size:15px">Derniers avis</b>${tous.slice(0, lim).map(ligne).join('')}${tous.length > lim ? `<button class="tlink" data-avall style="align-self:center">Voir les ${tous.length} avis</button>` : ''}</section>
+    <section class="card" style="gap:6px"><b style="font-size:15px">${trouves ? 'Recherche dans les avis' : 'Derniers avis'}</b>${recherche}
+      ${trouves ? `<span class="sub">${trouves.length ? plur(trouves.length, 'avis trouvé').replace('avis trouvés', 'avis trouvés') : 'Aucun avis ne correspond'}${aq.trim() || af ? ' · <button class="lnk" data-aqx>Effacer</button>' : ''}</span>${trouves.slice(0, 120).map(ligne).join('')}`
+        : `${tous.slice(0, lim).map(ligne).join('')}${tous.length > lim ? `<button class="tlink" data-avall style="align-self:center">Voir les ${tous.length} avis</button>` : ''}`}</section>
     ${calls}
     ${conc}`;
 }
@@ -1683,6 +1703,9 @@ function bindSeo(v) {
   v.querySelectorAll('[data-avis-go]').forEach((b) => b.onclick = async () => { SEO.avisBusy = true; SEO.msgAvis = null; render(); try { await seoMaj({ avisGo: 1 }); SEO.msgAvis = { c: 'ok', t: 'Avis relus.' }; } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } SEO.avisBusy = false; render(); });
   v.querySelectorAll('[data-avok]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = '…'; try { await seoMaj({ avisOk: { k: b.dataset.avok, on: 1 } }); } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } render(); });
   const av = v.querySelector('[data-avall]'); if (av) av.onclick = () => { SEO.avAll = true; render(); };
+  const aqi = v.querySelector('#aq'); if (aqi) aqi.addEventListener('input', () => { SEO.aq = aqi.value; const pos = aqi.selectionStart; render(); const n2 = document.getElementById('aq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
+  v.querySelectorAll('[data-af]').forEach((b) => b.onclick = () => { SEO.af = SEO.af === b.dataset.af ? '' : b.dataset.af; render(); });
+  const aqx = v.querySelector('[data-aqx]'); if (aqx) aqx.onclick = () => { SEO.aq = ''; SEO.af = ''; render(); };
   const ca = v.querySelector('[data-call]'); if (ca) ca.onclick = () => { SEO.cAll = true; render(); };
   bindAuto(v);
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
