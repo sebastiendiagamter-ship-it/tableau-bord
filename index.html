@@ -116,6 +116,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .day.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .day.empty{background:transparent;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend span{display:flex;align-items:center;gap:6px}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .line-item{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -245,6 +246,13 @@ nav.tabs.pl button.on{background:none}
 .skw .spk{margin-top:4px}.skw .cnm b{white-space:normal;overflow:visible}
 
 .gsl{color:var(--ord)}.gsl b{font-weight:800}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
+.gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
+.gbch{width:100%;max-width:560px;height:auto;display:block;align-self:center}.gbch text{font-size:11px;fill:var(--mut);font-family:inherit}.gbch text.v{fill:var(--ink);font-weight:800}
+.gplat{display:flex;flex-direction:column;gap:8px}.gplat>div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;font-size:13.5px}.gplat i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.gplat i b{display:block;height:100%;background:var(--or);border-radius:4px}.gplat span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.gplat span:nth-child(2) b{color:var(--ink)}
+.gterm{display:flex;flex-direction:column;font-size:13.5px}.gterm>div{display:grid;grid-template-columns:22px minmax(0,1fr) 46px 64px;gap:6px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)}.gterm>div:first-child{border-top:none}.gterm span:nth-child(3){text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.gterm span:nth-child(3).lo{font-weight:600;color:var(--mut)}.gterm span:first-child{color:var(--mut)}.gterm span:last-child{text-align:right}.gterm em{font-style:normal;font-size:11.5px;color:var(--mut)}.gterm .tlink{white-space:nowrap;font-size:12.5px;padding:0}
+.gtab.gmtab .gh,.gtab.gmtab .gr{grid-template-columns:minmax(0,1fr) 44px 50px 44px 40px 40px 36px}
+@media (max-width:420px){.gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot.g3 b{font-size:16px}.gtot.g3>div{padding:7px 8px}.gtab.gmtab .gh,.gtab.gmtab .gr{grid-template-columns:minmax(0,1fr) 32px 34px 32px 26px 28px 26px;gap:4px;font-size:12px}.gmtab .yl{display:none}}
 .gtot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gtot>div{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:8px 10px}.gtot b{font-size:18px;font-weight:800}
 .gtab{display:flex;flex-direction:column;font-size:13.5px}
 .gtab .gh,.gtab .gr{display:grid;grid-template-columns:minmax(0,1fr) 44px 46px 34px 64px;gap:6px;align-items:center;padding:7px 2px;border-top:1px solid var(--line)}
@@ -1177,7 +1185,7 @@ function fxSuivre(v, entree) {
 // Joue l'entrée quand on change d'onglet, de mois ou quand les chiffres arrivent (pas à chaque clic)
 function fxApres(v) {
   placerPill();
-  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' : '') : CALLS.rows ? 'ok' : '', waiting() ? 'w' : 'd'].join('|');
+  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : '', waiting() ? 'w' : 'd'].join('|');
   const entree = key !== FX.key; FX.key = key;
   if (fxReduit() || (state.tab === 'home' && waiting())) return;
   if (!entree) { fxSuivre(v, false); return; }
@@ -1241,8 +1249,9 @@ function splash() {
 
 
 // ================= Positionnement Google (mots clés suivis, relevés de position) =================
-const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false };
-try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; } } catch (e) {}
+const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'mots', gm: null };
+try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; } } catch (e) {}
 const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const seoGsc = (mot) => { const g = SEO.gsc; if (!g || !g.rows) return null; const m = seoNorm(mot); return g.rows.find((r) => seoNorm(r[0]) === m) || null; };
 const seoMoisG = () => { const g = SEO.gsc; if (!g || !g.debut) return ''; const d = new Date(g.debut + 'T12:00'); return MOIS[d.getMonth()] + ' ' + d.getFullYear(); };
@@ -1264,7 +1273,7 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; if (state.tab === 'seo') render();
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1331,8 +1340,11 @@ function vSeo() {
     </article>`;
   };
   const chips = ['all', 'bordeaux', 'prestations', 'communes', 'marque'].map((g) => `<button class="chip${SEO.f === g ? ' on' : ''}" data-sf="${g}">${g === 'all' ? 'Tous' : SEO_GR[g]} <small>${g === 'all' ? der.length : der.filter((x) => x.g === g).length}</small></button>`).join('');
+  const seg = `<div class="seg" role="tablist">${[['mots', 'Mots clés'], ['fiche', 'Fiche Google'], ['gsc', 'Search Console']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
+  if (SEO.vue === 'fiche') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoGbpBloc()}</main>`;
+  if (SEO.vue === 'gsc') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoGscBloc()}</main>`;
   return `<main class="narrow calls seo">
-    <h2>Positionnement Google</h2>
+    <h2>Positionnement Google</h2>${seg}
     <div class="ctiles">
       <div class="ct"><span class="lab">Top 3</span><b>${top3}</b></div>
       <div class="ct"><span class="lab">Page 1</span><b>${p1}</b></div>
@@ -1348,8 +1360,59 @@ function vSeo() {
       <div class="row" style="gap:8px"><input class="inp txt" id="snew" placeholder="ex. diagnostic immobilier Talence" maxlength="80" style="flex:1"><button class="btn sm" data-sadd style="width:auto;padding:0 18px">Ajouter</button></div>
       ${SEO.msgAdd ? `<span class="msg ${SEO.msgAdd.c}" role="status">${esc(SEO.msgAdd.t)}</span>` : ''}
     </section>
-    ${seoGscBloc()}
   </main>`;
+}
+const GBP_MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const gbpLib = (k, court) => { const m = +k.slice(5, 7) - 1; return (court ? GBP_MC[m] : MOIS[m]) + ' ' + k.slice(0, 4); };
+const gbpEvo = (a, b) => { if (a == null || b == null) return ''; if (!b) return a ? '<small class="up">nouveau</small>' : ''; const d = Math.round((a - b) / b * 100); return d === 0 ? '<small class="eq">=</small>' : `<small class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} %</small>`; };
+const gbpPct = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+function seoGbpBloc() {
+  const g = SEO.gbp;
+  if (!g || !g.mois || !Object.keys(g.mois).length) return '<section class="card" style="gap:6px"><b style="font-size:14px">Fiche Google</b><span class="sub">Pas encore de chiffres importés depuis la fiche d’établissement.</span></section>';
+  const ks = Object.keys(g.mois).sort(), cur = nowParts().iso.slice(0, 7), fini = ks.filter((k) => k < cur);
+  const sel = SEO.gm && g.mois[SEO.gm] ? SEO.gm : fini[fini.length - 1] || ks[ks.length - 1];
+  const m = g.mois[sel], ix = ks.indexOf(sel), p = ix > 0 && sel < cur ? g.mois[ks[ix - 1]] : null, enCours = sel >= cur;
+  const tile = (lab, v, pv) => `<div><span class="lab">${lab}</span><b>${v ?? '—'}</b>${p ? gbpEvo(v, pv) : ''}</div>`;
+  // graphique : interactions empilées par mois
+  const vis = ks.slice(-12), W = 340, H = 150, top = 18, bot = 128, max = Math.max(1, ...vis.map((k) => g.mois[k].i || 0));
+  const bw = Math.min(34, (W - 10) / vis.length * 0.62), step = (W - 10) / vis.length, y = (v) => (bot - top) * v / max;
+  const C = { a: 'var(--blue)', it: 'var(--or)', s: 'var(--ok)', b: 'var(--grey)' };
+  let svg = '';
+  vis.forEach((k, i) => {
+    const o = g.mois[k], x = 5 + step * i + (step - bw) / 2; let yb = bot;
+    ['it', 'a', 's', 'b'].forEach((c) => { const v = o[c] || 0; if (!v) return; const h = y(v); svg += `<rect class="fxb" data-i="${i}" x="${x.toFixed(1)}" y="${(yb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${C[c]}"${k === sel ? '' : ' opacity=".55"'}/>`; yb -= h; });
+    svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 5).toFixed(1)}" text-anchor="middle">${o.i ?? ''}</text><text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle"${k === sel ? ' style="fill:var(--ink);font-weight:800"' : ''}>${GBP_MC[+k.slice(5, 7) - 1]}${k >= cur ? '*' : ''}</text>`;
+  });
+  const pl = g.platMois && g.platMois[sel] ? { o: g.platMois[sel], t: gbpLib(sel) } : g.plat ? { o: g.plat, t: g.plat.debut === g.plat.fin ? gbpLib(g.plat.debut) : gbpLib(g.plat.debut, true) + ' – ' + gbpLib(g.plat.fin, true) } : null;
+  const PL = [['rm', 'Recherche Google · mobile'], ['rd', 'Recherche Google · ordinateur'], ['mm', 'Google Maps · mobile'], ['md', 'Google Maps · ordinateur']];
+  const plTot = pl ? PL.reduce((a, [c]) => a + (pl.o[c] || 0), 0) : 0;
+  const suivis = new Set((SEO.mots || []).map((k) => seoNorm(k.mot)));
+  const T = g.termes, tLib = T ? (T.debut === T.fin ? gbpLib(T.debut) : gbpLib(T.debut, true) + ' – ' + gbpLib(T.fin, true)) : '';
+  const tLim = SEO.tAll ? 99 : 8;
+  return `<div class="schips">${ks.slice(-12).map((k) => `<button class="chip${k === sel ? ' on' : ''}" data-gm="${k}">${gbpLib(k, true)}${k >= cur ? ' <small>en cours</small>' : ''}</button>`).join('')}</div>
+  <section class="card" style="gap:10px">
+    <div class="row"><b style="font-size:15px">Fiche Google · ${gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
+    <div class="gtot g3">${tile('Interactions', m.i, p && p.i)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}${tile('Clics site web', m.s, p && p.s)}${tile('Personnes', m.v, p && p.v)}${tile('Recherches', m.r, p && p.r)}</div>
+    <span class="sub">« Personnes » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
+  </section>
+  <section class="card" style="gap:8px">
+    <b style="font-size:15px">Interactions par mois</b>
+    <svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactions avec la fiche Google par mois">${svg}</svg>
+    <div class="legend"><span><i class="dot" style="background:var(--or)"></i>Itinéraires</span><span><i class="dot" style="background:var(--blue)"></i>Appels</span><span><i class="dot" style="background:var(--ok)"></i>Clics site web</span>${ks.some((k) => k >= cur) ? '<span>* mois en cours</span>' : ''}</div>
+    <div class="gtab gmtab"><div class="gh"><span>Mois</span><span>Pers.</span><span>Rech.</span><span>Inter.</span><span>Tél.</span><span>Itin.</span><span>Site</span></div>
+      ${ks.slice().reverse().map((k) => { const o = g.mois[k]; return `<div class="gr"${k === sel ? ' style="font-weight:800"' : ''}><span style="white-space:nowrap">${GBP_MC[+k.slice(5, 7) - 1]}<span class="yl"> ${k.slice(0, 4)}</span>${k >= cur ? '*' : ''}</span><span>${o.v ?? '—'}</span><span>${o.r ?? '—'}</span><span>${o.i ?? '—'}</span><span>${o.a ?? '—'}</span><span>${o.it ?? '—'}</span><span>${o.s ?? '—'}</span></div>`; }).join('')}
+    </div>
+  </section>
+  ${pl && plTot ? `<section class="card" style="gap:10px">
+    <div class="row"><b style="font-size:15px">Où la fiche a été vue</b><span class="sub">${pl.t}</span></div>
+    <div class="gplat">${PL.map(([c, l]) => { const v = pl.o[c] || 0, pc = Math.round(v / plTot * 100); return `<div><span>${l}</span><span><b>${v}</b> · ${pc} %</span><i><b style="width:${pc}%"></b></i></div>`; }).join('')}</div>
+  </section>` : ''}
+  ${T && T.l && T.l.length ? `<section class="card" style="gap:8px">
+    <div class="row"><b style="font-size:15px">Recherches qui ont affiché la fiche</b><span class="sub">${tLib}</span></div>
+    <div class="gterm">${T.l.slice(0, tLim).map((r, i) => `<div><span>${i + 1}.</span><span>${esc(r[0])}</span><span class="${r[1] == null ? 'lo' : ''}">${r[1] == null ? '< 15' : r[1]}</span><span>${suivis.has(seoNorm(r[0])) ? '<em>suivi</em>' : `<button class="tlink" data-gadd="${esc(r[0])}">+ Suivre</button>`}</span></div>`).join('')}</div>
+    ${T.l.length > tLim ? `<button class="tlink" data-tall style="align-self:center">Voir les ${T.l.length} recherches</button>` : ''}
+  </section>` : ''}
+  <span class="sub" style="padding:0 4px">Source : « Performances » de la fiche d’établissement Google${g.lu ? ', relevé le ' + fdate(g.lu.slice(0, 10), false).replace(/^le /, '') : ''}. Google ne garde que 6 mois : l’application conserve l’historique au fil des relevés mensuels.</span>`;
 }
 function seoGscBloc() {
   const g = SEO.gsc;
@@ -1370,6 +1433,9 @@ function seoGscBloc() {
   </section>`;
 }
 function bindSeo(v) {
+  v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; render(); });
+  const ta = v.querySelector('[data-tall]'); if (ta) ta.onclick = () => { SEO.tAll = true; render(); };
   v.querySelectorAll('[data-gf]').forEach((b) => b.onclick = () => { SEO.gf = b.dataset.gf; SEO.gAll = false; render(); });
   const ga = v.querySelector('[data-gall]'); if (ga) ga.onclick = () => { SEO.gAll = true; render(); };
   v.querySelectorAll('[data-gadd]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = '…'; try { await seoMaj({ ajout: b.dataset.gadd }); } catch (e) {} render(); });
