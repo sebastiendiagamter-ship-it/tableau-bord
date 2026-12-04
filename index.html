@@ -137,6 +137,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .ser:hover{color:var(--ink)}
 .ser:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
 .ln{width:16px;height:0;display:inline-block}
+.wait{display:flex;align-items:center;gap:12px;min-height:72px;font-size:20px;color:var(--ord)}
+.ring{width:26px;height:26px;border-radius:50%;border:3px solid var(--track);border-top-color:var(--or);animation:ptrspin .8s linear infinite;flex:0 0 auto}
 .land{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .land>div{display:flex;flex-direction:column;gap:2px;background:var(--dayb);border-radius:12px;padding:10px 12px;min-width:0}
 .land .val{white-space:nowrap}
@@ -369,9 +371,12 @@ function start() {
     while (y < 2030 || (y === 2030 && m <= 12)) { const k = `${y}-${pad2(m)}`; if (!D.months[k]) D.months[k] = { ca: 0, nb: 0, real: 0, realNb: 0, days: {}, obj: null, prevCa: null }; if (++m > 12) { m = 1; y++; } }
     D.months = Object.fromEntries(Object.entries(D.months).sort()); }
   VOBJ = {}; Object.entries(D.months).forEach(([k, m]) => { if (m.obj) VOBJ[k] = m.obj; });
+  // dernières données lues dans l'agenda (sur cet appareil) : jamais les chiffres figés du fichier d'origine
+  try { const c = JSON.parse(localStorage.getItem('tb-live-data') || 'null'); if (c && c.months) { mergeLive(c); LIVE.at = c.generatedAt; } } catch (e) {}
   applyReg();
+  if (liveCfg()) LIVE.state = 'loading';
   hdr();
-  const t = D.today.slice(0, 7);
+  const t = nowParts().key;
   const keys = Object.keys(D.months);
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
@@ -381,7 +386,10 @@ function start() {
 }
 
 // ---- lecture en direct de l'agenda (script Google) ----
-const LIVE = { state: 'off', at: null, last: 0 };
+const LIVE = { state: 'off', at: null, last: 0, busy: false };
+// chiffres trop anciens (plus de 10 min) pendant une lecture : on affiche une attente plutôt qu'un chiffre périmé
+const stale = () => !LIVE.at || Date.now() - new Date(LIVE.at).getTime() > 10 * 60 * 1000;
+const waiting = () => LIVE.state === 'loading' && stale();
 function liveCfg() {
   if (D.live && D.live.url && D.live.key) { try { localStorage.setItem('tb-live', JSON.stringify(D.live)); } catch (e) {} return D.live; }
   try { const c = JSON.parse(localStorage.getItem('tb-live') || 'null'); return c && c.url && c.key ? c : null; } catch (e) { return null; }
@@ -389,12 +397,14 @@ function liveCfg() {
 function hdr() {
   const el = document.getElementById('updated');
   if (LIVE.at) el.innerHTML = 'Mis à jour <span class="nw">' + fdate(LIVE.at) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Actualisation…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Pas de connexion</span>' : '');
+  else if (LIVE.state === 'loading') el.innerHTML = '<span class="nw sync">Lecture de l’agenda…</span>';
   else el.innerHTML = 'Mis à jour <span class="nw">' + fdate(D.generatedAt) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Lecture de l’agenda…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Agenda injoignable</span>' : '');
 }
 async function goLive(force) {
-  const c = liveCfg(); if (!c || LIVE.state === 'loading') return;
-  if (!force && Date.now() - LIVE.last < 30000) return;
-  LIVE.state = 'loading'; LIVE.last = Date.now(); hdr();
+  const c = liveCfg(); if (!c || LIVE.busy) return;
+  if (!force && Date.now() - LIVE.last < 30000 && LIVE.state !== 'loading') return;
+  LIVE.busy = true; LIVE.state = 'loading'; LIVE.last = Date.now(); hdr();
+  if (waiting() && state.tab === 'home') render();
   try {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
     const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + (force ? '&frais=1' : '') + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
@@ -402,8 +412,10 @@ async function goLive(force) {
     const j = await r.json();
     if (!j || !j.ok || !j.months) throw new Error('réponse invalide');
     mergeLive(j); LIVE.state = 'ok'; LIVE.at = j.generatedAt; LIVE.reg = 'reglages' in j;
+    try { localStorage.setItem('tb-live-data', JSON.stringify(j)); } catch (e) {}
     if ('reglages' in j && !(SETD && SETD.saving)) { setReg(j.reglages); if (SETD && !SETD.dirty) SETD = null; } else applyReg();
   } catch (e) { LIVE.state = 'err'; }
+  LIVE.busy = false;
   hdr(); render();
 }
 function mergeLive(j) {
@@ -559,6 +571,16 @@ function navHead(attr, list, cur, title, sub, fem, extra) {
 }
 function vHome() {
   const keys = Object.keys(D.months), k = state.month, m = D.months[k];
+  if (waiting()) {
+    const cur = nowParts().key;
+    return `<main data-swipe="home">
+    ${navHead('data-month', keys, k, label(k), k === cur ? '<span class="sub">Mois en cours</span>' : '')}
+    <section class="card hero" aria-busy="true"><div class="row"><span class="lab">CA TTC</span></div>
+      <div class="wait"><span class="ring" aria-hidden="true"></span><b>Lecture de l’agenda…</b></div>
+      <span class="sub">${LIVE.at ? 'Dernier chiffre lu ' + fdate(LIVE.at) + ' : ' + eur(m.ca) : 'Première lecture de ton agenda'}</span></section>
+  </main>`;
+  }
+  const off = LIVE.state === 'err' && stale() ? `<div class="pace ko"><b>Hors connexion</b><span>${LIVE.at ? 'Chiffres lus ' + fdate(LIVE.at) : 'Chiffres du fichier d’origine'} · tire vers le bas pour réessayer</span></div>` : '';
   const pct = m.obj ? m.ca / m.obj * 100 : null;
   const cmp = compare(k), st = monthStatus(k), [y, mo] = k.split('-').map(Number);
   let pace = '';
@@ -576,6 +598,7 @@ function vHome() {
   return `<main data-swipe="home">
     ${navHead('data-month', keys, k, label(k), sub)}
     <section class="card hero">
+      ${off}
       <div class="row"><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
       <span class="big">${eur(m.ca)}</span>
       ${m.obj ? `<div class="bar"><div style="width:${Math.min(pct, 100).toFixed(1)}%"></div></div>
