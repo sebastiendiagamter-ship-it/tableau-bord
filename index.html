@@ -247,6 +247,7 @@ nav.tabs.pl button.on{background:none}
 
 .gsl{color:var(--ord)}.gsl b{font-weight:800}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
+.mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
 .gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
 .gbch{width:100%;max-width:560px;height:auto;display:block;align-self:center}.gbch text{font-size:11px;fill:var(--mut);font-family:inherit}.gbch text.v{fill:var(--ink);font-weight:800}
 .gplat{display:flex;flex-direction:column;gap:8px}.gplat>div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;font-size:13.5px}.gplat i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.gplat i b{display:block;height:100%;background:var(--or);border-radius:4px}.gplat span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.gplat span:nth-child(2) b{color:var(--ink)}
@@ -1383,16 +1384,21 @@ function seoGbpBloc() {
     ['it', 'a', 's', 'b'].forEach((c) => { const v = o[c] || 0; if (!v) return; const h = y(v); svg += `<rect class="fxb" data-i="${i}" x="${x.toFixed(1)}" y="${(yb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${C[c]}"${k === sel ? '' : ' opacity=".55"'}/>`; yb -= h; });
     svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 5).toFixed(1)}" text-anchor="middle">${o.i ?? ''}</text><text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle"${k === sel ? ' style="fill:var(--ink);font-weight:800"' : ''}>${GBP_MC[+k.slice(5, 7) - 1]}${k >= cur ? '*' : ''}</text>`;
   });
-  const pl = g.platMois && g.platMois[sel] ? { o: g.platMois[sel], t: gbpLib(sel) } : g.plat ? { o: g.plat, t: g.plat.debut === g.plat.fin ? gbpLib(g.plat.debut) : gbpLib(g.plat.debut, true) + ' – ' + gbpLib(g.plat.fin, true) } : null;
+  const perLib = (o) => o.debut === o.fin ? gbpLib(o.debut) : gbpLib(o.debut, true) + ' – ' + gbpLib(o.fin, true);
+  const parMois = SEO.gp !== 'p';
+  const tog = (ok) => ok ? `<div class="mtog">${[['m', gbpLib(sel, true)], ['p', '6 mois']].map(([k, l]) => `<button class="${(k === 'm') === parMois ? 'on' : ''}" data-gp="${k}">${l}</button>`).join('')}</div>` : '';
+  const plM = g.platMois && g.platMois[sel], plP = g.plat;
+  const pl = parMois && plM ? { o: plM } : plP ? { o: plP, p: 1 } : plM ? { o: plM } : null;
   const PL = [['rm', 'Recherche Google · mobile'], ['rd', 'Recherche Google · ordinateur'], ['mm', 'Google Maps · mobile'], ['md', 'Google Maps · ordinateur']];
   const plTot = pl ? PL.reduce((a, [c]) => a + (pl.o[c] || 0), 0) : 0;
   const suivis = new Set((SEO.mots || []).map((k) => seoNorm(k.mot)));
-  const T = g.termes, tLib = T ? (T.debut === T.fin ? gbpLib(T.debut) : gbpLib(T.debut, true) + ' – ' + gbpLib(T.fin, true)) : '';
+  const TM = g.termesMois || null, tMois = TM && TM[sel] ? TM[sel] : null;
+  const T = parMois && TM ? { l: tMois || [], m: 1 } : g.termes ? { l: g.termes.l || [], lib: perLib(g.termes) } : null;
   const tLim = SEO.tAll ? 99 : 8;
   return `<div class="schips">${ks.slice(-12).map((k) => `<button class="chip${k === sel ? ' on' : ''}" data-gm="${k}">${gbpLib(k, true)}${k >= cur ? ' <small>en cours</small>' : ''}</button>`).join('')}</div>
   <section class="card" style="gap:10px">
     <div class="row"><b style="font-size:15px">Fiche Google · ${gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
-    <div class="gtot g3">${tile('Interactions', m.i, p && p.i)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}${tile('Clics site web', m.s, p && p.s)}${tile('Personnes', m.v, p && p.v)}${tile('Recherches', m.r, p && p.r)}</div>
+    <div class="gtot g3">${tile('Interactions', m.i, p && p.i)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}${tile('Clics site web', m.s, p && p.s)}${tile('Personnes', m.v, p && p.v)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}</div>
     <span class="sub">« Personnes » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
   </section>
   <section class="card" style="gap:8px">
@@ -1400,15 +1406,18 @@ function seoGbpBloc() {
     <svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactions avec la fiche Google par mois">${svg}</svg>
     <div class="legend"><span><i class="dot" style="background:var(--or)"></i>Itinéraires</span><span><i class="dot" style="background:var(--blue)"></i>Appels</span><span><i class="dot" style="background:var(--ok)"></i>Clics site web</span>${ks.some((k) => k >= cur) ? '<span>* mois en cours</span>' : ''}</div>
     <div class="gtab gmtab"><div class="gh"><span>Mois</span><span>Pers.</span><span>Rech.</span><span>Inter.</span><span>Tél.</span><span>Itin.</span><span>Site</span></div>
-      ${ks.slice().reverse().map((k) => { const o = g.mois[k]; return `<div class="gr"${k === sel ? ' style="font-weight:800"' : ''}><span style="white-space:nowrap">${GBP_MC[+k.slice(5, 7) - 1]}<span class="yl"> ${k.slice(0, 4)}</span>${k >= cur ? '*' : ''}</span><span>${o.v ?? '—'}</span><span>${o.r ?? '—'}</span><span>${o.i ?? '—'}</span><span>${o.a ?? '—'}</span><span>${o.it ?? '—'}</span><span>${o.s ?? '—'}</span></div>`; }).join('')}
+      ${ks.slice().reverse().map((k) => { const o = g.mois[k]; return `<div class="gr"${k === sel ? ' style="font-weight:800"' : ''}><span style="white-space:nowrap">${GBP_MC[+k.slice(5, 7) - 1]}<span class="yl"> ${k.slice(0, 4)}</span>${k >= cur ? '*' : ''}</span><span>${o.v ?? '—'}</span><span>${o.r == null ? '—' : (o.rl ? '<' : '') + o.r}</span><span>${o.i ?? '—'}</span><span>${o.a ?? '—'}</span><span>${o.it ?? '—'}</span><span>${o.s ?? '—'}</span></div>`; }).join('')}
     </div>
   </section>
   ${pl && plTot ? `<section class="card" style="gap:10px">
-    <div class="row"><b style="font-size:15px">Où la fiche a été vue</b><span class="sub">${pl.t}</span></div>
+    <div class="row"><b style="font-size:15px">Où la fiche a été vue</b>${tog(plM && plP)}</div>
+    <span class="sub">${pl.p ? perLib(plP) : gbpLib(sel)}</span>
     <div class="gplat">${PL.map(([c, l]) => { const v = pl.o[c] || 0, pc = Math.round(v / plTot * 100); return `<div><span>${l}</span><span><b>${v}</b> · ${pc} %</span><i><b style="width:${pc}%"></b></i></div>`; }).join('')}</div>
   </section>` : ''}
-  ${T && T.l && T.l.length ? `<section class="card" style="gap:8px">
-    <div class="row"><b style="font-size:15px">Recherches qui ont affiché la fiche</b><span class="sub">${tLib}</span></div>
+  ${T ? `<section class="card" style="gap:8px">
+    <div class="row"><b style="font-size:15px">Recherches qui ont affiché la fiche</b>${tog(TM && g.termes)}</div>
+    <span class="sub">${T.m ? gbpLib(sel) : T.lib}</span>
+    ${T.l.length ? '' : '<span class="sub" style="padding:6px 0">Pas encore de détail pour ce mois : Google ne l’affiche qu’à partir d’un certain nombre de recherches.</span>'}
     <div class="gterm">${T.l.slice(0, tLim).map((r, i) => `<div><span>${i + 1}.</span><span>${esc(r[0])}</span><span class="${r[1] == null ? 'lo' : ''}">${r[1] == null ? '< 15' : r[1]}</span><span>${suivis.has(seoNorm(r[0])) ? '<em>suivi</em>' : `<button class="tlink" data-gadd="${esc(r[0])}">+ Suivre</button>`}</span></div>`).join('')}</div>
     ${T.l.length > tLim ? `<button class="tlink" data-tall style="align-self:center">Voir les ${T.l.length} recherches</button>` : ''}
   </section>` : ''}
@@ -1435,6 +1444,8 @@ function seoGscBloc() {
 function bindSeo(v) {
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; render(); });
+  const chOn = v.querySelector('.chip.on[data-gm]'); if (chOn) { const row = chOn.parentElement, d = chOn.getBoundingClientRect().left - row.getBoundingClientRect().left; row.scrollLeft += d - (row.clientWidth - chOn.offsetWidth) / 2; }
+  v.querySelectorAll('[data-gp]').forEach((b) => b.onclick = () => { SEO.gp = b.dataset.gp; SEO.tAll = false; render(); });
   const ta = v.querySelector('[data-tall]'); if (ta) ta.onclick = () => { SEO.tAll = true; render(); };
   v.querySelectorAll('[data-gf]').forEach((b) => b.onclick = () => { SEO.gf = b.dataset.gf; SEO.gAll = false; render(); });
   const ga = v.querySelector('[data-gall]'); if (ga) ga.onclick = () => { SEO.gAll = true; render(); };
