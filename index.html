@@ -247,6 +247,7 @@ nav.tabs.pl button.on{background:none}
 
 .gsl{color:var(--ord)}.gsl b{font-weight:800}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
+.gfold{align-self:flex-start;padding:4px 0}
 .mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
 .mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
 .gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
@@ -1252,6 +1253,7 @@ function splash() {
 
 // ================= Positionnement Google (mots clés suivis, relevés de position) =================
 const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'mots', gm: null };
+try { SEO.gtab = localStorage.getItem('tb-gbp-tab') === '1'; } catch (e) {}
 try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
 try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; } } catch (e) {}
 const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1417,9 +1419,10 @@ function seoGbpBloc() {
     <b style="font-size:15px">Interactions par mois</b>
     <svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactions avec la fiche Google par mois">${svg}</svg>
     <div class="legend"><span><i class="dot" style="background:var(--or)"></i>Itinéraires</span><span><i class="dot" style="background:var(--blue)"></i>Appels</span><span><i class="dot" style="background:var(--ok)"></i>Clics site web</span>${ks.some((k) => k >= cur) ? '<span>* mois en cours</span>' : ''}</div>
-    <div class="gtab gmtab"><div class="gh"><span>Mois</span><span>Pers.</span><span>Rech.</span><span>Inter.</span><span>Tél.</span><span>Itin.</span><span>Site</span></div>
+    <button class="tlink gfold" data-gtab aria-expanded="${!!SEO.gtab}">${SEO.gtab ? 'Replier le détail par mois ▴' : 'Voir le détail par mois ▾'}</button>
+    ${SEO.gtab ? `<div class="gtab gmtab"><div class="gh"><span>Mois</span><span>Pers.</span><span>Rech.</span><span>Inter.</span><span>Tél.</span><span>Itin.</span><span>Site</span></div>
       ${ks.slice().reverse().map((k) => { const o = g.mois[k]; return `<div class="gr"${k === sel ? ' style="font-weight:800"' : ''}><span style="white-space:nowrap">${GBP_MC[+k.slice(5, 7) - 1]}<span class="yl"> ${k.slice(0, 4)}</span>${k >= cur ? '*' : ''}</span><span>${o.v ?? '—'}</span><span>${o.r == null ? '—' : (o.rl ? '<' : '') + o.r}</span><span>${o.i ?? '—'}</span><span>${o.a ?? '—'}</span><span>${o.it ?? '—'}</span><span>${o.s ?? '—'}</span></div>`; }).join('')}
-    </div>
+    </div>` : ''}
   </section>
   ${pl && plTot ? `<section class="card" style="gap:10px">
     <div class="row"><b style="font-size:15px">Où la fiche a été vue</b>${tog(plM && plP)}</div>
@@ -1457,6 +1460,7 @@ function bindSeo(v) {
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; SEO.gpick = false; SEO.gy = null; render(); });
   const gpk = v.querySelector('[data-gpick]'); if (gpk) gpk.onclick = () => { SEO.gpick = !SEO.gpick; SEO.gy = null; render(); };
+  const gtb = v.querySelector('[data-gtab]'); if (gtb) gtb.onclick = () => { SEO.gtab = !SEO.gtab; try { localStorage.setItem('tb-gbp-tab', SEO.gtab ? '1' : ''); } catch (e) {} render(); };
   v.querySelectorAll('[data-gy]').forEach((b) => b.onclick = () => { SEO.gy = +b.dataset.gy; render(); });
   v.querySelectorAll('[data-gp]').forEach((b) => b.onclick = () => { SEO.gp = b.dataset.gp; SEO.tAll = false; render(); });
   const ta = v.querySelector('[data-tall]'); if (ta) ta.onclick = () => { SEO.tAll = true; render(); };
