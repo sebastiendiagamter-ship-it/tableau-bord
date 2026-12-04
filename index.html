@@ -251,6 +251,7 @@ html.auto #login{display:none}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
 .gfold{align-self:flex-start;padding:4px 0}
 .avl{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}.avh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.avs{color:#E8A317;letter-spacing:1px;font-size:13px}.avh .pl{margin-left:auto}
+.gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 44px 42px 40px 56px}.gtab.ptab a{color:var(--ink);text-decoration:none;font-weight:700}.gtab.ptab .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px}a.pl{text-decoration:none}
 .gtab.ctab .gh,.gtab.ctab .gr{grid-template-columns:minmax(0,1fr) 40px 44px 52px}.gtab.ctab .gr.moi{background:color-mix(in srgb,var(--ord) 10%,transparent);font-weight:800;border-radius:8px}
 .seo .seg button{font-size:13px}
 .mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
@@ -1274,7 +1275,7 @@ function splash() {
 const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'mots', gm: null };
 try { SEO.gtab = localStorage.getItem('tb-gbp-tab') === '1'; } catch (e) {}
 try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'avis', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
-try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; } } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; SEO.avisAV = c.avisAV || null; SEO.avisTP = c.avisTP || null; } } catch (e) {}
 const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const seoGsc = (mot) => { const g = SEO.gsc; if (!g || !g.rows) return null; const m = seoNorm(mot); return g.rows.find((r) => seoNorm(r[0]) === m) || null; };
 const seoMoisG = () => { const g = SEO.gsc; if (!g || !g.debut) return ''; const d = new Date(g.debut + 'T12:00'); return MOIS[d.getMonth()] + ' ' + d.getFullYear(); };
@@ -1296,7 +1297,7 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google')) render();
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1481,35 +1482,43 @@ const AVIS_LIEN = 'https://www.google.com/local/business/13807419985811107181/cu
 const moisDe = (t) => { t = String(t || ''); let m = /^(\d{4})-(\d{2})/.exec(t); if (m) return m[1] + '-' + m[2]; m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t); return m ? m[3] + '-' + m[2].padStart(2, '0') : null; };
 const etoiles = (n) => n == null ? '' : '★'.repeat(Math.round(n)) + '<span style="opacity:.25">' + '★'.repeat(5 - Math.round(n)) + '</span>';
 function seoAvisBloc() {
-  const a = SEO.avis, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
+  const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
   const msg = SEO.msgAvis ? `<span class="msg ${SEO.msgAvis.c}" role="status">${esc(SEO.msgAvis.t)}</span>` : '';
-  if (!a || !a.l) return `<section class="card" style="gap:10px"><b style="font-size:15px">Avis Google</b>
-    <span class="sub">Pas encore d’avis relevés. Ensuite, ils se mettent à jour tout seuls chaque lundi avec le relevé des positions.</span>
-    ${auto.cle ? `<button class="btn sm" data-avis-go ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relever mes avis maintenant'}</button>` : '<span class="sub">Active d’abord le relevé automatique dans Réglages › Relevé Google.</span>'}${msg}</section>`;
-  const L = a.l, sans = L.filter((x) => !x[2]);
-  // avis reçus par mois (12 derniers mois)
+  const btn = `<button class="tlink" data-avis-go style="align-self:flex-start" ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relire mes avis maintenant'}</button>`;
+  const P = [
+    { k: 'g', nom: 'Google', d: g, lien: AVIS_LIEN, coul: 'var(--or)' },
+    { k: 'av', nom: 'Avis Vérifiés', d: av, lien: av && av.lien, coul: 'var(--blue)' },
+    { k: 'tp', nom: 'Trustpilot', d: tp, lien: tp && tp.lien, coul: 'var(--ok)' },
+  ].filter((p) => p.d && p.d.l);
+  if (!P.length) return `<section class="card" style="gap:10px"><b style="font-size:15px">Tes avis</b><span class="sub">Pas encore d’avis relevés.</span>${btn}${msg}</section>`;
+  const tous = P.flatMap((p) => p.d.l.map((x) => ({ x, p })) ).sort((a, b) => a.x[0] < b.x[0] ? 1 : -1);
+  const sans = tous.filter((o) => !o.x[2]);
   const ms = []; { const d = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1, 1); for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); ms.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); } }
-  const parM = Object.fromEntries(ms.map((k) => [k, L.filter((x) => x[0].slice(0, 7) === k)]));
-  const prec = ms[10], nCe = parM[cur].length, nPrec = parM[prec].length;
-  const W = 340, H = 130, top = 16, bot = 108, mx = Math.max(1, ...ms.map((k) => parM[k].length)), step = (W - 10) / ms.length, bw = Math.min(20, step * 0.6);
+  const prec = ms[10], cnt = (p, k) => p.d.l.filter((x) => x[0].slice(0, 7) === k).length;
+  const moy = (p) => { const n = p.d.l.filter((x) => x[1] != null); return n.length ? n.reduce((s, x) => s + x[1], 0) / n.length : null; };
+  const totNb = P.reduce((s, p) => s + (p.d.nb ?? p.d.l.length), 0);
+  const ligneP = (p) => `<div class="gr"><span><a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a></span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block">moy. ${f1(moy(p))}</small>` : ''}</span><span>${p.d.nb ?? p.d.l.length}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
+  // graphique empilé par plateforme
+  const W = 340, H = 130, top = 16, bot = 108, mx = Math.max(1, ...ms.map((k) => P.reduce((s, p) => s + cnt(p, k), 0))), step = (W - 10) / ms.length, bw = Math.min(20, step * 0.6);
   let svg = '';
   ms.forEach((k, i) => {
-    const n = parM[k].length, x = 5 + step * i + (step - bw) / 2, h = (bot - top) * n / mx;
-    if (n) svg += `<rect class="fxb" data-i="${i}" x="${x.toFixed(1)}" y="${(bot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(--or)"${k === cur ? '' : ' opacity=".6"'}/><text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(bot - h - 4).toFixed(1)}" text-anchor="middle">${n}</text>`;
+    const x = 5 + step * i + (step - bw) / 2; let yb = bot, t = 0;
+    P.forEach((p) => { const n = cnt(p, k); if (!n) return; const h = (bot - top) * n / mx; svg += `<rect class="fxb" data-i="${i}" x="${x.toFixed(1)}" y="${(yb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${p.coul}"${k === cur ? '' : ' opacity=".7"'}/>`; yb -= h; t += n; });
+    if (t) svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${t}</text>`;
     svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${GBP_MC[+k.slice(5, 7) - 1].replace('.', '')}</text>`;
   });
-  const ligne = (x) => `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : '<span class="pl ko">Sans réponse</span>'}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`;
-  const lim = SEO.avAll ? 60 : 6;
+  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
+  const lim = SEO.avAll ? 120 : 6;
   // appels câlins → avis
   let calls = '';
   if (D && D.role !== 'assistant') {
     if (!CALLS.rows) { loadCalls(); calls = '<section class="card"><span class="sub">Lecture du fichier Appels câlins…</span></section>'; }
     else {
       const R = CALLS.rows, env = (r) => up(r.avis) === 'OUI', note = (r) => stars(r.com) !== null;
-      const bloc = (rows, lib) => { const e = rows.filter(env).length, o = rows.filter(note).length, gg = rows.filter((r) => note(r) && platOf(r) === 'Google').length; return `<div><span class="lab">${lib}</span><b>${e}</b><span class="sub">mail${e > 1 ? 's' : ''} d’avis</span><b style="margin-top:6px">${o}</b><span class="sub">avis obtenu${o > 1 ? 's' : ''}${gg ? ' · ' + gg + ' Google' : ''}${e ? ' · ' + Math.round(o / e * 100) + ' %' : ''}</span></div>`; };
+      const bloc = (rows, lib) => { const e = rows.filter(env).length, o = rows.filter(note).length; const pl = PLATS.map((n) => [n, rows.filter((r) => note(r) && platOf(r) === n).length]).filter((z) => z[1]); return `<div><span class="lab">${lib}</span><b>${e}</b><span class="sub">mail${e > 1 ? 's' : ''} d’avis</span><b style="margin-top:6px">${o}</b><span class="sub">avis obtenu${o > 1 ? 's' : ''}${e ? ' · ' + Math.round(o / e * 100) + ' %' : ''}${pl.length ? '<br>' + pl.map((z) => z[1] + ' ' + z[0]).join(' · ') : ''}</span></div>`; };
       calls = `<section class="card" style="gap:10px"><b style="font-size:15px">Appels câlins → avis</b>
         <div class="gtot g3">${bloc(R.filter((r) => moisDe(r.date) === cur), 'Ce mois-ci')}${bloc(R.filter((r) => moisDe(r.date) === prec), cap(MOIS[+prec.slice(5, 7) - 1]))}${bloc(R, 'Depuis le début')}</div>
-        <span class="sub">D’après le fichier Appels câlins : mails de demande d’avis envoyés et avis notés par Marie (toutes plateformes). Le pourcentage indique combien de demandes ont abouti à un avis.</span></section>`;
+        <span class="sub">D’après le fichier Appels câlins : mails de demande d’avis envoyés et avis notés par Marie. Le pourcentage indique combien de demandes ont abouti à un avis.</span></section>`;
     }
   }
   // concurrents de la carte
@@ -1518,21 +1527,24 @@ function seoAvisBloc() {
   const conc = c && c.l && c.l.length ? `<section class="card" style="gap:8px">
       <div class="row"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">relevé du ${fdate(c.lu, false).replace(/^le /, '')}</span></div>
       <div class="gtab ctab"><div class="gh"><span>Fiche</span><span>Note</span><span>Avis</span><span>Carte</span></div>
-        <div class="gr moi"><span>Toi · Diagamter Bordeaux Nord</span><span>${a.note != null ? f1(a.note) : '—'}</span><span>${a.nb ?? '—'}</span><span>${presMoi}/${c.cartes}</span></div>
+        <div class="gr moi"><span>Toi · Diagamter Bordeaux Nord</span><span>${g && g.note != null ? f1(g.note) : '—'}</span><span>${g ? g.nb ?? '—' : '—'}</span><span>${presMoi}/${c.cartes}</span></div>
         ${c.l.slice(0, SEO.cAll ? 15 : 8).map((x) => `<div class="gr"><span>${esc(x[0])}</span><span>${x[1] != null ? f1(x[1]) : '—'}</span><span>${x[2] ?? '—'}</span><span>${x[3]}/${c.cartes}</span></div>`).join('')}
       </div>
       ${c.l.length > 8 && !SEO.cAll ? '<button class="tlink" data-call style="align-self:center">Voir les ' + c.l.length + ' fiches</button>' : ''}
       <span class="sub">« Carte » : sur combien de recherches (parmi celles qui affichent une carte) la fiche fait partie des 3 affichées. Relevé chaque lundi depuis Bordeaux, avec tes mots clés.</span>
     </section>` : `<section class="card" style="gap:6px"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">Les fiches concurrentes (note, nombre d’avis, présence dans la carte) seront relevées lundi matin avec tes mots clés.</span></section>`;
+  const nCe = P.reduce((s, p) => s + cnt(p, cur), 0), nPr = P.reduce((s, p) => s + cnt(p, prec), 0);
   return `<section class="card" style="gap:10px">
-      <div class="row"><b style="font-size:15px">Ta fiche Google</b><span class="sub">relevé ${fdate(a.lu.slice(0, 10), false)}</span></div>
-      <div class="gtot"><div><span class="lab">Note</span><b>${a.note != null ? f1(a.note) + ' ★' : '—'}</b></div><div><span class="lab">Avis</span><b>${a.nb ?? L.length}</b></div><div><span class="lab">Ce mois-ci</span><b>+${nCe}</b><small class="eq">${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPrec}</small></div><div><span class="lab">Sans réponse</span><b style="${sans.length ? 'color:var(--bad)' : ''}">${sans.length}</b></div></div>
-      <a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis sur Google ↗</a>
-      ${auto.cle ? `<button class="tlink" data-avis-go style="align-self:flex-start" ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relire mes avis maintenant'}</button>` : ''}${msg}
+      <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
+      <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span>Sans rép.</span></div>${P.map(ligneP).join('')}</div>
+      ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
+      <a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis Google ↗</a>
+      ${btn}${msg}
     </section>
-    <section class="card" style="gap:8px"><b style="font-size:15px">Avis reçus par mois</b><svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Avis Google reçus par mois">${svg}</svg></section>
-    ${sans.length ? `<section class="card" style="gap:6px"><b style="font-size:15px">Sans réponse (${sans.length})</b>${sans.slice(0, 10).map(ligne).join('')}</section>` : ''}
-    <section class="card" style="gap:6px"><b style="font-size:15px">Derniers avis</b>${L.slice(0, lim).map(ligne).join('')}${L.length > lim ? `<button class="tlink" data-avall style="align-self:center">Voir les ${L.length} avis</button>` : ''}</section>
+    <section class="card" style="gap:8px"><b style="font-size:15px">Avis reçus par mois</b><svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Avis reçus par mois et par plateforme">${svg}</svg>
+      <div class="legend">${P.map((p) => `<span><i class="dot" style="background:${p.coul}"></i>${p.nom}</span>`).join('')}</div></section>
+    ${sans.length ? `<section class="card" style="gap:6px"><b style="font-size:15px">Sans réponse (${sans.length})</b>${sans.slice(0, 12).map(ligne).join('')}</section>` : ''}
+    <section class="card" style="gap:6px"><b style="font-size:15px">Derniers avis</b>${tous.slice(0, lim).map(ligne).join('')}${tous.length > lim ? `<button class="tlink" data-avall style="align-self:center">Voir les ${tous.length} avis</button>` : ''}</section>
     ${calls}
     ${conc}`;
 }
