@@ -1399,7 +1399,7 @@ function seoGbpBloc() {
   const parMois = SEO.gp !== 'p';
   const tog = (ok) => ok ? `<div class="mtog">${[['m', gbpLib(sel, true)], ['p', '6 mois']].map(([k, l]) => `<button class="${(k === 'm') === parMois ? 'on' : ''}" data-gp="${k}">${l}</button>`).join('')}</div>` : '';
   const plM = g.platMois && g.platMois[sel], plP = g.plat;
-  const pl = parMois && plM ? { o: plM } : plP ? { o: plP, p: 1 } : plM ? { o: plM } : null;
+  const pl = parMois ? (plM ? { o: plM } : null) : plP ? { o: plP, p: 1 } : null; // pas de répartition pour ce mois : la carte disparaît
   const PL = [['rm', 'Recherche Google · mobile'], ['rd', 'Recherche Google · ordinateur'], ['mm', 'Google Maps · mobile'], ['md', 'Google Maps · ordinateur']];
   const plTot = pl ? PL.reduce((a, [c]) => a + (pl.o[c] || 0), 0) : 0;
   const suivis = new Set((SEO.mots || []).map((k) => seoNorm(k.mot)));
