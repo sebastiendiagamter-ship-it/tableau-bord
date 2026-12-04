@@ -22,7 +22,7 @@
 --bd:#2C2C2E;--bd2:#3A3A3C;--track:#3A2A21;--soft:#2B1E15;--okbg:#12281B;--okink:#6FD39A;--kobg:#36191A;--we:#222224;--dayb:#2A2A2C;--todo:#5A2E16;--todoink:#FFD2B8;--hol:#D93F44;
 --grid:#2C2C2E;--axis:#8E8E93;--selbg:#3A2416;--plan:#7A3B1A;--prev:#5E5E62;--cum:#F2A272;--cprev:#A1A1A6;--obj:#FF6961;--sbar:#2C2C2E;--sbarlo:#9A5530;--seroff:#5E5E62;--hover:#2C2C2E;--frame:#2C2C2E;--spk:#8E8E93;--offbg:#1B2B40;--offink:#8DBDF5}
 *{box-sizing:border-box}
-html,body{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
+html,body{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 #app,[data-swipe]{touch-action:pan-y pinch-zoom}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button,input{font-family:inherit}
@@ -221,6 +221,12 @@ nav.tabs{background:color-mix(in srgb,var(--surf) 62%,transparent);-webkit-backd
 nav.tabs .tpill{position:absolute;left:0;top:0;border-radius:14px;background:var(--soft);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ord) 45%,transparent) inset;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .4s cubic-bezier(.3,1.35,.5,1),opacity .2s;z-index:0}
 nav.tabs button{position:relative;z-index:1}
 nav.tabs.pl button.on{background:none}
+/* barre flottante transparente (comme l'appli du Club 41) */
+nav.tabs{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 8px);padding:6px 4px;border:1px solid rgba(255,255,255,.55);border-radius:26px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:saturate(1.6) blur(10px);backdrop-filter:saturate(1.6) blur(10px);box-shadow:0 12px 32px -10px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.05)}
+nav.tabs button{text-shadow:0 1px 2px rgba(255,255,255,.7)}
+:root[data-theme=dark] nav.tabs{background:rgba(30,30,29,.45);border-color:rgba(255,255,255,.08);box-shadow:0 12px 32px -10px rgba(0,0,0,.7)}
+:root[data-theme=dark] nav.tabs button{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+nav.tabs .tpill{border-radius:18px}
 /* écran d'ouverture : le logo tourne comme une pièce, puis le bonjour */
 #splash{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:fxLeve .8s 2.6s cubic-bezier(.4,0,.2,1) forwards;cursor:pointer}
 #splash .sz{position:relative;width:132px;height:132px;perspective:900px}
@@ -358,7 +364,7 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
   .day{height:64px;font-size:14px}.day small{font-size:11px}
   .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 66px}
   .wk{font-size:12px;height:64px}
-  nav.tabs{left:50%;right:auto;width:min(100%,760px);transform:translateX(-50%)}
+  nav.tabs{left:50%;right:auto;width:min(calc(100% - 20px),700px);transform:translateX(-50%)}
 }
 /* ---- ordinateur (PC, Mac) ---- */
 @media (min-width:960px){
@@ -366,7 +372,7 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
   header.top{position:static;padding:16px 28px 14px}
   header.top img{height:38px}
   .upd{font-size:13px}.upd b{font-size:15px}
-  nav.tabs{order:1;position:sticky;top:0;left:auto;right:auto;bottom:auto;width:auto;transform:none;display:flex;justify-content:center;gap:6px;padding:8px 24px;border-top:none;border-bottom:1px solid var(--bd);background:var(--surf)}
+  nav.tabs{order:1;position:sticky;top:10px;left:auto;right:auto;bottom:auto;width:max-content;max-width:calc(100% - 40px);align-self:center;margin:10px auto 0;transform:none;display:flex;justify-content:center;gap:6px;padding:6px 10px;border-radius:22px}
   nav.tabs button{flex-direction:row;gap:8px;font-size:15px;padding:0 18px;border-radius:12px;min-height:44px}
   nav.tabs button.on{background:var(--soft)}
   nav.tabs button:hover{background:var(--hover)}
@@ -549,7 +555,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v83'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v84'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
