@@ -1375,8 +1375,7 @@ function vSeo() {
       <div class="ct"><span class="lab">Dans la carte</span><b>${carte}</b></div>
       <div class="ct"><span class="lab">À relever</span><b>${aFaire.length}</b></div>
     </div>
-    <button class="btn" data-sg>${aFaire.length ? `▶ Faire le relevé (${aFaire.length} mot${aFaire.length > 1 ? 's' : ''} clé${aFaire.length > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button>
-    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Un relevé par semaine suffit : les positions bougent lentement.</span>
+    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Relevé automatique chaque lundi ; relevé à la main dans Réglages › Relevé Google.</span>
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
     <section class="card" style="gap:10px">
@@ -1555,7 +1554,9 @@ function seoGscBloc() {
     <span class="sub">Source : rapport « Performance bureaux » du réseau Diagamter (Search Console), du ${fdate(g.debut, false).replace(/^le /, '')} au ${fdate(g.fin, false).replace(/^le /, '')}. Les recherches trop rares sont masquées par Google, d’où des totaux plus élevés que la somme des lignes.</span>
   </section>`;
 }
+function seoGuide() { const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); let ids = SEO.mots.filter((k) => { const r = seoDer(k.id); return !r || r[0] < il7; }).map((k) => k.id); if (!ids.length) ids = SEO.mots.map((k) => k.id); SEO.guide = { ids, i: 0, p: null, c: null }; SEO.msg = null; SEO.vue = 'mots'; state.tab = 'seo'; render(); window.scrollTo(0, 0); }
 function bindAuto(v) {
+  const g = v.querySelector('[data-sg]'); if (g) g.onclick = () => seoGuide();
   const skBtn = v.querySelector('[data-serp-cle]'); if (skBtn) skBtn.onclick = async () => { const c = (v.querySelector('#serpcle').value || '').trim(); if (!c) return; SEO.saving = true; SEO.msgAuto = null; render(); try { await seoMaj({ serpCle: c }); SEO.autoEdit = false; SEO.msgAuto = { c: 'ok', t: 'Clé enregistrée : relevé automatique activé chaque lundi.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
   const sa = v.querySelector('[data-serp-annule]'); if (sa) sa.onclick = () => { SEO.autoEdit = false; SEO.msgAuto = null; render(); };
   const se = v.querySelector('[data-serp-edit]'); if (se) se.onclick = () => { SEO.autoEdit = true; SEO.msgAuto = null; render(); };
@@ -1588,8 +1589,7 @@ function bindSeo(v) {
   const add = v.querySelector('[data-sadd]'), inp = v.querySelector('#snew');
   if (add) add.onclick = async () => { const m = inp.value.trim(); if (!m) return; try { await seoMaj({ ajout: m }); SEO.msgAdd = { c: 'ok', t: '✓ « ' + m + ' » ajouté' }; } catch (e) { SEO.msgAdd = { c: 'ko', t: e.message }; } rr(); };
   if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') add.click(); });
-  const g = v.querySelector('[data-sg]');
-  if (g) g.onclick = () => { const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10); let ids = SEO.mots.filter((k) => { const r = seoDer(k.id); return !r || r[0] < il7; }).map((k) => k.id); if (!ids.length) ids = SEO.mots.map((k) => k.id); SEO.guide = { ids, i: 0, p: null, c: null }; SEO.msg = null; rr(); window.scrollTo(0, 0); };
+
   const next = () => { const G = SEO.guide; G.i++; G.p = null; G.c = null; if (G.i >= G.ids.length) { SEO.guide = null; SEO.msgFin = true; } rr(); window.scrollTo(0, 0); };
   const ok = v.querySelector('[data-sg-ok]'); if (ok) ok.onclick = async () => { const G = SEO.guide; if (await save(G.ids[G.i], G.p, G.c)) { SEO.msg = null; next(); } else rr(); };
   const sk = v.querySelector('[data-sg-skip]'); if (sk) sk.onclick = () => { SEO.msg = null; next(); };
@@ -1806,7 +1806,11 @@ let OFFD = { d: '', f: '', l: '', msg: null, saving: false };
 function setPage(k) {
   if (k === 'google') {
     if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.state === 'err' ? 'Script injoignable : ' + esc(SEO.err || '') : 'Lecture…'}</span></section>`; }
-    return seoAutoBloc() + '<span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Google › Mots clés.</span>';
+    const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), aFaire = (SEO.mots || []).filter((x) => { const r = seoDer(x.id); return !r || r[0] < il7; }).length;
+    return seoAutoBloc() + `<section class="card" style="gap:10px"><b style="font-size:15px">Relevé à la main</b>
+      <span class="sub">Tu ouvres chaque mot clé dans Google et tu notes toi-même la position. Ça ne consomme aucune recherche du service gratuit.</span>
+      <button class="btn" data-sg ${SEO.mots ? '' : 'disabled'}>${aFaire ? `▶ Faire le relevé (${aFaire} mot${aFaire > 1 ? 's' : ''} clé${aFaire > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button></section>
+      <span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Google › Mots clés.</span>`;
   }
   if (k === 'off') {
     const c = ((REG && REG.conges) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1), today = nowParts().iso;
