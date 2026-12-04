@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Perf. site">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<title>Performance du site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Le site passe son diagnostic : étiquette A à G, chiffres Search Console en direct, fiche Google saisie à la main */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1418);--ink:light-dark(#14202b,#e8eef2);--mute:light-dark(#5b6873,#9aa8b3);--line:light-dark(#dfe4e8,#2a343c);--soft:light-dark(#f3f6f8,#161e24);--acc:light-dark(#0b6bcb,#5aaef5);
+--A:#009c6d;--B:#52b153;--C:#a5cc74;--D:#f4e70f;--E:#f0b50f;--F:#eb8235;--G:#d7221f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.soft{background:var(--soft)}
+h1,h2{font-stretch:112%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+.mute{color:var(--mute)}.small{font-size:14px}
+input,button{font:inherit;font-size:16px;color:inherit}
+input{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+a{color:var(--acc)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{font-size:14px;color:var(--mute);font-weight:600}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.top{border-top:10px solid var(--ink)}
+.head{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:end;margin-bottom:26px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.label{border:2px solid var(--ink);border-radius:10px;padding:18px 18px 14px}.label h3{margin:0 0 12px;font-size:17px}
+.rung{display:flex;align-items:center;gap:10px;margin:5px 0}
+.bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#111;font-weight:800;font-stretch:120%;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
+.bar span{font-weight:500;font-size:13px;font-stretch:100%}
+.arrow{font-weight:800;font-size:28px;font-stretch:120%;opacity:0}.arrow b{background:var(--ink);color:var(--bg);padding:2px 14px 2px 22px;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%)}
+.rung.on .arrow{opacity:1}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:var(--bg);padding:14px 16px}.kpi .v{font-size:clamp(26px,3.4vw,36px);font-weight:800;font-stretch:112%;line-height:1.1;white-space:nowrap}
+.d{font-size:14px;white-space:nowrap}.up{color:var(--A)}.down{color:var(--G)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.seg button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500;padding:6px 12px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.dev{display:flex;align-items:center;gap:10px;margin:10px 0}.dev .t{width:8.5em}.dev .b{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.dev .b i{display:block;height:100%;background:var(--A)}.dev .p{width:3.5em;text-align:right;font-weight:700}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 18px;align-items:end}
+.lbl{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.tool{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.tool h4{margin:0;font-size:17px}.tool p{margin:0;font-size:15px;color:var(--mute);flex:1}
+.tool .row{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--soft)}.tag.key{background:var(--A);color:#fff}
+.tool a{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+h3.cat{font-size:19px;margin:24px 0 10px;font-stretch:112%}
+.msg{padding:14px 16px;border-radius:8px;background:var(--soft);border-left:5px solid var(--E)}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band" id="setup" hidden><div class="wrap" style="max-width:640px">
+  <h1>Performance du site</h1>
+  <p class="mute">Première ouverture sur cet appareil : collez l'adresse du script Google et sa clé. Ils restent sur cet appareil uniquement.</p>
+  <form id="fSetup" class="form" style="grid-template-columns:minmax(0,1fr)">
+    <label><span class="lbl">Adresse du script (se termine par /exec)</span><input id="sUrl" type="url" required></label>
+    <label><span class="lbl">Clé</span><input id="sKey" required autocomplete="off"></label>
+    <button type="submit">Se connecter</button>
+  </form>
+</div></section>
+
+<main id="app" hidden>
+<section class="band top"><div class="wrap">
+  <div class="head">
+    <div><h1>Bilan de performance du site</h1><div class="mute" id="siteName"></div></div>
+    <div style="text-align:right"><div class="small mute" id="maj">Lecture de Search Console…</div><button class="ghost" id="bRefresh" type="button" style="margin-top:6px">Actualiser</button></div>
+  </div>
+  <div id="err" class="msg" hidden style="margin-bottom:20px"></div>
+  <div class="hero">
+    <div class="label"><h3>Indice de performance du site</h3><div id="rungs"></div><p class="small mute" id="scoreNote" style="margin:10px 0 0"></p></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2 id="chartTitle">Évolution</h2>
+  <div class="seg" id="segM"></div><div class="seg" id="segP"></div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Courbe d'évolution"></svg></div>
+  <p class="small mute" id="chartNote"></p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div><h2>Ce que les gens tapent sur Google</h2><p class="small mute">28 derniers jours, classé par clics.</p><div class="scroll"><table id="tReq"></table></div></div>
+  <div>
+    <h2>Pages les plus vues</h2><div class="scroll"><table id="tPages"></table></div>
+    <h2 style="margin-top:32px">Appareils</h2><div id="dev"></div>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2>Fiche d'établissement Google</h2>
+  <p class="mute" style="max-width:68ch">Google ne donne pas ces chiffres à un script gratuit : notez-les ici une fois par mois depuis <a href="https://business.google.com/" target="_blank" rel="noopener">votre fiche</a>. Ils sont gardés par votre script Google et retrouvés sur tous vos appareils.</p>
+  <form id="fMan" class="form">
+    <label><span class="lbl">Date</span><input id="m_d" type="date" required></label>
+    <label><span class="lbl">Nombre d'avis</span><input id="m_avis" type="number" min="0" inputmode="numeric"></label>
+    <label><span class="lbl">Note moyenne /5</span><input id="m_note" type="number" min="0" max="5" step="0.1" inputmode="decimal"></label>
+    <label><span class="lbl">Appels depuis la fiche (mois)</span><input id="m_appels" type="number" min="0" inputmode="numeric"></label>
+    <button type="submit">Enregistrer</button>
+  </form>
+  <p class="small mute" id="manMsg" role="status"></p>
+  <div class="scroll"><table id="tMan"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Boîte à outils</h2>
+  <p class="mute" style="max-width:68ch">Tous gratuits, ou avec une version gratuite.</p>
+  <div id="cats"></div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2>Comment l'indice est calculé</h2>
+  <p class="mute" style="max-width:70ch">Moyenne sur 100 de : position moyenne Google des 28 derniers jours (position 1 = 100, puis −5 points par rang), note de la fiche Google (5/5 = 100) et nombre d'avis (50 avis ou plus = 100). A dès 85, B dès 75, C dès 65, D dès 55, E dès 45, F dès 35, G en dessous. Repère maison pour suivre votre progression, pas une note officielle de Google.</p>
+  <p class="small"><button class="ghost" id="bOut" type="button">Déconnecter cet appareil</button></p>
+</div></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>typeof v==='number'&&isFinite(v);
+const nf=new Intl.NumberFormat('fr-FR'),n1=v=>num(v)?new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(v):'–';
+const fmtD=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fmtM=s=>MOIS[+s.slice(5,7)-1]+' '+s.slice(2,4);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='perf-cfg';
+let cfg=null,D=null,metric='clics',per='mois',loading=false;
+
+// configuration : lien #u=...&k=... ou formulaire, gardée sur l'appareil
+try{cfg=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(location.hash.length>3){const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('k')){cfg={url:h.get('u'),key:h.get('k')};try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}history.replaceState(null,'',location.pathname)}
+function show(){const ok=cfg&&/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)&&cfg.key;$('setup').hidden=!!ok;$('app').hidden=!ok;if(ok)load(false)}
+$('fSetup').addEventListener('submit',e=>{e.preventDefault();cfg={url:$('sUrl').value.trim(),key:$('sKey').value.trim()};try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}show()});
+$('bOut').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}cfg=null;show()});
+
+async function call(extra){
+  const u=cfg.url+(cfg.url.includes('?')?'&':'?')+'k='+encodeURIComponent(cfg.key)+(extra||'')+'&t='+Date.now();
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  try{const r=await fetch(u,{signal:ctl.signal,cache:'no-store',redirect:'follow'});return await r.json()}finally{clearTimeout(tm)}
+}
+async function load(frais,extra){
+  if(loading)return;loading=true;$('maj').textContent='Lecture de Search Console…';
+  try{const j=await call((frais?'&frais=1':'')+(extra||''));
+    if(!j||!j.ok)throw new Error(j&&j.erreur||'Réponse inattendue du script');
+    D=j;$('err').hidden=true;try{localStorage.setItem('perf-data',JSON.stringify(j))}catch(e){}
+  }catch(e){
+    if(!D){try{D=JSON.parse(localStorage.getItem('perf-data')||'null')}catch(x){}}
+    $('err').hidden=false;$('err').textContent='Search Console injoignable pour le moment'+(e.name==='AbortError'?' (délai dépassé)':' : '+e.message)+(D?'. Affichage des derniers chiffres reçus.':'.');
+  }
+  loading=false;render();
+}
+$('bRefresh').addEventListener('click',()=>load(true));
+
+const CL=[['A',85],['B',75],['C',65],['D',55],['E',45],['F',35],['G',-1]];
+function score(pos,man){const p=[];if(num(pos))p.push(Math.max(0,Math.min(100,100-(pos-1)*5)));if(man&&num(man.note))p.push(man.note/5*100);if(man&&num(man.avis))p.push(Math.min(100,man.avis*2));return p.length?Math.round(p.reduce((a,b)=>a+b)/p.length):null}
+const classOf=s=>s==null?null:CL.find(c=>s>=c[1])[0];
+
+function render(){
+  if(!D||!D.gsc)return;const g=D.gsc,t=g.total,pr=g.precedent,man=D.manuel||[],lm=man[man.length-1],pm=man[man.length-2];
+  $('siteName').textContent=g.site.replace(/^sc-domain:/,'')+(g.sites.length>1?' · '+g.sites.length+' sites dans Search Console':'');
+  const gen=new Date(D.genere);$('maj').textContent='Données Google du '+fmtD(g.periode.debut)+' au '+fmtD(g.periode.fin)+' · lu le '+gen.toLocaleDateString('fr-FR')+' à '+gen.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const s=score(t.pos,lm),c=classOf(s),sp=score(pr.pos,pm||lm);
+  const rng=['≥ 85','75 à 84','65 à 74','55 à 64','45 à 54','35 à 44','< 35'];
+  $('rungs').innerHTML=CL.map((k,i)=>`<div class="rung${k[0]===c?' on':''}"><div class="bar" style="width:${38+i*9}%;background:var(--${k[0]})">${k[0]}<span>${rng[i]}</span></div><div class="arrow"><b>${k[0]===c?esc(s):''}</b></div></div>`).join('');
+  $('scoreNote').textContent=s==null?'Pas encore assez de données.':`Classe ${c}, indice ${s}/100`+(sp!=null&&sp!==s?` (${s-sp>0?'+':''}${s-sp} sur 28 jours)`:'')+(lm?'':' · ajoutez vos avis Google plus bas pour un indice complet');
+  const dl=(v,p,dir,f)=>{if(!num(v)||!num(p))return '';const x=v-p;if(Math.abs(x)<1e-9)return '<span class="d mute">stable</span>';return `<span class="d ${x*dir>0?'up':'down'}">${x>0?'+':'−'}${esc(f(Math.abs(x)))} vs 28 j précédents</span>`};
+  const K=[['Clics Google · 28 j',nf.format(t.clics),dl(t.clics,pr.clics,1,v=>nf.format(v))],['Impressions · 28 j',nf.format(t.impr),dl(t.impr,pr.impr,1,v=>nf.format(v))],['Position moyenne',n1(t.pos),dl(t.pos,pr.pos,-1,n1)],['Taux de clic',n1(t.ctr)+' %',dl(t.ctr,pr.ctr,1,v=>n1(v)+' pt')],
+    ['Avis Google',lm&&num(lm.avis)?nf.format(lm.avis)+(num(lm.note)?' · '+n1(lm.note)+'★':''):'–',lm?`<span class="d mute">saisi le ${esc(fmtD(lm.d))}</span>`:'<span class="d mute">à saisir plus bas</span>'],['Appels via la fiche',lm&&num(lm.appels)?nf.format(lm.appels):'–',lm&&pm&&num(lm.appels)&&num(pm.appels)?dl(lm.appels,pm.appels,1,v=>nf.format(v)).replace('28 j précédents','saisie précédente'):'']];
+  $('kpis').innerHTML=K.map(([l,v,d])=>`<div class="kpi"><div class="small mute">${l}</div><div class="v">${esc(v)}</div>${d}</div>`).join('');
+  const row=(r,lab)=>`<tr><td>${lab}</td><td>${nf.format(r.clics)}</td><td>${nf.format(r.impr)}</td><td>${n1(r.ctr)} %</td><td>${n1(r.pos)}</td></tr>`;
+  const head='<thead><tr><th>%</th><th>Clics</th><th>Impr.</th><th>Taux</th><th>Position</th></tr></thead>';
+  $('tReq').innerHTML=g.requetes.length?head.replace('%','Recherche')+'<tbody>'+g.requetes.map(r=>row(r,esc(r.k))).join('')+'</tbody>':'<tbody><tr><td class="mute">Pas encore de recherches enregistrées.</td></tr></tbody>';
+  $('tPages').innerHTML=g.pages.length?head.replace('%','Page')+'<tbody>'+g.pages.map(r=>{let p=r.k;try{p=decodeURI(new URL(r.k).pathname)}catch(e){}return row(r,/^https:\/\//.test(r.k)?`<a href="${esc(r.k)}" target="_blank" rel="noopener">${esc(p)}</a>`:esc(p))}).join('')+'</tbody>':'';
+  const DEV={MOBILE:'Mobile',DESKTOP:'Ordinateur',TABLET:'Tablette'},tc=g.appareils.reduce((a,r)=>a+r.clics,0)||1;
+  $('dev').innerHTML=g.appareils.map(r=>{const p=Math.round(r.clics/tc*100);return `<div class="dev"><span class="t">${esc(DEV[r.k]||r.k)}</span><span class="b"><i style="width:${p}%"></i></span><span class="p">${p} %</span></div>`}).join('')+'<p class="small mute">Part des clics sur 28 jours.</p>';
+  $('tMan').innerHTML=man.length?'<thead><tr><th>Date</th><th>Avis</th><th>Note</th><th>Appels</th><th></th></tr></thead><tbody>'+[...man].reverse().map(m=>`<tr><td>${esc(fmtD(m.d))}</td><td>${num(m.avis)?m.avis:'–'}</td><td>${n1(m.note)}</td><td>${num(m.appels)?m.appels:'–'}</td><td><button class="ghost" type="button" data-del="${esc(m.d)}">Supprimer</button></td></tr>`).join('')+'</tbody>':'';
+  draw();tools();
+}
+
+const MET={clics:['Clics',1],impr:['Impressions',1],pos:['Position moyenne',-1],ctr:['Taux de clic (%)',1]};
+const PER={mois:'Par mois (16 mois)',jours:'90 derniers jours'};
+const seg=(el,o,get,set)=>{el.innerHTML=Object.entries(o).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===get()}">${Array.isArray(v)?v[0]:v}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.k);for(const x of el.children)x.setAttribute('aria-pressed',x.dataset.k===get());draw()})};
+seg($('segM'),MET,()=>metric,v=>metric=v);seg($('segP'),PER,()=>per,v=>per=v);
+const svg=$('chart');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!D||!D.gsc)return;
+  const src=per==='mois'?D.gsc.mois.map(m=>{const dim=new Date(+m.m.slice(0,4),+m.m.slice(5,7),0).getDate();return {l:fmtM(m.m),v:m[metric],part:m.nbJours<dim-3}}):D.gsc.jours.map(j=>({l:fmtD(j.d).slice(0,5),v:metric==='ctr'?(j.impr?j.clics/j.impr*100:null):j[metric],part:false}));
+  const pts=src.filter(p=>num(p.v));
+  $('chartTitle').textContent=MET[metric][0]+(per==='mois'?' par mois':' par jour');
+  $('chartNote').textContent=per==='mois'&&pts.some(p=>p.part)?'Point gris : mois incomplet (Google publie ses chiffres avec environ 2 jours de retard).':'';
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6">Pas encore de données</text>`;return}
+  const narrow=W<520,L=narrow?38:56,R=18,T=22,B=34,inv=MET[metric][1]<0;
+  let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));if(!inv)lo=0;const pad=(hi-lo)*.12||1;hi+=pad;if(inv)lo=Math.max(0,lo-pad);
+  const x=i=>pts.length===1?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1);
+  const y=v=>inv?T+(v-lo)/(hi-lo)*(H-T-B):H-B-(v-lo)/(hi-lo)*(H-T-B);
+  let g=[0,1,2,3,4].map(i=>{const t=lo+(hi-lo)*i/4;return `<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity=".12"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${esc(n1(t))}</text>`}).join('');
+  const step=Math.ceil(pts.length/(narrow?4:per==='mois'?8:9));
+  g+=pts.map((p,i)=>i%step===0||i===pts.length-1?`<text x="${x(i)}" y="${H-10}" text-anchor="${i===pts.length-1?'end':i===0?'start':'middle'}" font-size="12" fill="currentColor" opacity=".6">${esc(p.l)}</text>`:'').join('');
+  const path=pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
+  g+=`<path d="${path} L${x(pts.length-1)} ${H-B} L${x(0)} ${H-B}Z" fill="var(--A)" opacity=".1"/><path d="${path}" fill="none" stroke="var(--A)" stroke-width="${per==='mois'?3:2}" stroke-linejoin="round"/>`;
+  if(per==='mois')g+=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="var(--bg)" stroke="${p.part?'#9aa8b3':'var(--A)'}" stroke-width="3"><title>${esc(p.l+' : '+n1(p.v))}</title></circle>`).join('');
+  const lp=pts[pts.length-1];g+=`<text x="${Math.min(x(pts.length-1),W-R-2)}" y="${y(lp.v)-12}" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">${esc(n1(lp.v))}</text>`;
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+$('m_d').value=today();
+$('fMan').addEventListener('submit',async e=>{e.preventDefault();const m={d:$('m_d').value};let any=false;
+  for(const k of ['avis','note','appels']){const t=$('m_'+k).value.trim().replace(',','.');if(t!==''&&isFinite(+t)){m[k]=+t;any=true}}
+  if(!any){$('manMsg').textContent='Renseignez au moins un chiffre.';return}
+  $('manMsg').textContent='Enregistrement…';await load(false,'&save='+encodeURIComponent(JSON.stringify(m)));
+  if($('err').hidden){$('manMsg').textContent='Enregistré.';for(const k of ['avis','note','appels'])$('m_'+k).value=''}else $('manMsg').textContent='Échec de l\'enregistrement, réessayez.'});
+$('tMan').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.armed)load(false,'&suppr='+encodeURIComponent(b.dataset.del));else{b.dataset.armed=1;b.textContent='Confirmer ?'}});
+
+const E=encodeURIComponent,host=()=>D&&D.gsc?D.gsc.site.replace(/^sc-domain:/,'').replace(/^https?:\/\//,'').replace(/\/.*$/,''):'';
+const TOOLS=[
+ ['Les essentiels',[['Google Search Console','Le détail complet : requêtes, pages, indexation, erreurs.',()=>'https://search.google.com/search-console',['Source des chiffres','key']],["Fiche d'établissement Google",'Vues, appels, itinéraires et avis de votre fiche.',()=>'https://business.google.com/',['Indispensable','key']],['Bing Webmaster Tools','Importe Search Console en un clic. Bing alimente aussi Copilot.',()=>'https://www.bing.com/webmasters',['Gratuit']],['Looker Studio','Rapport Google automatique, envoyé par e-mail chaque mois.',()=>'https://lookerstudio.google.com/',['Gratuit']]]],
+ ['Contrôles du site',[['Test des résultats enrichis','Vérifie les données structurées lues par Google (entreprise locale, avis).',()=>'https://search.google.com/test/rich-results?url='+E('https://'+host()),['Gratuit']],['Pages indexées (site:)','Ce que Google a indexé de votre site.',()=>'https://www.google.com/search?q='+E('site:'+host()),['Gratuit']],['SSL Labs','Qualité du certificat HTTPS.',()=>'https://www.ssllabs.com/ssltest/analyze.html?d='+E(host()),['Gratuit']],['WAVE','Accessibilité : contrastes, textes des images, titres.',()=>'https://wave.webaim.org/report#/https://'+host(),['Gratuit']]]],
+ ['Mots-clés et concurrence',[['Ahrefs Webmaster Tools','Liens qui pointent vers votre site, gratuit pour un site vérifié.',()=>'https://ahrefs.com/fr/webmaster-tools',['Gratuit']],['Google Trends','Intérêt pour « DPE » et « diagnostic immobilier » en Nouvelle-Aquitaine.',()=>'https://trends.google.fr/trends/explore?geo=FR-NAQ&q='+E('DPE,diagnostic immobilier'),['Gratuit']],['Microsoft Clarity','Où les visiteurs cliquent et bloquent (code à ajouter au site).',()=>'https://clarity.microsoft.com/',['Gratuit']]]]];
+function tools(){$('cats').innerHTML=TOOLS.map(([c,l])=>`<h3 class="cat">${c}</h3><div class="tools">${l.map(([n,d,f,[t,k]])=>`<article class="tool"><h4>${n}</h4><p>${d}</p><div class="row"><span class="tag${k?' '+k:''}">${t}</span><a href="${esc(f())}" target="_blank" rel="noopener">Ouvrir →</a></div></article>`).join('')}</div>`).join('')}
+tools();show();
+}
+</script>
+</body>
+</html>
