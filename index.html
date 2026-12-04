@@ -303,6 +303,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .strs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.strs button{border:none;background:none;font-size:38px;line-height:1;color:var(--bd);cursor:pointer;padding:0 3px;min-width:44px;min-height:44px}.strs button.on{color:#f5b301}.strs .sub{margin-left:8px}
 .stp textarea{resize:vertical;min-height:56px;font:inherit;font-size:15px;padding:10px 12px;line-height:1.35}
 .cfoot{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.cfoot .btn{min-height:52px;font-size:16px}.cfoot .btn:disabled{opacity:.55}
+.mciv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.mciv>.sub{flex-basis:100%}.mcb{flex:1 1 0;padding:0 6px!important;justify-content:center;display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1.5px solid var(--ord);border-radius:10px;color:var(--ord);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .ced.stps{gap:0}.ced.stps>.cact{padding-bottom:12px}
 .ced.stps .cact a{flex:1;justify-content:center;min-height:46px}
 .ced.stps .cact a{white-space:nowrap}.ced.stps .cact a[href^="tel:"]{flex:2.2}
@@ -1753,6 +1754,22 @@ function callKind(x) {
 // libellés parlants des réponses du fichier (OUI / NON / REP…)
 const LIBC = { contact: { OUI: ['Joint', '✓', 'ok'], NON: ['Pas joint', '✕', 'ko'], REP: ['Répondeur', '☎', 'mid'] }, satisf: { OUI: ['Satisfait', '🙂', 'ok'], NON: ['Pas satisfait', '🙁', 'ko'] }, avis: { OUI: ['Envoyé', '✓', 'ok'], NON: ['Pas envoyé', '✕', 'ko'] }, relance: { OUI: ['À relancer', '↻', 'mid'], NON: ['Pas besoin', '✓', 'ok'] } };
 const libC = (k, v) => { const u = up(v), m = LIBC[k] && LIBC[k][u]; return m ? m[0] : String(v || ''); };
+// mail de demande d'avis prérempli (civilité choisie d'un geste, nom de famille tiré de la fiche)
+const AVIS_G = 'https://g.page/r/Cewhfp1sybXiEAE/review';
+function nomFamille(nom) {
+  const m = String(nom || '').trim().split(/\s+/), maj = m.filter((w) => w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w));
+  const n = (maj.length ? maj : m.slice(0, 1)).join(' ');
+  return n.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
+}
+function mailAvis(x, civ) {
+  const n = nomFamille(x.nom), sal = 'Bonjour ' + civ + (n ? ' ' + n : '') + ',';
+  const corps = [sal, '', 'Je vous remercie encore pour la confiance que vous nous avez accordée dans le cadre de votre diagnostic.', '',
+    'Si notre intervention vous a apporté satisfaction, nous nous permettons de vous solliciter : votre avis Google est précieux pour notre activité locale et aide d’autres clients à faire leur choix en toute confiance.', '',
+    'Cela ne prend qu’une minute : 👉 ' + AVIS_G, '',
+    'Bien entendu, cette démarche est entièrement facultative, et nous vous remercions par avance du temps que vous pourrez y consacrer.', '',
+    'Restant à votre disposition,', '', 'L’équipe Diagamter Bordeaux-Nord'].join('\r\n');
+  return 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Merci pour votre confiance – Diagamter Bordeaux-Nord') + '&body=' + encodeURIComponent(corps);
+}
 function pill(label, v) {
   const u = up(v), cls = u === 'OUI' ? 'ok' : u === 'NON' ? 'ko' : u ? 'mid' : 'none';
   return `<span class="pl ${cls}">${label} ${u ? esc(v) : '—'}</span>`;
@@ -1777,7 +1794,7 @@ function vCalls() {
     let i = 0; const E = [];
     E.push(etape(++i, !!up(d.contact), 'As-tu eu le client au téléphone ?', '', choix('contact', d)));
     if (joint || up(d.satisf)) E.push(etape(++i, !!up(d.satisf), 'Le client est-il satisfait ?', '', choix('satisf', d)));
-    E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<a class="lnk" href="mailto:${esc(x.mail)}">Écrire au client ↗</a>` : '', choix('avis', d)));
+    E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<span class="mciv"><span class="sub">✉️ Préparer le mail pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mavis href="${esc(mailAvis(x, c))}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>', choix('avis', d)));
     if (avisOuvert) E.push(etape(++i, st !== null, 'Le client a-t-il laissé un avis ?', st === null ? 'Choisis le site, puis touche le nombre d’étoiles' : '', `<div class="chs">${PLATS.map((p) => `<button type="button" class="cho sm${pf === p && (st !== null || d.plat) ? ' on mid' : ''}" data-plat="${p}">${p}</button>`).join('')}</div>
       <div class="strs" role="radiogroup" aria-label="Nombre d’étoiles">${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" aria-checked="${st === k}" aria-label="${k} étoile${k > 1 ? 's' : ''}" class="${st !== null && k <= st ? 'on' : ''}" data-star="${st === k ? 0 : k}">★</button>`).join('')}${st !== null ? `<span class="sub">${st}/5 sur ${pf}</span>` : ''}</div>`));
     E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', '', choix('relance', d)));
@@ -1850,6 +1867,7 @@ function bindCalls(v) {
   v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); CALLS.msg = null; render(); });
   v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); CALLS.msg = null; render(); });
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
+  v.querySelectorAll('[data-mavis]').forEach((a) => a.addEventListener('click', () => { const d = CALLS.draft; if (d && up(d.avis) !== 'OUI') setTimeout(() => { d.avis = 'OUI'; CALLS.msg = null; render(); }, 300); }));
   v.querySelectorAll('[data-cnext]').forEach((b) => b.onclick = () => { const r = +b.dataset.cnext, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const sv = v.querySelector('[data-csave]');
   if (sv) sv.onclick = async () => {
