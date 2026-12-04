@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Tableau CA">
 <title>Tableau de bord</title>
 <script>try{var t=localStorage.getItem('tb-theme')||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="preload" as="image" href="icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <link rel="icon" href="icon-192.png?v=4">
@@ -230,6 +231,7 @@ nav.tabs.pl button.on{background:none}
 #splash .ft{height:4px;width:140px;border-radius:4px;background:var(--or);transform-origin:left;animation:fxFilet .7s 1.6s cubic-bezier(.7,0,.2,1) both}
 #splash .ss{font-size:15px;font-weight:700;color:var(--mut);animation:fxFondu .5s 1.8s both}
 #splash .ss::after{content:'\1F44B';display:inline-block;margin-left:.3em;transform-origin:70% 75%;animation:fxSalut 1.3s 2s ease-in-out both}
+html.auto #login{display:none}
 #splash.fin{animation:fxLeve .45s cubic-bezier(.4,0,.2,1) forwards}
 @media (prefers-reduced-motion:reduce){.entree *,.entree,.rv,#splash,#splash *{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.tick{overflow-x:auto}.tick .tr{animation:none}}
 
@@ -379,6 +381,9 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
 </style>
 </head>
 <body>
+<script>/* connexion mémorisée : l'écran d'accueil animé s'affiche tout de suite, avant même le chargement des chiffres */
+try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.documentElement.classList.add('auto');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var h=new Date().getHours(),e=document.createElement('div');e.id='splash';e.setAttribute('aria-hidden','true');e.dataset.t0=Date.now();e.innerHTML='<div class="sz"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>Tableau de bord</b></div><div class="ft"></div><div class="ss">'+(h>=18||h<5?'Bonsoir':'Bonjour')+' '+(k.file==='vault-a.json'?'Marie':'Sébastien')+'</div>';document.body.appendChild(e)}}}catch(x){}
+</script>
 
 <section id="login">
   <div class="lock" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
@@ -472,14 +477,15 @@ async function decrypt(key, vault) {
 function saveKey(jwk, salt, file) { try { localStorage.setItem(KEY_STORE, JSON.stringify({ jwk, salt, file: file || 'vault.json' })); } catch (e) {} }
 function loadKey() { try { return JSON.parse(localStorage.getItem(KEY_STORE) || 'null'); } catch (e) { return null; } }
 
+function sansAuto() { document.documentElement.classList.remove('auto'); const sp = document.getElementById('splash'); if (sp && !sp.dataset.pris) sp.remove(); }
 async function tryStored() {
-  const s = loadKey(); if (!s) return false;
+  const s = loadKey(); if (!s) { sansAuto(); return false; }
   try {
     const vault = await fetchVault(s.file);
-    if (s.salt !== vault.salt) return false; // code changé : il faut se reconnecter
+    if (s.salt !== vault.salt) { sansAuto(); return false; } // code changé : il faut se reconnecter
     const key = await crypto.subtle.importKey('jwk', s.jwk, { name: 'AES-GCM' }, true, ['decrypt']);
     D = await decrypt(key, vault); start(); return true;
-  } catch (e) { return false; }
+  } catch (e) { sansAuto(); return false; }
 }
 
 document.getElementById('loginForm').addEventListener('submit', async (ev) => {
@@ -1239,7 +1245,17 @@ function tickerAccueil() {
   return `<div class="tick" aria-label="Infos du moment"><div class="tr" style="--d:${d}s;animation-delay:${dl}s">${l}<i>•</i>${l}<i>•</i></div></div>`;
 }
 function splash() {
-  if (fxReduit() || document.getElementById('splash')) return;
+  const pre = document.getElementById('splash');
+  if (pre && pre.dataset.t0 && !pre.dataset.pris) { // écran déjà affiché dès l'ouverture (connexion mémorisée)
+    pre.dataset.pris = 1; const t0 = +pre.dataset.t0, hh = new Date().getHours();
+    const ss = pre.querySelector('.ss'); if (ss) ss.textContent = (hh >= 18 || hh < 5 ? 'Bonsoir' : 'Bonjour') + ' ' + (D.role === 'assistant' ? 'Marie' : 'Sébastien');
+    FX.splashFin = t0 + 3000;
+    const fin = () => { pre.classList.add('fin'); FX.splashFin = Date.now() + 300; setTimeout(() => pre.remove(), 500); };
+    pre.addEventListener('click', fin);
+    setTimeout(() => pre.remove(), Math.max(0, t0 + 3600 - Date.now()));
+    return;
+  }
+  if (fxReduit() || pre) return;
   const hh = new Date().getHours(), prenom = D.role === 'assistant' ? 'Marie' : 'Sébastien';
   const el = document.createElement('div'); el.id = 'splash'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="sz"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>Tableau de bord</b></div><div class="ft"></div><div class="ss">${hh >= 18 || hh < 5 ? 'Bonsoir' : 'Bonjour'} ${prenom}</div>`;
