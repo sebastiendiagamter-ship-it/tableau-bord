@@ -254,6 +254,8 @@ html.auto #login{display:none}
 .gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 44px 42px 40px 56px}.gtab.ptab a{color:var(--ink);text-decoration:none;font-weight:700}.gtab.ptab .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px}a.pl{text-decoration:none}
 .gtab.ctab .gh,.gtab.ctab .gr{grid-template-columns:minmax(0,1fr) 40px 44px 52px}.gtab.ctab .gr.moi{background:color-mix(in srgb,var(--ord) 10%,transparent);font-weight:800;border-radius:8px}
 .seo .seg button{font-size:13px}
+.card .sub a{color:var(--ord);font-weight:700}
+.tprap{background:var(--kobg);color:var(--bad);border-radius:14px;padding:12px 14px;font-size:14px;gap:10px;align-items:center}.tprap b{white-space:nowrap}
 .mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
 .mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
 .gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
@@ -416,7 +418,7 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.d
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
     <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels<span class="nbadge" id="callsBadge" hidden></span></button>
-    <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 13l2-2 2 1.5 2.5-3"/></svg>Google</button>
+    <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 13l2-2 2 1.5 2.5-3"/></svg>Google<span class="nbadge" id="seoBadge" hidden>!</span></button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </nav>
 </div>
@@ -547,6 +549,7 @@ function start() {
   render();
   goLive();
   setTimeout(() => loadCalls(), 2500); // badge « fiches complétées par Marie »
+  importTP(); window.addEventListener('hashchange', importTP); setTimeout(() => { if (!location.hash.includes('tp=')) loadSeo(true); }, 4000); // rappel Trustpilot à jour
 }
 
 // ---- lecture en direct de l'agenda (script Google) ----
@@ -681,6 +684,8 @@ function render() {
   if (state.tab === 'calls') bindCalls(v);
   if (state.tab === 'seo') bindSeo(v);
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
+  v.querySelectorAll('[data-tpgo]').forEach((b) => b.onclick = () => { state.tab = 'set'; state.setPage = 'google'; render(); window.scrollTo(0, 0); });
+  seoBadge();
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   try { fxApres(v); } catch (e) {}
 }
@@ -772,6 +777,7 @@ function vHome() {
   return `<main data-swipe="home">
     ${navHead('data-month', keys, k, label(k), sub)}
     ${tickerAccueil()}
+    ${tpRappel()}
     <section class="card hero">
       ${off}
       <div class="row"><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
@@ -1295,7 +1301,7 @@ async function loadSeo(force) {
   SEO.busy = true; if (!SEO.mots) { SEO.state = 'loading'; if (state.tab === 'seo') render(); }
   try { const j = await seoCall('&seo=1'); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide'); seoSet(j); SEO.state = 'ok'; }
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  SEO.busy = false; if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google')) render();
+  SEO.busy = false; seoBadge(); if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google') || (state.tab === 'home' && !waiting() && tpDu())) render();
 }
 function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null })); } catch (e) {} }
 async function seoMaj(o) {
@@ -1481,6 +1487,37 @@ function seoAutoBloc() {
 const AVIS_LIEN = 'https://www.google.com/local/business/13807419985811107181/customers/reviews';
 const moisDe = (t) => { t = String(t || ''); let m = /^(\d{4})-(\d{2})/.exec(t); if (m) return m[1] + '-' + m[2]; m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t); return m ? m[3] + '-' + m[2].padStart(2, '0') : null; };
 const etoiles = (n) => n == null ? '' : '★'.repeat(Math.round(n)) + '<span style="opacity:.25">' + '★'.repeat(5 - Math.round(n)) + '</span>';
+// ---- Trustpilot : mise à jour depuis l'ordinateur (bouton favori), rappel dans l'appli quand c'est nécessaire ----
+const TP_JOURS = 30;
+const tpAge = () => { const t = SEO.avisTP; return t && t.lu ? Math.floor((Date.now() - new Date(t.lu.slice(0, 10) + 'T12:00').getTime()) / 864e5) : null; };
+const tpDu = () => { const a = tpAge(); return !!(D && D.role !== 'assistant' && (a == null ? SEO.state === 'ok' : a >= TP_JOURS)); };
+function seoBadge() { const b = document.getElementById('seoBadge'); if (b) { const d = tpDu(); b.hidden = !d; b.title = d ? 'Trustpilot à mettre à jour' : ''; } }
+function tpRappel(court) {
+  if (!tpDu()) return '';
+  const a = tpAge();
+  return `<button class="okline tprap" data-tpgo><span>⭐ Trustpilot à mettre à jour${a != null ? ' · dernière mise à jour il y a ' + plur(a, 'jour') : ''}</span><b>${court ? '›' : 'Comment ›'}</b></button>`;
+}
+const TP_FAVORI = "javascript:(function(){var s=document.getElementById('__NEXT_DATA__');if(!s||location.host.indexOf('trustpilot')<0||location.pathname.indexOf('bordeaux-nord')<0){alert('Ouvre d\\u2019abord ta page Trustpilot Bordeaux Nord, puis reclique sur ce favori.');window.open('https://fr.trustpilot.com/review/diagamter.com/location/diagnostic-immobilier-bordeaux-nord','_self');return;}var p=JSON.parse(s.textContent).props.pageProps,L=p.location||{};var d={note:L.trustScore,etoiles:L.stars,nb:L.totalNumberOfReviews,lu:new Date().toISOString().slice(0,16),l:(p.reviews||[]).map(function(x){return[((x.dates&&x.dates.publishedDate)||'').slice(0,10),x.rating,x.reply?1:0,((x.consumer&&x.consumer.displayName)||'').replace(/\\s+/g,' ').trim().slice(0,30),(x.text||'').replace(/\\s+/g,' ').slice(0,90)];})};location.href='https://sebastiendiagamter-ship-it.github.io/tableau-bord/#tp='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));})();";
+function tpBloc() {
+  const t = SEO.avisTP, a = tpAge();
+  return `<section class="card" style="gap:10px">
+      <div class="row"><b style="font-size:15px">Trustpilot</b><span class="pl ${tpDu() ? 'ko' : 'ok'}">${tpDu() ? 'À mettre à jour' : 'À jour'}</span></div>
+      <span class="sub">Trustpilot bloque les lectures automatiques : la mise à jour se fait depuis ton ordinateur, en un clic. L’appli te le rappelle (pastille rouge sur l’onglet Google) quand la dernière date de plus de ${TP_JOURS} jours.${t && t.lu ? ' Dernière mise à jour : ' + fdate(t.lu.slice(0, 10), false) + (a ? ' (il y a ' + plur(a, 'jour') + ')' : ' (aujourd’hui)') + ' · ' + (t.nb ?? t.l.length) + ' avis.' : ''}</span>
+      <span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome.</span>
+      <a class="btn2" href="${esc(TP_FAVORI)}" onclick="event.preventDefault();alert('Fais glisser ce bouton dans ta barre de favoris (sur l’ordinateur), puis clique dessus depuis ta page Trustpilot.')" style="align-self:flex-start;padding:0 16px;display:inline-flex;align-items:center;text-decoration:none">⭐ Trustpilot → Tableau de bord</a>
+      <span class="sub"><b>Pour mettre à jour :</b> ouvre <a href="https://fr.trustpilot.com/review/diagamter.com/location/diagnostic-immobilier-bordeaux-nord" target="_blank" rel="noopener">ta page Trustpilot Bordeaux Nord</a> sur l’ordinateur, puis clique sur ce favori. L’appli s’ouvre et enregistre tes avis. Tu peux aussi demander à Claude de le faire.</span>
+    </section>`;
+}
+async function importTP() {
+  const m = /[#&]tp=([^&]+)/.exec(location.hash || ''); if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!D || D.role === 'assistant') return;
+  let d; try { d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch (e) { return; }
+  SEO.vue = 'avis'; state.tab = 'seo'; SEO.msgAvis = { c: 'wait', t: 'Enregistrement des avis Trustpilot…' }; render();
+  try { await seoMaj({ avisTp: d }); SEO.msgAvis = { c: 'ok', t: '✓ Trustpilot mis à jour : ' + (d.l || []).length + ' avis lu' + ((d.l || []).length > 1 ? 's' : '') + '.' }; }
+  catch (e) { SEO.msgAvis = { c: 'ko', t: 'Trustpilot non enregistré : ' + e.message }; }
+  render();
+}
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
   const msg = SEO.msgAvis ? `<span class="msg ${SEO.msgAvis.c}" role="status">${esc(SEO.msgAvis.t)}</span>` : '';
@@ -1534,7 +1571,7 @@ function seoAvisBloc() {
       <span class="sub">« Carte » : sur combien de recherches (parmi celles qui affichent une carte) la fiche fait partie des 3 affichées. Relevé chaque lundi depuis Bordeaux, avec tes mots clés.</span>
     </section>` : `<section class="card" style="gap:6px"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">Les fiches concurrentes (note, nombre d’avis, présence dans la carte) seront relevées lundi matin avec tes mots clés.</span></section>`;
   const nCe = P.reduce((s, p) => s + cnt(p, cur), 0), nPr = P.reduce((s, p) => s + cnt(p, prec), 0);
-  return `<section class="card" style="gap:10px">
+  return `${tpRappel()}<section class="card" style="gap:10px">
       <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
       <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span>Sans rép.</span></div>${P.map(ligneP).join('')}</div>
       ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
@@ -1804,7 +1841,7 @@ function setSub(k) {
   if (k === 'off') { const c = (REG && REG.conges) || [], fut = c.filter((p) => p.f >= nowParts().iso); return fut.length ? plur(fut.length, 'période') + ' à venir · prochaine ' + fper(fut.sort((a, b) => a.d < b.d ? -1 : 1)[0]) : 'Aucune période à venir'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return 'CA du mois sur l’écran d’accueil';
-  if (k === 'google') { const a = SEO.auto; return !a ? 'Positions relevées automatiquement' : !a.cle ? 'À activer' : a.actif ? 'Chaque lundi depuis Bordeaux' : 'Arrêté'; }
+  if (k === 'google') { if (tpDu()) return 'Trustpilot à mettre à jour'; const a = SEO.auto; return !a ? 'Positions relevées automatiquement' : !a.cle ? 'À activer' : a.actif ? 'Chaque lundi depuis Bordeaux' : 'Arrêté'; }
   return 'Mise à jour, déconnexion';
 }
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
@@ -1819,7 +1856,7 @@ function setPage(k) {
   if (k === 'google') {
     if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.state === 'err' ? 'Script injoignable : ' + esc(SEO.err || '') : 'Lecture…'}</span></section>`; }
     const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), aFaire = (SEO.mots || []).filter((x) => { const r = seoDer(x.id); return !r || r[0] < il7; }).length;
-    return seoAutoBloc() + `<section class="card" style="gap:10px"><b style="font-size:15px">Relevé à la main</b>
+    return seoAutoBloc() + tpBloc() + `<section class="card" style="gap:10px"><b style="font-size:15px">Relevé à la main</b>
       <span class="sub">Tu ouvres chaque mot clé dans Google et tu notes toi-même la position. Ça ne consomme aucune recherche du service gratuit.</span>
       <button class="btn" data-sg ${SEO.mots ? '' : 'disabled'}>${aFaire ? `▶ Faire le relevé (${aFaire} mot${aFaire > 1 ? 's' : ''} clé${aFaire > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button></section>
       <span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Google › Mots clés.</span>`;
