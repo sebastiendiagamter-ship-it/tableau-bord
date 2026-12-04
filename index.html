@@ -303,7 +303,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .strs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.strs button{border:none;background:none;font-size:38px;line-height:1;color:var(--bd);cursor:pointer;padding:0 3px;min-width:44px;min-height:44px}.strs button.on{color:#f5b301}.strs .sub{margin-left:8px}
 .stp textarea{resize:vertical;min-height:56px;font:inherit;font-size:15px;padding:10px 12px;line-height:1.35}
 .cfoot{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.cfoot .btn{min-height:52px;font-size:16px}.cfoot .btn:disabled{opacity:.55}
-.mciv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.mciv>.sub{flex-basis:100%}.mcb{flex:1 1 0;padding:0 6px!important;justify-content:center;display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1.5px solid var(--ord);border-radius:10px;color:var(--ord);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.mciv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.mciv>.sub,.mciv>.mmail{flex-basis:100%}.mcb{flex:1 1 0;padding:0 6px!important;justify-content:center;display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1.5px solid var(--ord);border-radius:10px;color:var(--ord);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .ocr{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--bd);border-radius:14px;padding:12px;background:var(--dayb);transition:border-color .15s,background .15s}.ocr.drag{border-color:var(--ord);background:var(--soft)}
 .ocrh{display:flex;gap:10px;align-items:flex-start}.ocri{font-size:22px;line-height:1.2}.ocrh b{font-size:15px}
 .ocrb{display:flex;gap:8px}.ocrb>*{flex:1;white-space:nowrap;font-size:14.5px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -548,7 +548,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v81'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v82'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1794,14 +1794,18 @@ function nomFamille(nom) {
   const n = (maj.length ? maj : m.slice(0, 1)).join(' ');
   return n.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
 }
-function mailAvis(x, civ) {
+function mailAvis(x, civ) { // texte du mail : version avec lien cliquable (copiée) + version simple (secours)
   const n = nomFamille(x.nom), sal = 'Bonjour ' + civ + (n ? ' ' + n : '') + ',';
-  const corps = [sal, '', 'Je vous remercie encore pour la confiance que vous nous avez accordée dans le cadre de votre diagnostic.', '',
-    'Si notre intervention vous a apporté satisfaction, nous nous permettons de vous solliciter : votre avis Google est précieux pour notre activité locale et aide d’autres clients à faire leur choix en toute confiance.', '',
-    'Cela ne prend qu’une minute : 👉 ' + AVIS_G, '',
-    'Bien entendu, cette démarche est entièrement facultative, et nous vous remercions par avance du temps que vous pourrez y consacrer.', '',
-    'Restant à votre disposition,', '', 'L’équipe Diagamter Bordeaux-Nord'].join('\r\n');
-  return 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Merci pour votre confiance – Diagamter Bordeaux-Nord') + '&body=' + encodeURIComponent(corps);
+  const P = [sal, 'Je vous remercie encore pour la confiance que vous nous avez accordée dans le cadre de votre diagnostic.',
+    'Si notre intervention vous a apporté satisfaction, nous nous permettons de vous solliciter : votre avis Google est précieux pour notre activité locale et aide d’autres clients à faire leur choix en toute confiance.',
+    '@@LIEN@@',
+    'Bien entendu, cette démarche est entièrement facultative, et nous vous remercions par avance du temps que vous pourrez y consacrer.',
+    'Restant à votre disposition,', 'L’équipe Diagamter Bordeaux-Nord'];
+  const h = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = '<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45">' + P.map((t) => t === '@@LIEN@@' ? `<p>Cela ne prend qu’une minute : 👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a></p>` : `<p>${h(t)}</p>`).join('') + '</div>';
+  const texte = P.map((t) => t === '@@LIEN@@' ? 'Cela ne prend qu’une minute : 👉 Je donne mon avis : ' + AVIS_G : t).join('\r\n\r\n');
+  const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Merci pour votre confiance – Diagamter Bordeaux-Nord');
+  return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
 }
 function pill(label, v) {
   const u = up(v), cls = u === 'OUI' ? 'ok' : u === 'NON' ? 'ko' : u ? 'mid' : 'none';
@@ -1932,7 +1936,7 @@ function vCalls() {
     let i = 0; const E = [];
     E.push(etape(++i, !!up(d.contact), 'As-tu eu le client au téléphone ?', '', choix('contact', d)));
     if (joint || up(d.satisf)) E.push(etape(++i, !!up(d.satisf), 'Le client est-il satisfait ?', '', choix('satisf', d)));
-    E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<span class="mciv"><span class="sub">✉️ Préparer le mail pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mavis href="${esc(mailAvis(x, c))}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>', choix('avis', d)));
+    E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mail' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mavis="${esc(c)}" href="${esc(mailAvis(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>', choix('avis', d)));
     if (avisOuvert) E.push(etape(++i, st !== null, 'Le client a-t-il laissé un avis ?', st === null ? 'Choisis le site, puis touche le nombre d’étoiles' : '', `<div class="chs">${PLATS.map((p) => `<button type="button" class="cho sm${pf === p && (st !== null || d.plat) ? ' on mid' : ''}" data-plat="${p}">${p}</button>`).join('')}</div>
       <div class="strs" role="radiogroup" aria-label="Nombre d’étoiles">${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" aria-checked="${st === k}" aria-label="${k} étoile${k > 1 ? 's' : ''}" class="${st !== null && k <= st ? 'on' : ''}" data-star="${st === k ? 0 : k}">★</button>`).join('')}${st !== null ? `<span class="sub">${st}/5 sur ${pf}</span>` : ''}</div>`));
     E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', '', choix('relance', d)));
@@ -1941,7 +1945,7 @@ function vCalls() {
     return `${E.join('')}
       <div class="cfoot">
         <button class="btn" data-csave ${CALLS.saving || !nChg ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : nChg ? 'Enregistrer' : CALLS.msg && CALLS.msg.c === 'ok' ? '✓ Enregistré' : 'Rien à enregistrer pour l’instant'}</button>
-        ${CALLS.msg && CALLS.msg.c !== 'ok' ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
+        ${CALLS.msg && CALLS.msg.c !== 'ok' && CALLS.msg.c !== 'mail' ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
         ${CALLS.msg && CALLS.msg.c === 'ok' && !nChg && nx ? `<button class="btn2" data-cnext="${nx}">Client suivant →</button>` : ''}
       </div>`;
   };
@@ -2010,7 +2014,17 @@ function bindCalls(v) {
   v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); CALLS.msg = null; render(); });
   v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); CALLS.msg = null; render(); });
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
-  v.querySelectorAll('[data-mavis]').forEach((a) => a.addEventListener('click', () => { const d = CALLS.draft; if (d && up(d.avis) !== 'OUI') setTimeout(() => { d.avis = 'OUI'; CALLS.msg = null; render(); }, 300); }));
+  v.querySelectorAll('[data-mavis]').forEach((a) => a.addEventListener('click', (ev) => {
+    const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft; if (!x) return;
+    const m = mailAvis(x, a.dataset.mavis), ouvre = (u) => { location.href = u; };
+    const coche = () => { if (d && up(d.avis) !== 'OUI') { d.avis = 'OUI'; } CALLS.msg = { c: 'mail', t: '📋 Texte copié avec le lien « Je donne mon avis » : dans le mail, appuie dans le corps du message puis sur « Coller ».' }; render(); };
+    // le lien cliquable n'existe pas dans un « mailto » : on copie le texte mis en forme, puis on ouvre le mail (destinataire + objet)
+    if (navigator.clipboard && window.ClipboardItem) {
+      ev.preventDefault();
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([m.html], { type: 'text/html' }), 'text/plain': new Blob([m.texte], { type: 'text/plain' }) })])
+        .then(() => { coche(); ouvre(m.vide); }, () => { if (d && up(d.avis) !== 'OUI') d.avis = 'OUI'; render(); ouvre(m.complet); });
+    } else if (d && up(d.avis) !== 'OUI') setTimeout(() => { d.avis = 'OUI'; render(); }, 300); // sans presse-papiers : texte simple avec l'adresse du lien
+  }));
   v.querySelectorAll('[data-cnext]').forEach((b) => b.onclick = () => { const r = +b.dataset.cnext, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const sv = v.querySelector('[data-csave]');
   if (sv) sv.onclick = async () => {
