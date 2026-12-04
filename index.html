@@ -250,6 +250,9 @@ html.auto #login{display:none}
 .gsl{color:var(--ord)}.gsl b{font-weight:800}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
 .gfold{align-self:flex-start;padding:4px 0}
+.avl{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}.avh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.avs{color:#E8A317;letter-spacing:1px;font-size:13px}.avh .pl{margin-left:auto}
+.gtab.ctab .gh,.gtab.ctab .gr{grid-template-columns:minmax(0,1fr) 40px 44px 52px}.gtab.ctab .gr.moi{background:color-mix(in srgb,var(--ord) 10%,transparent);font-weight:800;border-radius:8px}
+.seo .seg button{font-size:13px}
 .mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
 .mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
 .gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
@@ -1270,8 +1273,8 @@ function splash() {
 // ================= Positionnement Google (mots clés suivis, relevés de position) =================
 const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'mots', gm: null };
 try { SEO.gtab = localStorage.getItem('tb-gbp-tab') === '1'; } catch (e) {}
-try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
-try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; } } catch (e) {}
+try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'avis', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; } } catch (e) {}
 const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const seoGsc = (mot) => { const g = SEO.gsc; if (!g || !g.rows) return null; const m = seoNorm(mot); return g.rows.find((r) => seoNorm(r[0]) === m) || null; };
 const seoMoisG = () => { const g = SEO.gsc; if (!g || !g.debut) return ''; const d = new Date(g.debut + 'T12:00'); return MOIS[d.getMonth()] + ' ' + d.getFullYear(); };
@@ -1293,7 +1296,7 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google')) render();
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1360,8 +1363,9 @@ function vSeo() {
     </article>`;
   };
   const chips = ['all', 'bordeaux', 'prestations', 'communes', 'marque'].map((g) => `<button class="chip${SEO.f === g ? ' on' : ''}" data-sf="${g}">${g === 'all' ? 'Tous' : SEO_GR[g]} <small>${g === 'all' ? der.length : der.filter((x) => x.g === g).length}</small></button>`).join('');
-  const seg = `<div class="seg" role="tablist">${[['mots', 'Mots clés'], ['fiche', 'Fiche Google'], ['gsc', 'Search Console']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" role="tablist">${[['mots', 'Mots clés'], ['fiche', 'Fiche Google'], ['avis', 'Avis'], ['gsc', 'Search Console']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
   if (SEO.vue === 'fiche') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoGbpBloc()}</main>`;
+  if (SEO.vue === 'avis') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoAvisBloc()}</main>`;
   if (SEO.vue === 'gsc') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoGscBloc()}</main>`;
   return `<main class="narrow calls seo">
     <h2>Positionnement Google</h2>${seg}
@@ -1474,6 +1478,65 @@ function seoAutoBloc() {
       ${msg}
     </section>`;
 }
+const AVIS_LIEN = 'https://www.google.com/local/business/13807419985811107181/customers/reviews';
+const moisDe = (t) => { t = String(t || ''); let m = /^(\d{4})-(\d{2})/.exec(t); if (m) return m[1] + '-' + m[2]; m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t); return m ? m[3] + '-' + m[2].padStart(2, '0') : null; };
+const etoiles = (n) => n == null ? '' : '★'.repeat(Math.round(n)) + '<span style="opacity:.25">' + '★'.repeat(5 - Math.round(n)) + '</span>';
+function seoAvisBloc() {
+  const a = SEO.avis, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
+  const msg = SEO.msgAvis ? `<span class="msg ${SEO.msgAvis.c}" role="status">${esc(SEO.msgAvis.t)}</span>` : '';
+  if (!a || !a.l) return `<section class="card" style="gap:10px"><b style="font-size:15px">Avis Google</b>
+    <span class="sub">Pas encore d’avis relevés. Ensuite, ils se mettent à jour tout seuls chaque lundi avec le relevé des positions.</span>
+    ${auto.cle ? `<button class="btn sm" data-avis-go ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relever mes avis maintenant'}</button>` : '<span class="sub">Active d’abord le relevé automatique dans Réglages › Relevé Google.</span>'}${msg}</section>`;
+  const L = a.l, sans = L.filter((x) => !x[2]);
+  // avis reçus par mois (12 derniers mois)
+  const ms = []; { const d = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1, 1); for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); ms.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); } }
+  const parM = Object.fromEntries(ms.map((k) => [k, L.filter((x) => x[0].slice(0, 7) === k)]));
+  const prec = ms[10], nCe = parM[cur].length, nPrec = parM[prec].length;
+  const W = 340, H = 130, top = 16, bot = 108, mx = Math.max(1, ...ms.map((k) => parM[k].length)), step = (W - 10) / ms.length, bw = Math.min(20, step * 0.6);
+  let svg = '';
+  ms.forEach((k, i) => {
+    const n = parM[k].length, x = 5 + step * i + (step - bw) / 2, h = (bot - top) * n / mx;
+    if (n) svg += `<rect class="fxb" data-i="${i}" x="${x.toFixed(1)}" y="${(bot - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(--or)"${k === cur ? '' : ' opacity=".6"'}/><text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(bot - h - 4).toFixed(1)}" text-anchor="middle">${n}</text>`;
+    svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${GBP_MC[+k.slice(5, 7) - 1].replace('.', '')}</text>`;
+  });
+  const ligne = (x) => `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : '<span class="pl ko">Sans réponse</span>'}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`;
+  const lim = SEO.avAll ? 60 : 6;
+  // appels câlins → avis
+  let calls = '';
+  if (D && D.role !== 'assistant') {
+    if (!CALLS.rows) { loadCalls(); calls = '<section class="card"><span class="sub">Lecture du fichier Appels câlins…</span></section>'; }
+    else {
+      const R = CALLS.rows, env = (r) => up(r.avis) === 'OUI', note = (r) => stars(r.com) !== null;
+      const bloc = (rows, lib) => { const e = rows.filter(env).length, o = rows.filter(note).length, gg = rows.filter((r) => note(r) && platOf(r) === 'Google').length; return `<div><span class="lab">${lib}</span><b>${e}</b><span class="sub">mail${e > 1 ? 's' : ''} d’avis</span><b style="margin-top:6px">${o}</b><span class="sub">avis obtenu${o > 1 ? 's' : ''}${gg ? ' · ' + gg + ' Google' : ''}${e ? ' · ' + Math.round(o / e * 100) + ' %' : ''}</span></div>`; };
+      calls = `<section class="card" style="gap:10px"><b style="font-size:15px">Appels câlins → avis</b>
+        <div class="gtot g3">${bloc(R.filter((r) => moisDe(r.date) === cur), 'Ce mois-ci')}${bloc(R.filter((r) => moisDe(r.date) === prec), cap(MOIS[+prec.slice(5, 7) - 1]))}${bloc(R, 'Depuis le début')}</div>
+        <span class="sub">D’après le fichier Appels câlins : mails de demande d’avis envoyés et avis notés par Marie (toutes plateformes). Le pourcentage indique combien de demandes ont abouti à un avis.</span></section>`;
+    }
+  }
+  // concurrents de la carte
+  const lastC = (id) => { const h = SEO.hist[id] || []; return h.length ? h[h.length - 1][2] : null; };
+  const presMoi = (SEO.mots || []).filter((k) => lastC(k.id) >= 1).length;
+  const conc = c && c.l && c.l.length ? `<section class="card" style="gap:8px">
+      <div class="row"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">relevé du ${fdate(c.lu, false).replace(/^le /, '')}</span></div>
+      <div class="gtab ctab"><div class="gh"><span>Fiche</span><span>Note</span><span>Avis</span><span>Carte</span></div>
+        <div class="gr moi"><span>Toi · Diagamter Bordeaux Nord</span><span>${a.note != null ? f1(a.note) : '—'}</span><span>${a.nb ?? '—'}</span><span>${presMoi}/${c.cartes}</span></div>
+        ${c.l.slice(0, SEO.cAll ? 15 : 8).map((x) => `<div class="gr"><span>${esc(x[0])}</span><span>${x[1] != null ? f1(x[1]) : '—'}</span><span>${x[2] ?? '—'}</span><span>${x[3]}/${c.cartes}</span></div>`).join('')}
+      </div>
+      ${c.l.length > 8 && !SEO.cAll ? '<button class="tlink" data-call style="align-self:center">Voir les ' + c.l.length + ' fiches</button>' : ''}
+      <span class="sub">« Carte » : sur combien de recherches (parmi celles qui affichent une carte) la fiche fait partie des 3 affichées. Relevé chaque lundi depuis Bordeaux, avec tes mots clés.</span>
+    </section>` : `<section class="card" style="gap:6px"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">Les fiches concurrentes (note, nombre d’avis, présence dans la carte) seront relevées lundi matin avec tes mots clés.</span></section>`;
+  return `<section class="card" style="gap:10px">
+      <div class="row"><b style="font-size:15px">Ta fiche Google</b><span class="sub">relevé ${fdate(a.lu.slice(0, 10), false)}</span></div>
+      <div class="gtot"><div><span class="lab">Note</span><b>${a.note != null ? f1(a.note) + ' ★' : '—'}</b></div><div><span class="lab">Avis</span><b>${a.nb ?? L.length}</b></div><div><span class="lab">Ce mois-ci</span><b>+${nCe}</b><small class="eq">${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPrec}</small></div><div><span class="lab">Sans réponse</span><b style="${sans.length ? 'color:var(--bad)' : ''}">${sans.length}</b></div></div>
+      <a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis sur Google ↗</a>
+      ${auto.cle ? `<button class="tlink" data-avis-go style="align-self:flex-start" ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relire mes avis maintenant'}</button>` : ''}${msg}
+    </section>
+    <section class="card" style="gap:8px"><b style="font-size:15px">Avis reçus par mois</b><svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Avis Google reçus par mois">${svg}</svg></section>
+    ${sans.length ? `<section class="card" style="gap:6px"><b style="font-size:15px">Sans réponse (${sans.length})</b>${sans.slice(0, 10).map(ligne).join('')}</section>` : ''}
+    <section class="card" style="gap:6px"><b style="font-size:15px">Derniers avis</b>${L.slice(0, lim).map(ligne).join('')}${L.length > lim ? `<button class="tlink" data-avall style="align-self:center">Voir les ${L.length} avis</button>` : ''}</section>
+    ${calls}
+    ${conc}`;
+}
 function seoGscBloc() {
   const g = SEO.gsc;
   if (!g || !g.rows) return '<section class="card" style="gap:6px"><b style="font-size:14px">Search Console</b><span class="sub">Pas encore de données importées depuis le rapport du réseau.</span></section>';
@@ -1499,6 +1562,9 @@ function bindAuto(v) {
   const sg = v.querySelector('[data-serp-go]'); if (sg) sg.onclick = async () => { SEO.serpBusy = true; SEO.msgAuto = null; render(); try { const j = await seoMaj({ serpGo: 1 }); SEO.msgAuto = { c: 'ok', t: 'Relevé fait : ' + plur(j.serp && j.serp.nb || 0, 'mot') + ' clé(s) mis à jour.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.serpBusy = false; render(); };
 }
 function bindSeo(v) {
+  v.querySelectorAll('[data-avis-go]').forEach((b) => b.onclick = async () => { SEO.avisBusy = true; SEO.msgAvis = null; render(); try { await seoMaj({ avisGo: 1 }); SEO.msgAvis = { c: 'ok', t: 'Avis relus.' }; } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } SEO.avisBusy = false; render(); });
+  const av = v.querySelector('[data-avall]'); if (av) av.onclick = () => { SEO.avAll = true; render(); };
+  const ca = v.querySelector('[data-call]'); if (ca) ca.onclick = () => { SEO.cAll = true; render(); };
   bindAuto(v);
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; SEO.gpick = false; SEO.gy = null; render(); });
@@ -1554,7 +1620,7 @@ async function loadCalls(force) {
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
     CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting())) render();
+  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting()) || (state.tab === 'seo' && SEO.vue === 'avis')) render();
 }
 function callsBadge() {
   const b = document.getElementById('callsBadge'); if (!b) return;
