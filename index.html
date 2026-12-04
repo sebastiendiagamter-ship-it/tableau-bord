@@ -304,6 +304,12 @@ nav.tabs button[data-tab=calls]{position:relative}
 .stp textarea{resize:vertical;min-height:56px;font:inherit;font-size:15px;padding:10px 12px;line-height:1.35}
 .cfoot{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.cfoot .btn{min-height:52px;font-size:16px}.cfoot .btn:disabled{opacity:.55}
 .mciv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.mciv>.sub{flex-basis:100%}.mcb{flex:1 1 0;padding:0 6px!important;justify-content:center;display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1.5px solid var(--ord);border-radius:10px;color:var(--ord);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.ocr{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--bd);border-radius:14px;padding:12px;background:var(--dayb);transition:border-color .15s,background .15s}.ocr.drag{border-color:var(--ord);background:var(--soft)}
+.ocrh{display:flex;gap:10px;align-items:flex-start}.ocri{font-size:22px;line-height:1.2}.ocrh b{font-size:15px}
+.ocrb{display:flex;gap:8px}.ocrb>*{flex:1;white-space:nowrap;font-size:14.5px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ocrr{display:flex;gap:10px;align-items:center}.ocrr img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}
+.ring.sm{width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:-2px}
+input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!important}
 .ced.stps{gap:0}.ced.stps>.cact{padding-bottom:12px}
 .ced.stps .cact a{flex:1;justify-content:center;min-height:46px}
 .ced.stps .cact a{white-space:nowrap}.ced.stps .cact a[href^="tel:"]{flex:2.2}
@@ -1774,6 +1780,73 @@ function pill(label, v) {
   const u = up(v), cls = u === 'OUI' ? 'ok' : u === 'NON' ? 'ko' : u ? 'mid' : 'none';
   return `<span class="pl ${cls}">${label} ${u ? esc(v) : '—'}</span>`;
 }
+// ===== Fiche à partir d'une capture : lecture du texte sur l'appareil (l'image n'est envoyée nulle part) =====
+const OCR_LIB = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+let OCRW = null;
+async function ocrWorker() {
+  if (OCRW) return OCRW;
+  if (!window.Tesseract) await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = OCR_LIB; sc.onload = ok; sc.onerror = () => ko(new Error('module de lecture injoignable (connexion ?)')); document.head.appendChild(sc); });
+  OCRW = await Tesseract.createWorker('fra', 1, { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0', langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/fra/4.0.0_best_int' });
+  return OCRW;
+}
+async function ocrPrep(file) { // agrandit les petites captures et passe en niveaux de gris : lecture plus fiable
+  const img = await createImageBitmap(file), k = Math.min(3, Math.max(1, 1800 / img.width)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = 'grayscale(1) contrast(1.15)'; g.drawImage(img, 0, 0, c.width, c.height); return c;
+}
+const TEL_RE = /(?:\+\s?33\s?(?:\(0\))?\s?|\b0)\s?[1-9](?:[\s.\-]?\d{2}){4}(?!\d)/g;
+const telFmt = (t) => { let d = String(t).replace(/\D/g, ''); if (d.startsWith('33')) d = '0' + d.slice(2).replace(/^0/, ''); return d.length === 10 ? d.replace(/(\d{2})(?=\d)/g, '$1 ') : t.trim(); };
+const CIV_RE = /^(?:m(?:onsieur)?\.?\s+et\s+m(?:ada)?me|mr?\.?|mme|mlle|monsieur|madame|mademoiselle)\s+/i;
+function nomPropre(v) {
+  v = String(v || '').replace(CIV_RE, '').replace(/[@:|].*$/, '').replace(/\b(?:t[ée]l|mobile|port(?:able)?|e-?mail|courriel|adresse)\b.*$/i, '').replace(/[0-9].*$/, '').replace(/[,;.\-–\s]+$/, '').replace(/\s+/g, ' ').trim();
+  return /\p{L}{2,}/u.test(v) && v.split(' ').length <= 6 ? v : '';
+}
+function lireCoord(texte) {
+  const T = String(texte || '').replace(/[|«»]/g, ' ').replace(/[ \t]+/g, ' '), L = T.split(/\n/).map((x) => x.trim()).filter(Boolean), o = {};
+  const em = T.match(/[A-Za-z0-9._%+\-]+\s?@\s?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/); if (em) o.mail = em[0].replace(/\s/g, '').toLowerCase();
+  const ds = T.match(/\b[A-Z]{2,5}\s?[-–—]\s?[A-Z0-9]{2,8}\s?[-–—]\s?\d{4}\s?[-–—]\s?\d{2,4}\b/); if (ds) o.dossier = ds[0].replace(/\s/g, '').replace(/[–—]/g, '-');
+  const tels = (T.match(TEL_RE) || []).map(telFmt); if (tels.length) o.tel = tels.find((t) => /^0[67]/.test(t)) || tels[0];
+  // nom : d'abord une ligne étiquetée, puis une civilité, puis la ligne au-dessus de l'e-mail ou du téléphone
+  const ETQ = /^(?:nom(?:\s+et\s+pr[ée]nom)?|client|propri[ée]taire|contact|interlocuteur|donneur d['’]ordre|acqu[ée]reur|vendeur|bailleur|locataire|personne\s+[àa]\s+contacter|demandeur|commanditaire)\b[^:\n]{0,25}[:\-–]?\s*(.*)$/i;
+  for (let i = 0; i < L.length && !o.nom; i++) { const m = ETQ.exec(L[i]); if (m) o.nom = nomPropre(m[1]) || (L[i + 1] && !ETQ.test(L[i + 1]) ? nomPropre(L[i + 1]) : ''); }
+  if (!o.nom) { const c = T.match(/(?:^|[\s:])((?:m(?:onsieur)?\.?\s+et\s+m(?:ada)?me|mme|mlle|madame|monsieur|mr?\.)\s+[^\n]{2,60})/i); if (c) o.nom = nomPropre(c[1]); }
+  if (!o.nom && o.mail) { const l = L.find((x) => x.toLowerCase().replace(/\s/g, '').includes(o.mail)); if (l) o.nom = nomPropre(l.slice(0, l.toLowerCase().indexOf(o.mail.split('@')[0].slice(0, 4))).replace(/^(?:de|from|exp[ée]diteur|envoy[ée] par)\s*:?\s*/i, '').replace(/[<(\[]\s*$/, '')); }
+  if (!o.nom) { const i = L.findIndex((x) => /^(?:cordialement|bien cordialement|salutations|bien [àa] vous|merci)\b/i.test(x)); if (i >= 0 && L[i + 1]) o.nom = nomPropre(L[i + 1]); }
+  if (!o.nom) { const i = L.findIndex((x) => (o.mail && x.toLowerCase().replace(/\s/g, '').includes(o.mail)) || TEL_RE.test(x)); TEL_RE.lastIndex = 0; if (i > 0) o.nom = nomPropre(L[i - 1]); }
+  if (!o.nom) delete o.nom;
+  return o;
+}
+async function ocrLire(file) {
+  if (!file || !/^image\//.test(file.type)) { CALLS.ocr = { c: 'ko', t: 'Ce n’est pas une image.' }; render(); return; }
+  CALLS.add = true; CALLS.ocr = { c: 'wait', t: 'Lecture de la capture… (la première fois peut prendre une dizaine de secondes)', img: URL.createObjectURL(file) }; render();
+  try {
+    const w = await ocrWorker(), { data } = await w.recognize(await ocrPrep(file)), o = lireCoord(data.text);
+    CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
+    if (o.dossier && CALLS.rows) { // ex. « DIA-SMLO01 » lu au lieu de « DIA-SML01 » : on reprend le préfixe des dossiers existants
+      const pre = (d) => d.split('-').slice(0, 2).join('-'), cpt = {}; CALLS.rows.forEach((x) => { const q = pre(String(x.dossier || '')); if (q.includes('-')) cpt[q] = (cpt[q] || 0) + 1; });
+      const p0 = pre(o.dossier), conn = Object.keys(cpt).sort((a, b) => cpt[b] - cpt[a]);
+      const dist = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let pv = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, pv + (a[i - 1] === b[j - 1] ? 0 : 1)); pv = t; } } return m[b.length]; };
+      const best = conn.find((q) => q !== p0 && dist(q, p0) <= 2); if (best && !cpt[p0]) o.dossier = best + o.dossier.slice(p0.length);
+    }
+    const k = Object.keys(o); k.forEach((f) => { CALLS.nv[f] = o[f]; }); CALLS.auto = k;
+    CALLS.ocr = Object.assign(CALLS.ocr, k.length ? { c: 'ok', t: '✓ ' + k.length + ' information' + (k.length > 1 ? 's' : '') + ' recopiée' + (k.length > 1 ? 's' : '') + ' (en orange) : vérifie avant d’ajouter.' } : { c: 'ko', t: 'Aucune coordonnée reconnue sur cette image. Remplis les champs à la main.' });
+  } catch (e) { CALLS.ocr = Object.assign(CALLS.ocr || {}, { c: 'ko', t: 'Lecture impossible : ' + (e.message || e) }); }
+  render();
+}
+document.addEventListener('paste', (e) => {
+  if (!D || state.tab !== 'calls' || !CALLS.add) return;
+  const it = [...((e.clipboardData && e.clipboardData.items) || [])].find((x) => x.kind === 'file' && /^image\//.test(x.type));
+  if (it) { e.preventDefault(); ocrLire(it.getAsFile()); }
+});
+async function ocrColler() {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.read) throw 0;
+    const items = await navigator.clipboard.read();
+    for (const it of items) { const ty = it.types.find((t) => /^image\//.test(t)); if (ty) { const b = await it.getType(ty); return ocrLire(new File([b], 'capture', { type: ty })); } }
+    CALLS.ocr = { c: 'ko', t: 'Pas d’image dans le presse-papiers : fais d’abord une capture d’écran, puis « Copier ».' };
+  } catch (e) { CALLS.ocr = { c: 'ko', t: matchMedia('(pointer:fine)').matches ? 'Appuie sur Ctrl+V (⌘+V sur Mac) pour coller la capture.' : 'Collage refusé : utilise plutôt « Choisir une image ».' }; }
+  render();
+}
 function vCalls() {
   const A = D.role === 'assistant';
   if (!callsCfg()) return '<main class="narrow"><h2>Appels câlins</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
@@ -1849,9 +1922,14 @@ function vCalls() {
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
     <section class="card" style="gap:10px">
       <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
-      ${CALLS.add ? `<div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}" placeholder="DIA-SML01-…"></label><label><span class="lab">Date d’envoi</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"></label></div>
-        <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Personne à contacter</span><input class="inp txt" data-nv="nom" value="${esc(nv.nom)}"></label>
-        <div class="dates"><label><span class="lab">Téléphone</span><input class="inp txt" type="tel" data-nv="tel" value="${esc(nv.tel)}"></label><label><span class="lab">E-mail</span><input class="inp txt" type="email" data-nv="mail" value="${esc(nv.mail)}"></label></div>
+      ${CALLS.add ? `<div class="ocr${CALLS.drag ? ' drag' : ''}" data-ocrzone>
+          <div class="ocrh"><span class="ocri" aria-hidden="true">📋</span><span class="cnm"><b>Remplir à partir d’une capture</b><span class="sub">Colle ou choisis une image (bon de commande, mail, fiche client) : les coordonnées sont recopiées toutes seules.</span></span></div>
+          <div class="ocrb"><button type="button" class="btn2" data-ocrpaste ${CALLS.ocr && CALLS.ocr.c === 'wait' ? 'disabled' : ''}>Coller l’image</button><label class="btn2" role="button">Choisir une image<input type="file" accept="image/*" data-ocrfile hidden></label></div>
+          ${CALLS.ocr ? `<div class="ocrr">${CALLS.ocr.img ? `<img src="${CALLS.ocr.img}" alt="Capture collée">` : ''}<span class="msg ${CALLS.ocr.c}" role="status">${CALLS.ocr.c === 'wait' ? '<span class="ring sm" aria-hidden="true"></span> ' : ''}${esc(CALLS.ocr.t)}</span></div>` : ''}
+        </div>
+        <div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}"${(CALLS.auto || []).includes('dossier') ? ' data-auto' : ''} placeholder="DIA-SML01-…"></label><label><span class="lab">Date d’envoi</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"></label></div>
+        <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Personne à contacter</span><input class="inp txt" data-nv="nom" value="${esc(nv.nom)}"${(CALLS.auto || []).includes('nom') ? ' data-auto' : ''}></label>
+        <div class="dates"><label><span class="lab">Téléphone</span><input class="inp txt" type="tel" data-nv="tel" value="${esc(nv.tel)}"${(CALLS.auto || []).includes('tel') ? ' data-auto' : ''}></label><label><span class="lab">E-mail</span><input class="inp txt" type="email" data-nv="mail" value="${esc(nv.mail)}"${(CALLS.auto || []).includes('mail') ? ' data-auto' : ''}></label></div>
         <button class="btn sm" data-cnew ${CALLS.saving ? 'disabled' : ''}>Ajouter au fichier</button>` : ''}
       ${!CALLS.open && CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
     </section>
@@ -1880,8 +1958,12 @@ function bindCalls(v) {
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
     CALLS.saving = false; render();
   };
-  const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; render(); };
-  v.querySelectorAll('[data-nv]').forEach((el) => el.addEventListener('input', () => { CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.nv[el.dataset.nv] = el.value; }));
+  const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; if (!CALLS.add) { CALLS.ocr = null; CALLS.auto = null; } render(); };
+  const op = v.querySelector('[data-ocrpaste]'); if (op) op.onclick = ocrColler;
+  const of = v.querySelector('[data-ocrfile]'); if (of) of.onchange = () => { if (of.files[0]) ocrLire(of.files[0]); };
+  const oz = v.querySelector('[data-ocrzone]');
+  if (oz) { oz.ondragover = (e) => { e.preventDefault(); if (!CALLS.drag) { CALLS.drag = true; oz.classList.add('drag'); } }; oz.ondragleave = () => { CALLS.drag = false; oz.classList.remove('drag'); }; oz.ondrop = (e) => { e.preventDefault(); CALLS.drag = false; const f = [...e.dataTransfer.files].find((x) => /^image\//.test(x.type)); if (f) ocrLire(f); }; }
+  v.querySelectorAll('[data-nv]').forEach((el) => el.addEventListener('input', () => { CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.nv[el.dataset.nv] = el.value; el.removeAttribute('data-auto'); }));
   const nb = v.querySelector('[data-notif]');
   if (nb) nb.onclick = async () => {
     if (!CALLS.nArm) { CALLS.nArm = true; CALLS.nMsg = null; render(); clearTimeout(CALLS.nT); CALLS.nT = setTimeout(() => { CALLS.nArm = false; if (state.tab === 'calls') render(); }, 5000); return; }
@@ -1906,7 +1988,7 @@ function bindCalls(v) {
     const nv = CALLS.nv || {};
     if (!(nv.nom || '').trim() && !(nv.dossier || '').trim()) { CALLS.msg = { c: 'ko', t: 'Indique au moins le dossier ou la personne à contacter.' }; render(); return; }
     CALLS.saving = true; render();
-    try { const row = await sendCall({ nouveau: nv }); CALLS.rows.push(row); CALLS.nv = null; CALLS.add = false; CALLS.f = 'todo'; CALLS.msg = { c: 'ok', t: '✓ Dossier ajouté au fichier' }; }
+    try { const row = await sendCall({ nouveau: nv }); CALLS.rows.push(row); CALLS.nv = null; CALLS.add = false; CALLS.ocr = null; CALLS.auto = null; CALLS.f = 'todo'; CALLS.msg = { c: 'ok', t: '✓ Dossier ajouté au fichier' }; }
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non ajouté : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
     CALLS.saving = false; render();
   };
