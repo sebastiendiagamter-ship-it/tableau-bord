@@ -177,6 +177,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
 .calls{gap:10px}
+.pl.star{background:#fff4d6;color:#e0a100;letter-spacing:1px;font-size:12px}.pl.star .st0{color:#e6dcc4}
+:root[data-theme=dark] .pl.star{background:#3a2f12}:root[data-theme=dark] .pl.star .st0{color:#5a4a20}
 .notif{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.nbtn{padding:0 16px}.nbtn.arm{background:var(--ord);color:#fff;border-color:var(--ord)}
 .lnk{border:none;background:none;color:var(--ord);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;white-space:nowrap}
 .ctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1008,7 +1010,7 @@ function vCurves() {
 // ================= Appels câlins (fichier Google Sheets « Appels calin ») =================
 const CALLS = { rows: null, opt: {}, state: 'off', at: null, last: 0, q: '', f: 'todo', open: null, draft: null, msg: null, saving: false, add: false, nv: null };
 const callsCfg = () => D && D.role === 'assistant' ? D.live : liveCfg();
-const stars = (t) => { const m = /([0-5])\s*[ée]toile/i.exec(t || ''); return m ? +m[1] : null; };
+const stars = (t) => { const m = /([1-5])\s*(?:[ée]toiles?|\*|★)/i.exec(t || ''); return m ? +m[1] : null; };
 const up = (t) => String(t || '').trim().toUpperCase();
 const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function callUrl(extra) { const c = callsCfg(); return c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + extra + '&t=' + Date.now(); }
@@ -1055,8 +1057,8 @@ function vCalls() {
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     return `<article class="call${open ? ' open' : ''}">
-      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · ' + esc(String(x.date).slice(0, 10)) : ''}</span></span>
-        <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl ok">${'★'.repeat(st)}${'☆'.repeat(5 - st)}</span>` : ''}</span></button>
+      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
+        <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis Google : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span></span>` : '<span class="pl none">Avis —</span>'}</span></button>
       ${open ? `<div class="ced">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
         <span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div>
