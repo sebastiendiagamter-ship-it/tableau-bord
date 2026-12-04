@@ -177,6 +177,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
 .calls{gap:10px}
+.notif{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.nbtn{padding:0 16px}.nbtn.arm{background:var(--ord);color:#fff;border-color:var(--ord)}
 .lnk{border:none;background:none;color:var(--ord);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;white-space:nowrap}
 .ctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ct{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
@@ -1020,7 +1021,7 @@ async function loadCalls(force) {
     const j = await (await fetch(callUrl('&appels=1'), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' })).json();
     clearTimeout(tm);
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
-    CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.state = 'ok';
+    CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   CALLS.busy = false; hdr(); if (state.tab === 'calls') render();
 }
@@ -1070,8 +1071,13 @@ function vCalls() {
     </article>`;
   };
   const nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
+  const nNew = CALLS.notif ? CALLS.rows.filter((x) => x.r > CALLS.notif.row).length : null;
+  const notifBox = A ? '' : `<div class="notif">
+      <button class="btn2 nbtn${CALLS.nArm ? ' arm' : ''}" data-notif ${CALLS.nBusy ? 'disabled' : ''}>${CALLS.nBusy ? 'Envoi…' : CALLS.nArm ? 'Confirmer l’envoi à Marie' : '🔔 Prévenir Marie'}</button>
+      <span class="sub">${CALLS.nMsg ? esc(CALLS.nMsg) : CALLS.notif ? `Dernier envoi ${fdate(CALLS.notif.at)}${nNew ? ` · <b class="nw" style="color:var(--ord)">${plur(nNew, 'dossier')} ajouté${nNew > 1 ? 's' : ''} depuis</b>` : ''}` : 'Marie reçoit un e-mail avec les dossiers ajoutés'}</span>
+    </div>`;
   return `<main class="narrow calls">
-    <h2>Appels câlins</h2>
+    <h2>Appels câlins</h2>${notifBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
@@ -1111,6 +1117,18 @@ function bindCalls(v) {
   };
   const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; render(); };
   v.querySelectorAll('[data-nv]').forEach((el) => el.addEventListener('input', () => { CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.nv[el.dataset.nv] = el.value; }));
+  const nb = v.querySelector('[data-notif]');
+  if (nb) nb.onclick = async () => {
+    if (!CALLS.nArm) { CALLS.nArm = true; CALLS.nMsg = null; render(); clearTimeout(CALLS.nT); CALLS.nT = setTimeout(() => { CALLS.nArm = false; if (state.tab === 'calls') render(); }, 5000); return; }
+    clearTimeout(CALLS.nT); CALLS.nArm = false; CALLS.nBusy = true; render();
+    try {
+      const j = await (await fetch(callUrl('&notifier=1'), { cache: 'no-store', redirect: 'follow' })).json();
+      if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
+      const n = j.notif.n;
+      CALLS.notif = j.notif; CALLS.nMsg = '✓ Marie prévenue' + (n ? ' (' + n + (n > 1 ? ' nouveaux dossiers)' : ' nouveau dossier)') : '');
+    } catch (e) { CALLS.nMsg = 'Non envoyé : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message); }
+    CALLS.nBusy = false; render();
+  };
   const nw2 = v.querySelector('[data-cnew]');
   if (nw2) nw2.onclick = async () => {
     const nv = CALLS.nv || {};
