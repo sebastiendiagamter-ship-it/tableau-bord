@@ -164,16 +164,19 @@ const CL=[['A',85],['B',75],['C',65],['D',55],['E',45],['F',35],['G',-1]];
 function score(pos,man){const p=[];if(num(pos))p.push(Math.max(0,Math.min(100,100-(pos-1)*5)));if(man&&num(man.note))p.push(man.note/5*100);if(man&&num(man.avis))p.push(Math.min(100,man.avis*2));return p.length?Math.round(p.reduce((a,b)=>a+b)/p.length):null}
 const classOf=s=>s==null?null:CL.find(c=>s>=c[1])[0];
 
+const VIDE={site:'diagamter.com/franchises/diagnostic-immobilier-bordeaux-nord/',sites:[],periode:null,total:{},precedent:{},mois:[],jours:[],requetes:[],pages:[],appareils:[]};
 function render(){
-  if(!D||!D.gsc)return;const g=D.gsc,t=g.total,pr=g.precedent,man=D.manuel||[],lm=man[man.length-1],pm=man[man.length-2];
-  $('siteName').textContent=g.site.replace(/^sc-domain:/,'')+(g.sites.length>1?' · '+g.sites.length+' sites dans Search Console':'');
-  const gen=new Date(D.genere);$('maj').textContent='Données Google du '+fmtD(g.periode.debut)+' au '+fmtD(g.periode.fin)+' · lu le '+gen.toLocaleDateString('fr-FR')+' à '+gen.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  if(!D)return;
+  if(!D.gsc&&D.gscErreur){$('err').hidden=false;$('err').textContent='Search Console : '+D.gscErreur+'. Les chiffres Google arriveront ici tout seuls dès que l\'accès sera ouvert ; la fiche Google fonctionne déjà.'}
+  const g=D.gsc||VIDE,t=g.total,pr=g.precedent,man=D.manuel||[],lm=man[man.length-1],pm=man[man.length-2];
+  $('siteName').textContent=g.site.replace(/^sc-domain:/,'').replace(/^https?:\/\//,'')+(g.sites.length>1?' · '+g.sites.length+' sites dans Search Console':'');
+  const gen=new Date(D.genere);$('maj').textContent=(g.periode?'Données Google du '+fmtD(g.periode.debut)+' au '+fmtD(g.periode.fin):'En attente des données Google')+' · lu le '+gen.toLocaleDateString('fr-FR')+' à '+gen.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const s=score(t.pos,lm),c=classOf(s),sp=score(pr.pos,pm||lm);
   const rng=['≥ 85','75 à 84','65 à 74','55 à 64','45 à 54','35 à 44','< 35'];
   $('rungs').innerHTML=CL.map((k,i)=>`<div class="rung${k[0]===c?' on':''}"><div class="bar" style="width:${38+i*9}%;background:var(--${k[0]})">${k[0]}<span>${rng[i]}</span></div><div class="arrow"><b>${k[0]===c?esc(s):''}</b></div></div>`).join('');
   $('scoreNote').textContent=s==null?'Pas encore assez de données.':`Classe ${c}, indice ${s}/100`+(sp!=null&&sp!==s?` (${s-sp>0?'+':''}${s-sp} sur 28 jours)`:'')+(lm?'':' · ajoutez vos avis Google plus bas pour un indice complet');
   const dl=(v,p,dir,f)=>{if(!num(v)||!num(p))return '';const x=v-p;if(Math.abs(x)<1e-9)return '<span class="d mute">stable</span>';return `<span class="d ${x*dir>0?'up':'down'}">${x>0?'+':'−'}${esc(f(Math.abs(x)))} vs 28 j précédents</span>`};
-  const K=[['Clics Google · 28 j',nf.format(t.clics),dl(t.clics,pr.clics,1,v=>nf.format(v))],['Impressions · 28 j',nf.format(t.impr),dl(t.impr,pr.impr,1,v=>nf.format(v))],['Position moyenne',n1(t.pos),dl(t.pos,pr.pos,-1,n1)],['Taux de clic',n1(t.ctr)+' %',dl(t.ctr,pr.ctr,1,v=>n1(v)+' pt')],
+  const fN=v=>num(v)?nf.format(v):'–';const K=[['Clics Google · 28 j',fN(t.clics),dl(t.clics,pr.clics,1,v=>nf.format(v))],['Impressions · 28 j',fN(t.impr),dl(t.impr,pr.impr,1,v=>nf.format(v))],['Position moyenne',n1(t.pos),dl(t.pos,pr.pos,-1,n1)],['Taux de clic',num(t.ctr)?n1(t.ctr)+' %':'–',dl(t.ctr,pr.ctr,1,v=>n1(v)+' pt')],
     ['Avis Google',lm&&num(lm.avis)?nf.format(lm.avis)+(num(lm.note)?' · '+n1(lm.note)+'★':''):'–',lm?`<span class="d mute">saisi le ${esc(fmtD(lm.d))}</span>`:'<span class="d mute">à saisir plus bas</span>'],['Appels via la fiche',lm&&num(lm.appels)?nf.format(lm.appels):'–',lm&&pm&&num(lm.appels)&&num(pm.appels)?dl(lm.appels,pm.appels,1,v=>nf.format(v)).replace('28 j précédents','saisie précédente'):'']];
   $('kpis').innerHTML=K.map(([l,v,d])=>`<div class="kpi"><div class="small mute">${l}</div><div class="v">${esc(v)}</div>${d}</div>`).join('');
   const row=(r,lab)=>`<tr><td>${lab}</td><td>${nf.format(r.clics)}</td><td>${nf.format(r.impr)}</td><td>${n1(r.ctr)} %</td><td>${n1(r.pos)}</td></tr>`;
@@ -192,8 +195,8 @@ const seg=(el,o,get,set)=>{el.innerHTML=Object.entries(o).map(([k,v])=>`<button 
 seg($('segM'),MET,()=>metric,v=>metric=v);seg($('segP'),PER,()=>per,v=>per=v);
 const svg=$('chart');
 function draw(){
-  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!D||!D.gsc)return;
-  const src=per==='mois'?D.gsc.mois.map(m=>{const dim=new Date(+m.m.slice(0,4),+m.m.slice(5,7),0).getDate();return {l:fmtM(m.m),v:m[metric],part:m.nbJours<dim-3}}):D.gsc.jours.map(j=>({l:fmtD(j.d).slice(0,5),v:metric==='ctr'?(j.impr?j.clics/j.impr*100:null):j[metric],part:false}));
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!D)return;const G=D.gsc||VIDE;
+  const src=per==='mois'?G.mois.map(m=>{const dim=new Date(+m.m.slice(0,4),+m.m.slice(5,7),0).getDate();return {l:fmtM(m.m),v:m[metric],part:m.nbJours<dim-3}}):G.jours.map(j=>({l:fmtD(j.d).slice(0,5),v:metric==='ctr'?(j.impr?j.clics/j.impr*100:null):j[metric],part:false}));
   const pts=src.filter(p=>num(p.v));
   $('chartTitle').textContent=MET[metric][0]+(per==='mois'?' par mois':' par jour');
   $('chartNote').textContent=per==='mois'&&pts.some(p=>p.part)?'Point gris : mois incomplet (Google publie ses chiffres avec environ 2 jours de retard).':'';
@@ -221,7 +224,7 @@ $('fMan').addEventListener('submit',async e=>{e.preventDefault();const m={d:$('m
   if($('err').hidden){$('manMsg').textContent='Enregistré.';for(const k of ['avis','note','appels'])$('m_'+k).value=''}else $('manMsg').textContent='Échec de l\'enregistrement, réessayez.'});
 $('tMan').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.armed)load(false,'&suppr='+encodeURIComponent(b.dataset.del));else{b.dataset.armed=1;b.textContent='Confirmer ?'}});
 
-const E=encodeURIComponent,host=()=>D&&D.gsc?D.gsc.site.replace(/^sc-domain:/,'').replace(/^https?:\/\//,'').replace(/\/.*$/,''):'';
+const E=encodeURIComponent,host=()=>D&&D.gsc&&!/^sc-creator/.test(D.gsc.site)?D.gsc.site.replace(/^sc-domain:/,'').replace(/^https?:\/\//,'').replace(/\/.*$/,''):'www.diagamter.com';
 const TOOLS=[
  ['Les essentiels',[['Google Search Console','Le détail complet : requêtes, pages, indexation, erreurs.',()=>'https://search.google.com/search-console',['Source des chiffres','key']],["Fiche d'établissement Google",'Vues, appels, itinéraires et avis de votre fiche.',()=>'https://business.google.com/',['Indispensable','key']],['Bing Webmaster Tools','Importe Search Console en un clic. Bing alimente aussi Copilot.',()=>'https://www.bing.com/webmasters',['Gratuit']],['Looker Studio','Rapport Google automatique, envoyé par e-mail chaque mois.',()=>'https://lookerstudio.google.com/',['Gratuit']]]],
  ['Contrôles du site',[['Test des résultats enrichis','Vérifie les données structurées lues par Google (entreprise locale, avis).',()=>'https://search.google.com/test/rich-results?url='+E('https://'+host()),['Gratuit']],['Pages indexées (site:)','Ce que Google a indexé de votre site.',()=>'https://www.google.com/search?q='+E('site:'+host()),['Gratuit']],['SSL Labs','Qualité du certificat HTTPS.',()=>'https://www.ssllabs.com/ssltest/analyze.html?d='+E(host()),['Gratuit']],['WAVE','Accessibilité : contrastes, textes des images, titres.',()=>'https://wave.webaim.org/report#/https://'+host(),['Gratuit']]]],
