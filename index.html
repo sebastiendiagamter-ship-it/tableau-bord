@@ -177,6 +177,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
 .calls{gap:10px}
+.pl.star .plat{margin-left:5px;letter-spacing:0;font-size:10.5px;font-weight:800;color:var(--ink)}
+.fld .seg+.seg{margin-top:2px}
 .nbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center}
 nav.tabs button[data-tab=calls]{position:relative}
 .mbox{gap:8px;box-shadow:0 0 0 2px var(--ord) inset}
@@ -1033,6 +1035,12 @@ function vCurves() {
 const CALLS = { rows: null, opt: {}, state: 'off', at: null, last: 0, q: '', f: 'todo', open: null, draft: null, msg: null, saving: false, add: false, nv: null };
 const callsCfg = () => D && D.role === 'assistant' ? D.live : liveCfg();
 const stars = (t) => { const m = /([1-5])\s*(?:[ée]toiles?|\*|★)/i.exec(t || ''); return m ? +m[1] : null; };
+// Avis : « 5 étoiles » (Google par défaut), « 5 étoiles Trustpilot », « 4 étoiles Avis vérifiés » dans les commentaires
+const PLATS = ['Google', 'Avis vérifiés', 'Trustpilot'];
+const AVRE = /\s*([1-5])\s*(?:[ée]toiles?|\*|★)(?:\s*(google|avis\s*v[ée]rifi[ée]s|trust?pilot))?\s*(?:·\s*)?/i;
+const platNorm = (t) => /trust?pilot/i.test(t || '') ? 'Trustpilot' : /avis\s*v[ée]rifi/i.test(t || '') ? 'Avis vérifiés' : /google/i.test(t || '') ? 'Google' : null;
+const platOf = (x) => { const m = AVRE.exec(x.com || ''); return (m && platNorm(m[2])) || platNorm(x.relance) || 'Google'; };
+const avisCom = (com, k, p) => { const rest = String(com || '').replace(AVRE, ' ').trim(); return k ? k + ' étoile' + (k > 1 ? 's' : '') + (p && p !== 'Google' ? ' ' + p : '') + (rest ? ' · ' + rest : '') : rest; };
 const up = (t) => String(t || '').trim().toUpperCase();
 const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function callUrl(extra) { const c = callsCfg(); return c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + extra + '&t=' + Date.now(); }
@@ -1080,20 +1088,20 @@ function vCalls() {
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
   const flt = { todo: (x) => callKind(x) === 'todo', review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
   const list = rows.filter((x) => q || x.r === CALLS.open || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q));
-  const opts = (k, cur) => (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON']).concat(['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
+  const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     return `<article class="call${open ? ' open' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
-        <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis Google : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span></span>` : '<span class="pl none">Avis —</span>'}</span></button>
+        <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>` : '<span class="pl none">Avis —</span>'}</span></button>
       ${open ? `<div class="ced">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
         <div class="fld"><span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div></div>
         <div class="fld"><span class="lab">Mail de demande d’avis envoyé</span><div class="seg">${opts('avis', d.avis)}</div></div>
         <div class="fld"><span class="lab">Client satisfait</span><div class="seg">${opts('satisf', d.satisf)}</div></div>
-        <div class="fld"><span class="lab">Avis Google</span><div class="seg">${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="${stars(d.com) === k ? 'on' : ''}" data-star="${k}">${k}★</button>`).join('')}<button type="button" data-star="0">—</button></div></div>
+        <div class="fld"><span class="lab">Avis reçu</span><div class="seg">${PLATS.map((p) => `<button type="button" class="${(d.plat || platOf(d)) === p ? 'on' : ''}" data-plat="${p}">${p}</button>`).join('')}</div><div class="seg">${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="${stars(d.com) === k ? 'on' : ''}" data-star="${k}">${k}★</button>`).join('')}<button type="button" data-star="0">—</button></div></div>
         <label class="fld"><span class="lab">Commentaires</span><input class="inp txt" id="ccom" maxlength="300" value="${esc(d.com || '')}"></label>
-        ${CALLS.opt.relance ? `<div class="fld"><span class="lab">Relance</span><div class="seg">${opts('relance', d.relance)}</div></div>` : ''}
+        <div class="fld"><span class="lab">Relance</span><div class="seg">${opts('relance', d.relance, ['OUI', 'NON'])}</div></div>
         <button class="btn sm" data-csave ${CALLS.saving ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : 'Enregistrer'}</button>
         ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
       </div>` : ''}
@@ -1140,7 +1148,8 @@ function bindCalls(v) {
   v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
   v.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const r = +b.dataset.open; CALLS.msg = null; if (CALLS.open === r) { CALLS.open = null; CALLS.draft = null; } else { CALLS.open = r; CALLS.draft = Object.assign({}, CALLS.rows.find((x) => x.r === r)); } render(); });
   v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { CALLS.draft[b.dataset.set] = b.dataset.v; render(); });
-  v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const k = +b.dataset.star; const rest = String(CALLS.draft.com || '').replace(/\s*[0-5]\s*[ée]toiles?\s*/i, ' ').trim(); CALLS.draft.com = k ? (k + ' étoile' + (k > 1 ? 's' : '') + (rest ? ' · ' + rest : '')) : rest; render(); });
+  v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); render(); });
+  v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); render(); });
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { CALLS.draft.com = cc.value; });
   const sv = v.querySelector('[data-csave]');
   if (sv) sv.onclick = async () => {
