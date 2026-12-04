@@ -305,6 +305,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .pl.ok{background:var(--okbg);color:var(--okink)}.pl.ko{background:var(--kobg);color:var(--bad)}.pl.mid{background:var(--soft);color:var(--ord)}.pl.none{background:var(--dayb);color:var(--mut)}
 .ced{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
 .cact{display:flex;gap:8px;flex-wrap:wrap}.cact a{display:inline-flex;align-items:center;text-decoration:none}
+#apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
 body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
@@ -409,6 +410,7 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.d
 </section>
 
 <div id="app" class="hidden">
+  <div id="apercu"><span>👀 Aperçu : tu vois l’appli comme Marie</span><button type="button" data-quitmarie>Revenir à ma vue</button></div>
   <header class="top">
     <img id="logo" alt="Logo">
     <div class="upd"><b id="who">Bordeaux Nord</b><span id="updated"></span></div>
@@ -515,6 +517,21 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
+let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
+function voirMarie() {
+  if (VUE_PATRON || !D || D.role === 'assistant') return;
+  VUE_PATRON = { D, tab: state.tab };
+  D = Object.assign({}, D, { role: 'assistant', live: liveCfg() }); // même affichage et mêmes droits que Marie ; ses saisies ne déclenchent pas d'alerte « Marie a complété »
+  document.body.classList.add('assist', 'apercu'); CALLS.open = null; CALLS.f = 'todo';
+  state.tab = 'calls'; hdr(); render(); window.scrollTo(0, 0);
+}
+function quitterMarie() {
+  if (!VUE_PATRON) return;
+  D = VUE_PATRON.D; VUE_PATRON = null; CALLS.open = null;
+  document.body.classList.remove('assist', 'apercu');
+  state.tab = 'set'; state.setPage = 'marie'; hdr(); callsBadge(); render(); window.scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-quitmarie]')) quitterMarie(); });
 function startAssist() {
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
@@ -1754,7 +1771,7 @@ function vCalls() {
         <button class="btn sm" data-cnew ${CALLS.saving ? 'disabled' : ''}>Ajouter au fichier</button>` : ''}
       ${!CALLS.open && CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
     </section>
-    ${A ? '<button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad);align-self:center;padding:0 22px">Se déconnecter</button>' : ''}
+    ${A ? (VUE_PATRON ? '<button class="btn" data-quitmarie style="align-self:center;padding:0 22px;width:auto">↩ Revenir à ma vue</button>' : '<button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad);align-self:center;padding:0 22px">Se déconnecter</button>') : ''}
   </main>`;
 }
 function bindCalls(v) {
@@ -1832,6 +1849,7 @@ const SETPAGES = [
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
 ];
 function setSub(k) {
@@ -1842,18 +1860,25 @@ function setSub(k) {
   if (k === 'off') { const c = (REG && REG.conges) || [], fut = c.filter((p) => p.f >= nowParts().iso); return fut.length ? plur(fut.length, 'période') + ' à venir · prochaine ' + fper(fut.sort((a, b) => a.d < b.d ? -1 : 1)[0]) : 'Aucune période à venir'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return 'CA du mois sur l’écran d’accueil';
+  if (k === 'marie') return 'Voir l’appli comme ton assistante';
   if (k === 'google') { if (tpDu()) return 'Trustpilot à mettre à jour'; const a = SEO.auto; return !a ? 'Positions relevées automatiquement' : !a.cle ? 'À activer' : a.actif ? 'Chaque lundi depuis Bordeaux' : 'Arrêté'; }
   return 'Mise à jour, déconnexion';
 }
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
 function setList(cur) {
-  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => p.k !== 'google' || D.role !== 'assistant').map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
+  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => !['google', 'marie'].includes(p.k) || D.role !== 'assistant').map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
 }
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
 const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
 function ouvresPer(p) { let n = 0; for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) { const wd = t.getDay(); if (wd && wd !== 6 && !holidays(t.getFullYear()).has(`${t.getMonth() + 1}-${t.getDate()}`)) n++; } return n; }
 let OFFD = { d: '', f: '', l: '', msg: null, saving: false };
 function setPage(k) {
+  if (k === 'marie') return `<section class="card" style="gap:10px">
+      <b style="font-size:15px">Voir l’appli comme Marie</b>
+      <span class="sub">Tu vois exactement l’écran de Marie : uniquement les appels câlins, sans ton chiffre d’affaires ni l’onglet Visibilité. Ce sont les vraies données du fichier « Appels calin » : ce que tu modifies dans l’aperçu est bien enregistré (sans t’envoyer d’alerte « Marie a complété des fiches »).</span>
+      <button class="btn" data-voirmarie>👀 Voir comme Marie</button>
+      <span class="sub">Un bandeau en haut de l’écran te permet de revenir à ta vue à tout moment. Pas besoin de son code, et tu restes connecté.</span>
+    </section>`;
   if (k === 'google') {
     if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.state === 'err' ? 'Script injoignable : ' + esc(SEO.err || '') : 'Lecture…'}</span></section>`; }
     const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), aFaire = (SEO.mots || []).filter((x) => { const r = seoDer(x.id); return !r || r[0] < il7; }).length;
@@ -1933,6 +1958,7 @@ function vSet() {
   return `<main class="narrow"><button class="sback" data-spback><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Réglages</button><h2 style="margin-top:0">${p.t}</h2>${setPage(k)}</main>`;
 }
 function bindSet(v) {
+  v.querySelectorAll('[data-voirmarie]').forEach((b) => b.onclick = () => voirMarie());
   bindAuto(v);
   v.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { state.setPage = b.dataset.sp; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-spback]').forEach((b) => b.onclick = () => { state.setPage = null; render(); window.scrollTo(0, 0); });
