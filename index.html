@@ -247,6 +247,7 @@ nav.tabs.pl button.on{background:none}
 
 .gsl{color:var(--ord)}.gsl b{font-weight:800}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
+.mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
 .mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
 .gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
 .gbch{width:100%;max-width:560px;height:auto;display:block;align-self:center}.gbch text{font-size:11px;fill:var(--mut);font-family:inherit}.gbch text.v{fill:var(--ink);font-weight:800}
@@ -1371,7 +1372,17 @@ function seoGbpBloc() {
   const g = SEO.gbp;
   if (!g || !g.mois || !Object.keys(g.mois).length) return '<section class="card" style="gap:6px"><b style="font-size:14px">Fiche Google</b><span class="sub">Pas encore de chiffres importés depuis la fiche d’établissement.</span></section>';
   const ks = Object.keys(g.mois).sort(), cur = nowParts().iso.slice(0, 7), fini = ks.filter((k) => k < cur);
-  const sel = SEO.gm && g.mois[SEO.gm] ? SEO.gm : fini[fini.length - 1] || ks[ks.length - 1];
+  const sel = SEO.gm || fini[fini.length - 1] || ks[ks.length - 1];
+  // tous les mois depuis le début de l'activité (sept. 2025) jusqu'au mois en cours
+  const tous = []; for (let d = new Date(+(ks[0] < '2025-09' ? ks[0] : '2025-09').slice(0, 4), +(ks[0] < '2025-09' ? ks[0] : '2025-09').slice(5, 7) - 1, 1); ; d.setMonth(d.getMonth() + 1)) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); if (k > cur) break; tous.push(k); }
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const gy = SEO.gy || +sel.slice(0, 4), an0 = +tous[0].slice(0, 4), an1 = +cur.slice(0, 4);
+  const nav = navHead('data-gm', tous, sel, cap(gbpLib(sel)), `<button class="tlink" data-gpick aria-expanded="${!!SEO.gpick}">${SEO.gpick ? 'Fermer ▴' : 'Choisir un mois ▾'}</button>`, false, '') +
+    (SEO.gpick ? `<section class="card" style="gap:10px">
+      <div class="row"><button class="nav-btn" data-gy="${gy - 1}" aria-label="Année précédente" ${gy > an0 ? '' : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b style="font-size:18px">${gy}</b><button class="nav-btn" data-gy="${gy + 1}" aria-label="Année suivante" ${gy < an1 ? '' : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="mpick">${GBP_MC.map((l, i) => { const k = gy + '-' + String(i + 1).padStart(2, '0'), ok = tous.includes(k); return `<button class="${k === sel ? 'on' : ''}${g.mois[k] ? '' : ' nd'}" ${ok ? `data-gm="${k}"` : 'disabled'}>${cap(l)}</button>`; }).join('')}</div>
+      <span class="sub">En gras : mois avec des chiffres Google.</span>
+    </section>` : '');
   const m = g.mois[sel], ix = ks.indexOf(sel), p = ix > 0 && sel < cur ? g.mois[ks[ix - 1]] : null, enCours = sel >= cur;
   const tile = (lab, v, pv) => `<div><span class="lab">${lab}</span><b>${v ?? '—'}</b>${p ? gbpEvo(v, pv) : ''}</div>`;
   // graphique : interactions empilées par mois
@@ -1395,7 +1406,8 @@ function seoGbpBloc() {
   const TM = g.termesMois || null, tMois = TM && TM[sel] ? TM[sel] : null;
   const T = parMois && TM ? { l: tMois || [], m: 1 } : g.termes ? { l: g.termes.l || [], lib: perLib(g.termes) } : null;
   const tLim = SEO.tAll ? 99 : 8;
-  return `<div class="schips">${ks.slice(-12).map((k) => `<button class="chip${k === sel ? ' on' : ''}" data-gm="${k}">${gbpLib(k, true)}${k >= cur ? ' <small>en cours</small>' : ''}</button>`).join('')}</div>
+  if (!m) return `${nav}<section class="card" style="gap:8px"><b style="font-size:15px">Pas de chiffres pour ${gbpLib(sel)}</b><span class="sub">Google ne donne que les 6 derniers mois : les chiffres disponibles commencent en ${gbpLib(ks[0])}. À partir de maintenant, chaque mois relevé reste dans l’application, et tu pourras le retrouver ici.</span><button class="btn2" data-gm="${fini[fini.length - 1] || ks[ks.length - 1]}">Voir ${gbpLib(fini[fini.length - 1] || ks[ks.length - 1])}</button></section>`;
+  return `${nav}
   <section class="card" style="gap:10px">
     <div class="row"><b style="font-size:15px">Fiche Google · ${gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
     <div class="gtot g3">${tile('Interactions', m.i, p && p.i)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}${tile('Clics site web', m.s, p && p.s)}${tile('Personnes', m.v, p && p.v)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}</div>
@@ -1443,8 +1455,9 @@ function seoGscBloc() {
 }
 function bindSeo(v) {
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
-  v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; render(); });
-  const chOn = v.querySelector('.chip.on[data-gm]'); if (chOn) { const row = chOn.parentElement, d = chOn.getBoundingClientRect().left - row.getBoundingClientRect().left; row.scrollLeft += d - (row.clientWidth - chOn.offsetWidth) / 2; }
+  v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; SEO.gpick = false; SEO.gy = null; render(); });
+  const gpk = v.querySelector('[data-gpick]'); if (gpk) gpk.onclick = () => { SEO.gpick = !SEO.gpick; SEO.gy = null; render(); };
+  v.querySelectorAll('[data-gy]').forEach((b) => b.onclick = () => { SEO.gy = +b.dataset.gy; render(); });
   v.querySelectorAll('[data-gp]').forEach((b) => b.onclick = () => { SEO.gp = b.dataset.gp; SEO.tAll = false; render(); });
   const ta = v.querySelector('[data-tall]'); if (ta) ta.onclick = () => { SEO.tAll = true; render(); };
   v.querySelectorAll('[data-gf]').forEach((b) => b.onclick = () => { SEO.gf = b.dataset.gf; SEO.gAll = false; render(); });
