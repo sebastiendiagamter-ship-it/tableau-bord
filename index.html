@@ -548,6 +548,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
+const APP_V = 'tb-v79'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -606,7 +607,7 @@ function start() {
 const LIVE = { state: 'off', at: null, last: 0, busy: false };
 // chiffres trop anciens (plus de 10 min) pendant une lecture : on affiche une attente plutôt qu'un chiffre périmé
 const stale = () => !LIVE.at || Date.now() - new Date(LIVE.at).getTime() > 10 * 60 * 1000;
-const waiting = () => LIVE.state === 'loading' && stale();
+const waiting = () => LIVE.state === 'loading' && !LIVE.at; // écran d'attente seulement à la toute première lecture : sinon les chiffres restent affichés et se mettent à jour en place
 function liveCfg() {
   if (D.live && D.live.url && D.live.key) { try { localStorage.setItem('tb-live', JSON.stringify(D.live)); } catch (e) {} return D.live; }
   try { const c = JSON.parse(localStorage.getItem('tb-live') || 'null'); return c && c.url && c.key ? c : null; } catch (e) { return null; }
@@ -1257,9 +1258,10 @@ function fxSuivre(v, entree) {
 // Joue l'entrée quand on change d'onglet, de mois ou quand les chiffres arrivent (pas à chaque clic)
 function fxApres(v) {
   placerPill();
-  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : '', waiting() ? 'w' : 'd'].join('|');
+  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : ''].join('|');
+  if (state.tab === 'home' && waiting()) { FX.key = null; return; } // l'entrée se jouera à l'arrivée des chiffres
   const entree = key !== FX.key; FX.key = key;
-  if (fxReduit() || (state.tab === 'home' && waiting())) return;
+  if (fxReduit()) return;
   if (!entree) { fxSuivre(v, false); return; }
   const main = v.querySelector('main'); if (!main) return;
   main.classList.add('entree');
@@ -2307,7 +2309,12 @@ async function copyWidget() {
 if ('serviceWorker' in navigator) {
   // nouvelle version publiée : l'appli se recharge d'elle-même une fois
   const had = !!navigator.serviceWorker.controller; let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded) { reloaded = true; try { sessionStorage.setItem('tb-maj', '1'); } catch (e) {} location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', async () => {
+    if (!had || reloaded) return;
+    // la page est lue sur le réseau à chaque ouverture : elle est presque toujours déjà à jour, inutile de tout redessiner
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(); if (t.includes("'" + APP_V + "'")) return; } catch (e) { return; }
+    reloaded = true; try { sessionStorage.setItem('tb-maj', '1'); } catch (e) {} location.reload();
+  });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   }).catch(() => {});
