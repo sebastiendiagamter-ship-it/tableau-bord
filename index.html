@@ -176,6 +176,62 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal img{max-width:100%;max-height:calc(100dvh - 160px);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
+/* ===== Effets visuels (inspirés de l'appli Club 41) : ouverture, dévoilement, cascade, compteurs, barres, courbes, bandeau, onglets ===== */
+@keyframes fxFondu{from{opacity:0}}
+@keyframes fxHaut{from{opacity:0;transform:translateY(14px)}}
+@keyframes fxMonte{from{opacity:0;transform:translateY(60%)}}
+@keyframes fxMonteM{from{transform:translateY(105%)}}
+@keyframes fxPop{from{opacity:0;transform:scale(.4)}}
+@keyframes fxDevoile{from{clip-path:inset(0 100% 0 0 round 18px)}to{clip-path:inset(0 0 0 0 round 18px)}}
+@keyframes fxBarre{from{width:0}}
+@keyframes fxPousse{from{transform:scaleY(0)}}
+@keyframes fxTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fxDefile{to{transform:translateX(-50%)}}
+@keyframes fxLeve{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+@keyframes fxFilet{from{transform:scaleX(0)}}
+@keyframes fxPiece{0%{transform:rotateY(0) scale(.7)}70%{transform:rotateY(1080deg) scale(1.04)}85%{transform:rotateY(1060deg) scale(1)}100%{transform:rotateY(1080deg) scale(1)}}
+@keyframes fxOmbre{0%{transform:scaleX(.5);opacity:.3}70%{transform:scaleX(1.05);opacity:1}100%{transform:scaleX(1)}}
+@keyframes fxReflet{from{background-position:120% 0}to{background-position:-60% 0}}
+@keyframes fxSalut{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-10deg)}45%{transform:rotate(16deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(10deg)}}
+/* carte vedette : se dévoile, puis son contenu arrive en cascade */
+.entree .hero{animation:fxDevoile 1.1s cubic-bezier(.7,0,.2,1) backwards}
+.entree .hero>*{animation:fxHaut .6s .45s cubic-bezier(.2,.8,.2,1) both}
+.entree .hero>.big{animation:fxMonte .8s .5s cubic-bezier(.2,.8,.2,1) both}
+.entree .hero>*:nth-child(n+4){animation-delay:.7s}
+/* barres et histogrammes qui se remplissent, courbes qui se tracent */
+.entree .bar>div{animation:fxBarre 1.1s .35s cubic-bezier(.2,.8,.2,1) both}
+.entree .fxb{transform-box:fill-box;transform-origin:50% 100%;animation:fxPousse .9s cubic-bezier(.2,.8,.2,1) both}
+.entree .fxl{stroke-dasharray:1;animation:fxTrace 1.4s .45s cubic-bezier(.7,0,.2,1) both}
+.entree .ct{animation:fxPop .5s cubic-bezier(.3,1.5,.5,1) both}
+.entree .ct:nth-child(2){animation-delay:.07s}.entree .ct:nth-child(3){animation-delay:.14s}.entree .ct:nth-child(4){animation-delay:.21s}
+/* blocs qui apparaissent à l'écran (en descendant comme en remontant) */
+.rv{opacity:0;transform:translateY(46px) scale(.96);transform-origin:50% 0}
+.rv.rvh{transform:translateY(-40px) scale(.96);transform-origin:50% 100%}
+.rv.vu{opacity:1;transform:none;transition:opacity .4s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+/* bandeau défilant d'infos */
+.tick{position:relative;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--ink);background:var(--soft);border-radius:12px;padding:8px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.tick .tr{display:inline-flex;animation:fxDefile var(--d,40s) linear infinite}
+.tick .tr>span{padding:0 14px}.tick .tr>span[data-go]{cursor:pointer}.tick .tr>i{font-style:normal;color:var(--ord);opacity:.6}
+.tick:active .tr{animation-play-state:paused}
+.tick b{color:var(--ord)}
+/* barre d'onglets en verre avec pastille qui glisse */
+nav.tabs{background:color-mix(in srgb,var(--surf) 62%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+nav.tabs .tpill{position:absolute;left:0;top:0;border-radius:14px;background:var(--soft);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ord) 45%,transparent) inset;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .4s cubic-bezier(.3,1.35,.5,1),opacity .2s;z-index:0}
+nav.tabs button{position:relative;z-index:1}
+nav.tabs.pl button.on{background:none}
+/* écran d'ouverture : le logo tourne comme une pièce, puis le bonjour */
+#splash{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:fxLeve .8s 2.6s cubic-bezier(.4,0,.2,1) forwards;cursor:pointer}
+#splash .sz{position:relative;width:132px;height:132px;perspective:900px}
+#splash .coin{position:absolute;inset:0;border-radius:30px;background:#E2600C url(icon-512.png) center/cover no-repeat;box-shadow:0 14px 34px -14px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06);transform-style:preserve-3d;animation:fxPiece 1.9s .1s cubic-bezier(.2,.7,.2,1) both;overflow:hidden}
+#splash .coin::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 48%,rgba(255,255,255,.15) 55%,transparent 65%);background-size:260% 100%;animation:fxReflet 1.2s 1.6s ease-out both}
+#splash .om{position:absolute;left:14%;right:14%;bottom:-24px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.25),transparent);animation:fxOmbre 1.9s .1s cubic-bezier(.2,.7,.2,1) both}
+#splash .nm{overflow:hidden;padding:0 10px;margin-top:14px}#splash .nm b{display:block;font-size:21px;font-weight:900;letter-spacing:-.3px;color:var(--ink);animation:fxMonteM .7s 1.3s cubic-bezier(.2,.8,.2,1) both}
+#splash .ft{height:4px;width:140px;border-radius:4px;background:var(--or);transform-origin:left;animation:fxFilet .7s 1.6s cubic-bezier(.7,0,.2,1) both}
+#splash .ss{font-size:15px;font-weight:700;color:var(--mut);animation:fxFondu .5s 1.8s both}
+#splash .ss::after{content:'\1F44B';display:inline-block;margin-left:.3em;transform-origin:70% 75%;animation:fxSalut 1.3s 2s ease-in-out both}
+#splash.fin{animation:fxLeve .45s cubic-bezier(.4,0,.2,1) forwards}
+@media (prefers-reduced-motion:reduce){.entree *,.entree,.rv,#splash,#splash *{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.tick{overflow-x:auto}.tick .tr{animation:none}}
+
 .calls{gap:10px}
 .pl.star .plat{margin-left:5px;letter-spacing:0;font-size:10.5px;font-weight:800;color:var(--ink)}
 .fld .seg+.seg{margin-top:2px}
@@ -259,6 +315,7 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
   main.narrow.calls{max-width:none}
   .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:12px;align-items:start}
   .clist .call.open{grid-column:1/-1}
+  nav.tabs{position:sticky}
   .nbadge{position:static;margin-left:2px}
   .mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.mrow:nth-child(2){border-top:none}
   .call.open .ced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
@@ -310,7 +367,7 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
     <div class="upd"><b id="who">Bordeaux Nord</b><span id="updated"></span></div>
   </header>
   <div id="view"></div>
-  <nav class="tabs" aria-label="Navigation principale">
+  <nav class="tabs pl" aria-label="Navigation principale"><span class="tpill" aria-hidden="true"></span>
     <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
@@ -416,6 +473,7 @@ function startAssist() {
   document.getElementById('logo').alt = 'Logo';
   document.body.classList.add('assist');
   state.tab = 'calls';
+  splash();
   render();
 }
 function start() {
@@ -439,6 +497,7 @@ function start() {
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
   document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'set') state.setPage = null; state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+  splash();
   render();
   goLive();
   setTimeout(() => loadCalls(), 2500); // badge « fiches complétées par Marie »
@@ -575,6 +634,7 @@ function render() {
   if (state.tab === 'calls') bindCalls(v);
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  try { fxApres(v); } catch (e) {}
 }
 
 // ---- dates, jours fériés, jours ouvrés ----
@@ -663,6 +723,7 @@ function vHome() {
   const sub = k === cur ? '<span class="sub">Mois en cours</span>' : keys.includes(cur) ? `<button class="tlink" data-month="${cur}">Revenir à ${MOIS[+cur.slice(5) - 1]}</button>` : '';
   return `<main data-swipe="home">
     ${navHead('data-month', keys, k, label(k), sub)}
+    ${tickerAccueil()}
     <section class="card hero">
       ${off}
       <div class="row"><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
@@ -971,17 +1032,17 @@ function vCurves() {
   const both = vis('ca') && vis('prev');
   ca.forEach((v, i) => {
     const x = X(i);
-    if (vis('prev') && prev[i]) svg += `<rect x="${(both ? x - bw - 1 : x - bw / 2).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="${P.prev}"/>`;
+    if (vis('prev') && prev[i]) svg += `<rect class="fxb" data-i="${i}" x="${(both ? x - bw - 1 : x - bw / 2).toFixed(1)}" y="${yC(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(prev[i])).toFixed(1)}" rx="2" fill="${P.prev}"/>`;
     if (vis('ca') && v) {
       const r = Math.min(real[i], v), plan = v - r, bx = both ? x + 1 : x - bw / 2;
-      if (plan > 0.005) { anyPlan = true; svg += `<rect x="${bx.toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="${P.plan}"/>`; }
-      if (r > 0.005) svg += `<rect x="${bx.toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="${P.or}"/>`;
+      if (plan > 0.005) { anyPlan = true; svg += `<rect class="fxb" data-i="${i}" x="${bx.toFixed(1)}" y="${yC(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(v)).toFixed(1)}" rx="2" fill="${P.plan}"/>`; }
+      if (r > 0.005) svg += `<rect class="fxb" data-i="${i}" x="${bx.toFixed(1)}" y="${yC(r).toFixed(1)}" width="${bw.toFixed(1)}" height="${(bottom - yC(r)).toFixed(1)}" rx="2" fill="${P.or}"/>`;
     }
     svg += `<text x="${x.toFixed(1)}" y="${H - 7}" font-size="12" fill="${i === sel ? P.or : P.mut}" font-weight="${i === sel ? 800 : 400}" text-anchor="middle">${'JFMAMJJASOND'[i]}</text>`;
   });
   const line = (arr, from, upto, scale, col, extra) => {
     const pts = []; for (let i = Math.max(0, from); i <= upto; i++) if (arr[i] !== null && arr[i] !== undefined) pts.push(`${X(i).toFixed(1)},${scale(arr[i]).toFixed(1)}`);
-    return pts.length > 1 ? `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-linejoin="round" ${extra}/>` : '';
+    return pts.length > 1 ? `<polyline${/dasharray/.test(extra) ? '' : ' class="fxl" pathLength="1"'} points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-linejoin="round" ${extra}/>` : '';
   };
   const dots = (arr, from, upto, scale, col) => { let o = ''; for (let i = Math.max(0, from); i <= upto; i++) o += `<circle cx="${X(i).toFixed(1)}" cy="${scale(arr[i]).toFixed(1)}" r="${i === sel ? 5 : 2.8}" fill="${col}"${i === sel ? ' stroke="' + P.card + '" stroke-width="2"' : ''}/>`; return o; };
   if (vis('cobj')) svg += line(cObj, 0, 11, yC, P.obj, 'stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round"');
@@ -1031,6 +1092,126 @@ function vCurves() {
   </main>`;
 }
 
+
+// ================= Effets visuels (inspirés de l'appli Club 41) =================
+const FX = { key: null, io: null, pillX: null, pillW: null };
+const fxReduit = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function placerPill() {
+  const nav = document.querySelector('nav.tabs'); if (!nav || getComputedStyle(nav).display === 'none') return;
+  const p = nav.querySelector('.tpill'), b = nav.querySelector('button.on'); if (!p) return;
+  if (!b) { p.style.opacity = '0'; FX.pillX = null; return; }
+  const nr = nav.getBoundingClientRect(), pc = matchMedia('(min-width:960px)').matches, ic = b.querySelector('svg'), r = (pc || !ic ? b : ic).getBoundingClientRect();
+  const w = pc ? r.width : 58, h = pc ? r.height : r.height + 10, x = r.left - nr.left + (r.width - w) / 2, y = r.top - nr.top - (pc ? 0 : 5);
+  p.style.width = w + 'px'; p.style.height = h + 'px'; p.style.top = y + 'px';
+  if (FX.pillX === null || fxReduit()) { p.style.transition = 'none'; p.style.transform = `translateX(${x}px)`; void p.offsetWidth; p.style.transition = ''; }
+  else p.style.transform = `translateX(${x}px)`;
+  p.style.opacity = '1'; FX.pillX = x;
+}
+window.addEventListener('resize', () => { FX.pillX = null; placerPill(); });
+// Les chiffres défilent de 0 jusqu'à leur valeur (même format : €, décimales, %)
+function fxCompter(el, delai) {
+  const txt = el.textContent, m = /-?\d[\d\s  ]*(?:,\d+)?/.exec(txt); if (!m) return;
+  const brut = m[0], v = parseFloat(brut.replace(/[\s  ]/g, '').replace(',', '.')); if (!isFinite(v) || Math.abs(v) < 2) return;
+  const dec = (brut.split(',')[1] || '').length, avant = txt.slice(0, m.index), apres = txt.slice(m.index + brut.length);
+  const f = (x) => avant + x.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/ /g, ' ') + apres;
+  el.textContent = f(0);
+  setTimeout(() => {
+    const t0 = performance.now(), d = 1200;
+    const pas = (t) => { const q = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - q, 3); if (!el.isConnected) return; el.textContent = q < 1 ? f(v * e) : txt; if (q < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  }, delai || 0);
+}
+function fxVoir(e, d) { clearTimeout(e._fxT); e.classList.remove('vu'); e.classList.add('rv'); void e.offsetWidth; e.style.transitionDelay = d + 'ms'; e.classList.add('vu'); e.dataset.fxv = '1'; e._fxT = setTimeout(() => { e.classList.remove('rv', 'vu', 'rvh'); e.style.transitionDelay = ''; }, d + 700); }
+function fxCacher(e, haut) { clearTimeout(e._fxT); e.style.transitionDelay = ''; e.classList.remove('vu'); e.classList.toggle('rvh', !!haut); e.classList.add('rv'); e.dataset.fxv = '0'; }
+// Chaque bloc s'anime quand il entre à l'écran
+function fxSuivre(v, entree) {
+  if (FX.io) { FX.io.disconnect(); FX.io = null; }
+  if (!('IntersectionObserver' in window)) return;
+  const main = v.querySelector('main'); if (!main) return;
+  const els = [];
+  [...main.children].forEach((e) => {
+    if (e.matches('.mhead,.hero,.tick,.chips,.years,script')) return;
+    if (e.matches('.grid2,.clist,.ctiles,.land,.sec2,.setgrid')) [...e.children].forEach((x) => els.push(x)); else els.push(e);
+  });
+  const vh = innerHeight, premiers = [];
+  els.slice(0, 60).forEach((e) => {
+    const r = e.getBoundingClientRect(), visible = r.bottom > 0 && r.top < vh;
+    if (visible && entree) { e.classList.add('rv'); premiers.push(e); } else if (visible) e.dataset.fxv = '1'; else fxCacher(e, r.bottom <= 0);
+  });
+  void main.offsetHeight;
+  const base = entree ? Math.max(0, (FX.splashFin || 0) - Date.now()) : 0;
+  premiers.forEach((e, n) => fxVoir(e, base + 120 + Math.min(n, 10) * 60));
+  FX.io = new IntersectionObserver((es) => {
+    let n = 0;
+    es.forEach((x) => { const e = x.target; if (x.isIntersecting) { if (e.dataset.fxv !== '1') fxVoir(e, Math.min(n++, 5) * 45); } else if (e.dataset.fxv === '1') fxCacher(e, x.boundingClientRect.bottom <= 1); });
+  });
+  els.slice(0, 60).forEach((e) => FX.io.observe(e));
+}
+// Joue l'entrée quand on change d'onglet, de mois ou quand les chiffres arrivent (pas à chaque clic)
+function fxApres(v) {
+  placerPill();
+  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : CALLS.rows ? 'ok' : '', waiting() ? 'w' : 'd'].join('|');
+  const entree = key !== FX.key; FX.key = key;
+  if (fxReduit() || (state.tab === 'home' && waiting())) return;
+  if (!entree) { fxSuivre(v, false); return; }
+  const main = v.querySelector('main'); if (!main) return;
+  main.classList.add('entree');
+  const base = Math.max(0, (FX.splashFin || 0) - Date.now());
+  if (base) main.querySelectorAll('.hero,.hero>*,.bar>div,.fxb,.fxl,.ct').forEach((x) => { x.style.animationDelay = (base / 1000 + (parseFloat(getComputedStyle(x).animationDelay) || 0)).toFixed(2) + 's'; });
+  main.querySelectorAll('.fxb').forEach((x, i) => { x.style.animationDelay = ((base / 1000) + .15 + (+x.dataset.i || 0) * .06).toFixed(2) + 's'; });
+  [...main.querySelectorAll('.big,.val,.ct b')].filter((el) => !el.childElementCount).forEach((el, i) => fxCompter(el, base + 350 + Math.min(i, 8) * 70));
+  setTimeout(() => main.classList.remove('entree'), base + 2600);
+  fxSuivre(v, true);
+}
+// Bandeau d'infos qui défile sur l'accueil
+function tickerAccueil() {
+  if (!D || D.role === 'assistant' || state.month !== nowParts().key) return '';
+  const n = nowParts(), m = D.months[n.key]; if (!m) return '';
+  const it = [], jour = (m.days || {})[n.d] || {}, tot = (e) => (e.v || []).reduce((a, b) => a + b, 0);
+  const nbJ = (jour.v || []).length;
+  it.push(nbJ ? `<span data-go="cal">📅 Aujourd’hui : <b>${plur(nbJ, 'dossier')}</b> · ${eur(tot(jour), 0)}</span>` : `<span data-go="cal">📅 Aucun rendez-vous aujourd’hui</span>`);
+  // prochain rendez-vous
+  const hh = new Date(), hm = String(hh.getHours()).padStart(2, '0') + ':' + String(hh.getMinutes()).padStart(2, '0');
+  let proch = null;
+  for (let i = 0; i < 21 && !proch; i++) {
+    const d = new Date(n.y, n.m - 1, n.d + i), k = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`, e = ((D.months[k] || {}).days || {})[d.getDate()];
+    const ms = ((e && e.m) || []).filter((x) => i > 0 || (x.h || '') > hm).sort((a, b) => (a.h || '').localeCompare(b.h || ''));
+    if (ms.length) proch = { i, d, x: ms[0] };
+  }
+  if (proch) it.push(`<span data-go="cal">⏭️ Prochain rendez-vous : <b>${proch.i === 0 ? 'aujourd’hui' : proch.i === 1 ? 'demain' : JLONG[proch.d.getDay()].toLowerCase() + ' ' + proch.d.getDate()}${proch.x.h ? ' à ' + proch.x.h.replace(':', 'h') : ''}</b>${proch.x.ville ? ' · ' + esc(proch.x.ville) : ''}</span>`);
+  // semaine en cours
+  const dow = (new Date(n.y, n.m - 1, n.d).getDay() + 6) % 7; let sem = 0;
+  for (let i = -dow; i < 7 - dow; i++) { const d = new Date(n.y, n.m - 1, n.d + i), e = ((D.months[`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`] || {}).days || {})[d.getDate()]; if (e) sem += tot(e); }
+  if (sem > 0) it.push(`<span data-go="cal">🗓️ Cette semaine : <b>${eur(sem, 0)}</b></span>`);
+  if (m.obj) it.push(`<span>🎯 Objectif de ${MOIS[n.m - 1]} : <b>${Math.round(m.ca / m.obj * 100)} %</b></span>`);
+  // meilleur mois de l'année
+  const ann = Object.keys(D.months).filter((k) => k.startsWith(n.y + '-') && k <= n.key && D.months[k].ca > 0).sort((a, b) => D.months[b].ca - D.months[a].ca)[0];
+  if (ann && ann !== n.key) it.push(`<span data-go="curves">🏆 Meilleur mois ${n.y} : <b>${MOIS[+ann.slice(5) - 1]}</b> · ${eur(D.months[ann].ca, 0)}</span>`);
+  else if (ann === n.key) it.push(`<span data-go="curves">🏆 <b>${MOIS[n.m - 1]}</b> est ton meilleur mois de ${n.y}</span>`);
+  if (CALLS.rows) {
+    const todo = CALLS.rows.filter((x) => callKind(x) === 'todo').length, av = CALLS.rows.filter((x) => stars(x.com) !== null);
+    if (CALLS.marie && CALLS.marie.length) it.push(`<span data-go="calls">✍️ Marie a complété <b>${plur(CALLS.marie.length, 'fiche')}</b></span>`);
+    if (todo) it.push(`<span data-go="calls">📞 <b>${plur(todo, 'client')}</b> à appeler</span>`);
+    if (av.length) it.push(`<span data-go="calls">⭐ <b>${plur(av.length, 'avis')}</b> · moyenne ${fnum(av.reduce((a, x) => a + stars(x.com), 0) / av.length, 1)}★</span>`);
+  }
+  if (it.length < 2) return '';
+  const l = it.join('<i>•</i>'), d = Math.max(22, it.length * 6);
+  if (!FX.t0) FX.t0 = Date.now();
+  const dl = -(((Date.now() - FX.t0) / 1000) % d).toFixed(2); // le bandeau reprend là où il en était
+  return `<div class="tick" aria-label="Infos du moment"><div class="tr" style="--d:${d}s;animation-delay:${dl}s">${l}<i>•</i>${l}<i>•</i></div></div>`;
+}
+function splash() {
+  if (fxReduit() || document.getElementById('splash')) return;
+  const hh = new Date().getHours(), prenom = D.role === 'assistant' ? 'Marie' : 'Sébastien';
+  const el = document.createElement('div'); el.id = 'splash'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div class="sz"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>Tableau de bord</b></div><div class="ft"></div><div class="ss">${hh >= 18 || hh < 5 ? 'Bonsoir' : 'Bonjour'} ${prenom}</div>`;
+  document.body.appendChild(el);
+  FX.splashFin = Date.now() + 3000;
+  const fin = () => { el.classList.add('fin'); FX.splashFin = Date.now() + 300; setTimeout(() => el.remove(), 500); };
+  el.addEventListener('click', fin);
+  setTimeout(() => el.remove(), 3600);
+}
+
 // ================= Appels câlins (fichier Google Sheets « Appels calin ») =================
 const CALLS = { rows: null, opt: {}, state: 'off', at: null, last: 0, q: '', f: 'todo', open: null, draft: null, msg: null, saving: false, add: false, nv: null };
 const callsCfg = () => D && D.role === 'assistant' ? D.live : liveCfg();
@@ -1055,7 +1236,7 @@ async function loadCalls(force) {
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
     CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls') render();
+  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting())) render();
 }
 function callsBadge() {
   const b = document.getElementById('callsBadge'); if (!b) return;
