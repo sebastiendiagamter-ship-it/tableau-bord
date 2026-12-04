@@ -192,7 +192,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 :root[data-theme=dark] .pl.star{background:#3a2f12}:root[data-theme=dark] .pl.star .st0{color:#5a4a20}
 .notif{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.nbtn{padding:0 16px}.nbtn.arm{background:var(--ord);color:#fff;border-color:var(--ord)}
 .lnk{border:none;background:none;color:var(--ord);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;white-space:nowrap}
-.ctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ct{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
 .ct b{font-size:22px;font-weight:800}.ct small{font-size:12px;color:var(--ord)}.ct.on{border-color:var(--ord);background:var(--soft)}
 .call{background:var(--card);border-radius:14px;overflow:hidden}
@@ -223,6 +223,7 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
 .ckpi .sub{font-size:11px}
 /* ---- tablette ---- */
 @media (min-width:600px){
+  .ctiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   #app{max-width:760px}
   .day{height:64px;font-size:14px}.day small{font-size:11px}
   .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 66px}
@@ -261,7 +262,7 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
   .call.open .ced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
   .call.open .ced>.cact,.call.open .ced>.btn,.call.open .ced>.msg{grid-column:1/-1}
   .call.open .ced>.btn{justify-self:end;min-width:260px}
-  .ctiles{gap:12px}.ct{padding:14px 18px}.ct b{font-size:26px}
+  .ctiles{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.ct{padding:14px 18px}.ct b{font-size:26px}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
@@ -1117,9 +1118,10 @@ function vCalls() {
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
       <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
+      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span>${CALLS.f !== 'all' && !q ? `<button class="lnk" data-cf="all">Tout voir (${rows.length})</button>` : ''}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
     <section class="card" style="gap:10px">
       <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
