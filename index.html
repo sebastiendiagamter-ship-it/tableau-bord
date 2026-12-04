@@ -177,6 +177,8 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
 .calls{gap:10px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.clist{display:flex;flex-direction:column;gap:10px}
 .pl.star{background:#fff4d6;color:#e0a100;letter-spacing:1px;font-size:12px}.pl.star .st0{color:#e6dcc4}
 :root[data-theme=dark] .pl.star{background:#3a2f12}:root[data-theme=dark] .pl.star .st0{color:#5a4a20}
 .notif{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.nbtn{padding:0 16px}.nbtn.arm{background:var(--ord);color:#fff;border-color:var(--ord)}
@@ -242,6 +244,13 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
   .ckpi b{font-size:20px}
   main>.det{position:sticky;top:76px}
   main.narrow{display:flex;align-items:stretch;max-width:780px;width:100%;margin:0 auto}
+  main.narrow.calls{max-width:none}
+  .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:12px;align-items:start}
+  .clist .call.open{grid-column:1/-1}
+  .call.open .ced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+  .call.open .ced>.cact,.call.open .ced>.btn,.call.open .ced>.msg{grid-column:1/-1}
+  .call.open .ced>.btn{justify-self:end;min-width:260px}
+  .ctiles{gap:12px}.ct{padding:14px 18px}.ct b{font-size:26px}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
@@ -1061,12 +1070,12 @@ function vCalls() {
         <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis Google : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span></span>` : '<span class="pl none">Avis —</span>'}</span></button>
       ${open ? `<div class="ced">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
-        <span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div>
-        <span class="lab">Mail de demande d’avis envoyé</span><div class="seg">${opts('avis', d.avis)}</div>
-        <span class="lab">Client satisfait</span><div class="seg">${opts('satisf', d.satisf)}</div>
-        <span class="lab">Avis Google</span><div class="seg">${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="${stars(d.com) === k ? 'on' : ''}" data-star="${k}">${k}★</button>`).join('')}<button type="button" data-star="0">—</button></div>
-        <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Commentaires</span><input class="inp txt" id="ccom" maxlength="300" value="${esc(d.com || '')}"></label>
-        ${CALLS.opt.relance ? `<span class="lab">Relance</span><div class="seg">${opts('relance', d.relance)}</div>` : ''}
+        <div class="fld"><span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div></div>
+        <div class="fld"><span class="lab">Mail de demande d’avis envoyé</span><div class="seg">${opts('avis', d.avis)}</div></div>
+        <div class="fld"><span class="lab">Client satisfait</span><div class="seg">${opts('satisf', d.satisf)}</div></div>
+        <div class="fld"><span class="lab">Avis Google</span><div class="seg">${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="${stars(d.com) === k ? 'on' : ''}" data-star="${k}">${k}★</button>`).join('')}<button type="button" data-star="0">—</button></div></div>
+        <label class="fld"><span class="lab">Commentaires</span><input class="inp txt" id="ccom" maxlength="300" value="${esc(d.com || '')}"></label>
+        ${CALLS.opt.relance ? `<div class="fld"><span class="lab">Relance</span><div class="seg">${opts('relance', d.relance)}</div></div>` : ''}
         <button class="btn sm" data-csave ${CALLS.saving ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : 'Enregistrer'}</button>
         ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
       </div>` : ''}
@@ -1087,7 +1096,7 @@ function vCalls() {
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span>${CALLS.f !== 'all' && !q ? `<button class="lnk" data-cf="all">Tout voir (${rows.length})</button>` : ''}</div>
-    ${list.map(card).join('') || '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
+    ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
     <section class="card" style="gap:10px">
       <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
       ${CALLS.add ? `<div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}" placeholder="DIA-SML01-…"></label><label><span class="lab">Date d’envoi</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"></label></div>
