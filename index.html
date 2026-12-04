@@ -1293,7 +1293,7 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; if (state.tab === 'seo') render();
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1373,6 +1373,7 @@ function vSeo() {
     </div>
     <button class="btn" data-sg>${aFaire.length ? `▶ Faire le relevé (${aFaire.length} mot${aFaire.length > 1 ? 's' : ''} clé${aFaire.length > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button>
     <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Un relevé par semaine suffit : les positions bougent lentement.</span>
+    ${seoAutoBloc()}
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
     <section class="card" style="gap:10px">
@@ -1454,6 +1455,26 @@ function seoGbpBloc() {
   </section>` : ''}
   <span class="sub" style="padding:0 4px">Source : « Performances » de la fiche d’établissement Google${g.lu ? ', relevé le ' + fdate(g.lu.slice(0, 10), false).replace(/^le /, '') : ''}. Google ne garde que 6 mois : l’application conserve l’historique au fil des relevés mensuels.</span>`;
 }
+function seoAutoBloc() {
+  const a = SEO.auto;
+  if (!a) return '';
+  const msg = SEO.msgAuto ? `<span class="msg ${SEO.msgAuto.c}" role="status">${esc(SEO.msgAuto.t)}</span>` : '';
+  if (!a.cle || SEO.autoEdit) return `<section class="card" style="gap:10px">
+      <b style="font-size:15px">Relevé automatique depuis Bordeaux</b>
+      <span class="sub">Chaque lundi matin, tes ${SEO.mots.length} mots clés sont relevés tout seuls, comme si on cherchait depuis Bordeaux, avec un e-mail récapitulatif. C’est gratuit grâce au service SerpApi (250 recherches offertes par mois).</span>
+      <span class="sub"><b>1.</b> Crée un compte gratuit sur <a href="https://serpapi.com/users/sign_up" target="_blank" rel="noopener">serpapi.com</a> (offre « Free »).<br><b>2.</b> Dans ton espace, copie « Your Private API Key ».<br><b>3.</b> Colle-la ici :</span>
+      <div class="row" style="gap:8px"><input class="inp txt" id="serpcle" type="password" autocomplete="off" placeholder="Clé SerpApi" style="flex:1"><button class="btn sm" data-serp-cle style="width:auto;padding:0 18px" ${SEO.saving ? 'disabled' : ''}>Enregistrer</button></div>
+      ${a.cle ? '<button class="tlink" data-serp-annule style="align-self:flex-start">Annuler</button>' : ''}${msg}
+    </section>`;
+  const dern = a.dernier ? fdate(a.dernier, false) + (a.nb ? ' · ' + plur(a.nb, 'mot') + ' clé' + (a.nb > 1 ? 's' : '') : '') : 'pas encore fait';
+  return `<section class="card" style="gap:8px">
+      <div class="row"><b style="font-size:15px">Relevé automatique</b><span class="pl ${a.actif ? 'ok' : 'ko'}">${a.actif ? 'Actif' : 'Arrêté'}</span></div>
+      <span class="sub">Chaque lundi vers 7 h, depuis Bordeaux, avec un e-mail récapitulatif. Dernier relevé : ${dern}. Ce mois-ci : ${a.n || 0} / 250 recherches gratuites.</span>
+      ${a.err ? `<span class="msg ko">Dernier relevé incomplet : ${esc(a.err)}</span>` : ''}
+      <div class="row" style="gap:8px;justify-content:flex-start"><button class="btn2 sm" data-serp-go ${SEO.serpBusy || (a.n || 0) > 200 ? 'disabled' : ''} style="width:auto;padding:0 16px">${SEO.serpBusy ? 'Relevé en cours… (1 min)' : 'Relever maintenant'}</button><button class="tlink" data-serp-edit>Changer la clé</button></div>
+      ${msg}
+    </section>`;
+}
 function seoGscBloc() {
   const g = SEO.gsc;
   if (!g || !g.rows) return '<section class="card" style="gap:6px"><b style="font-size:14px">Search Console</b><span class="sub">Pas encore de données importées depuis le rapport du réseau.</span></section>';
@@ -1473,6 +1494,10 @@ function seoGscBloc() {
   </section>`;
 }
 function bindSeo(v) {
+  const skBtn = v.querySelector('[data-serp-cle]'); if (skBtn) skBtn.onclick = async () => { const c = (v.querySelector('#serpcle').value || '').trim(); if (!c) return; SEO.saving = true; SEO.msgAuto = null; render(); try { await seoMaj({ serpCle: c }); SEO.autoEdit = false; SEO.msgAuto = { c: 'ok', t: 'Clé enregistrée : relevé automatique activé chaque lundi.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
+  const sa = v.querySelector('[data-serp-annule]'); if (sa) sa.onclick = () => { SEO.autoEdit = false; SEO.msgAuto = null; render(); };
+  const se = v.querySelector('[data-serp-edit]'); if (se) se.onclick = () => { SEO.autoEdit = true; SEO.msgAuto = null; render(); };
+  const sg = v.querySelector('[data-serp-go]'); if (sg) sg.onclick = async () => { SEO.serpBusy = true; SEO.msgAuto = null; render(); try { const j = await seoMaj({ serpGo: 1 }); SEO.msgAuto = { c: 'ok', t: 'Relevé fait : ' + plur(j.serp && j.serp.nb || 0, 'mot') + ' clé(s) mis à jour.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.serpBusy = false; render(); };
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; SEO.gpick = false; SEO.gy = null; render(); });
   const gpk = v.querySelector('[data-gpick]'); if (gpk) gpk.onclick = () => { SEO.gpick = !SEO.gpick; SEO.gy = null; render(); };
