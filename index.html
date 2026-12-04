@@ -250,7 +250,7 @@ html.auto #login{display:none}
 .gsl{color:var(--ord)}.gsl b{font-weight:800}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
 .gfold{align-self:flex-start;padding:4px 0}
-.avl{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}.avh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.avs{color:#E8A317;letter-spacing:1px;font-size:13px}.avh .pl{margin-left:auto}
+.avl{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}.avh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.avs{color:#E8A317;letter-spacing:1px;font-size:13px}.avh .pl{margin-left:auto}.avh .avok{margin-left:0;border:none;cursor:pointer;font:inherit;font-size:11px;font-weight:700}
 .gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 44px 42px 40px 56px}@media (max-width:420px){.gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 34px 32px 30px 38px;gap:4px;font-size:12.5px}.gtab.ptab .gh{font-size:10.5px}}.gtab.ptab a{color:var(--ink);text-decoration:none;font-weight:700}.gtab.ptab .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px}a.pl{text-decoration:none}
 .gtab.ctab .gh,.gtab.ctab .gr{grid-template-columns:minmax(0,1fr) 40px 44px 52px}.gtab.ctab .gr.moi{background:color-mix(in srgb,var(--ord) 10%,transparent);font-weight:800;border-radius:8px}
 .seo .seg button{font-size:13px}
@@ -1300,7 +1300,7 @@ function splash() {
 const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'avis', gm: null };
 try { SEO.gtab = localStorage.getItem('tb-gbp-tab') === '1'; } catch (e) {}
 try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'avis', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
-try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; SEO.avisAV = c.avisAV || null; SEO.avisTP = c.avisTP || null; } } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; SEO.avisAV = c.avisAV || null; SEO.avisTP = c.avisTP || null; SEO.avisOk = c.avisOk || []; } } catch (e) {}
 const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const seoGsc = (mot) => { const g = SEO.gsc; if (!g || !g.rows) return null; const m = seoNorm(mot); return g.rows.find((r) => seoNorm(r[0]) === m) || null; };
 const seoMoisG = () => { const g = SEO.gsc; if (!g || !g.debut) return ''; const d = new Date(g.debut + 'T12:00'); return MOIS[d.getMonth()] + ' ' + d.getFullYear(); };
@@ -1322,7 +1322,7 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; seoBadge(); if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google') || (state.tab === 'home' && !waiting() && tpDu())) render();
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [] })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1545,7 +1545,7 @@ function seoAvisBloc() {
     { k: 'g', nom: 'Google', d: g, lien: AVIS_LIEN, coul: 'var(--or)' },
     { k: 'av', nom: 'Avis Vérifiés', d: av, lien: av && av.lien, coul: 'var(--blue)' },
     { k: 'tp', nom: 'Trustpilot', d: tp, lien: tp && tp.lien, coul: 'var(--ok)' },
-  ].filter((p) => p.d && p.d.l);
+  ].filter((p) => p.d && p.d.l).map((p) => { const ok = new Set(SEO.avisOk || []); return Object.assign({}, p, { d: Object.assign({}, p.d, { l: p.d.l.map((x) => !x[2] && ok.has(p.k + '|' + x[0] + '|' + x[3]) ? [x[0], x[1], 1, x[3], x[4]] : x) }) }); });
   if (!P.length) return `<section class="card" style="gap:10px"><b style="font-size:15px">Tes avis</b><span class="sub">Pas encore d’avis relevés.</span>${btn}${msg}</section>`;
   const tous = P.flatMap((p) => p.d.l.map((x) => ({ x, p })) ).sort((a, b) => a.x[0] < b.x[0] ? 1 : -1);
   const sans = tous.filter((o) => !o.x[2]);
@@ -1563,7 +1563,7 @@ function seoAvisBloc() {
     if (t) svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${t}</text>`;
     svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${GBP_MC[+k.slice(5, 7) - 1].replace('.', '')}</text>`;
   });
-  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
+  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
   const lim = SEO.avAll ? 120 : 6;
   // appels câlins → avis
   let calls = '';
@@ -1632,6 +1632,7 @@ function bindAuto(v) {
 }
 function bindSeo(v) {
   v.querySelectorAll('[data-avis-go]').forEach((b) => b.onclick = async () => { SEO.avisBusy = true; SEO.msgAvis = null; render(); try { await seoMaj({ avisGo: 1 }); SEO.msgAvis = { c: 'ok', t: 'Avis relus.' }; } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } SEO.avisBusy = false; render(); });
+  v.querySelectorAll('[data-avok]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = '…'; try { await seoMaj({ avisOk: { k: b.dataset.avok, on: 1 } }); } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } render(); });
   const av = v.querySelector('[data-avall]'); if (av) av.onclick = () => { SEO.avAll = true; render(); };
   const ca = v.querySelector('[data-call]'); if (ca) ca.onclick = () => { SEO.cAll = true; render(); };
   bindAuto(v);
