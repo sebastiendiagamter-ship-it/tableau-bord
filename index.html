@@ -251,7 +251,7 @@ html.auto #login{display:none}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:40px;line-height:1.15;padding:4px 6px;border:none;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.seg button.on{background:var(--ord);color:#fff}
 .gfold{align-self:flex-start;padding:4px 0}
 .avl{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)}.avh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}.avs{color:#E8A317;letter-spacing:1px;font-size:13px}.avh .pl{margin-left:auto}
-.gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 44px 42px 40px 56px}.gtab.ptab a{color:var(--ink);text-decoration:none;font-weight:700}.gtab.ptab .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px}a.pl{text-decoration:none}
+.gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 44px 42px 40px 56px}@media (max-width:420px){.gtab.ptab .gh,.gtab.ptab .gr{grid-template-columns:minmax(0,1fr) 34px 32px 30px 38px;gap:4px;font-size:12.5px}.gtab.ptab .gh{font-size:10.5px}}.gtab.ptab a{color:var(--ink);text-decoration:none;font-weight:700}.gtab.ptab .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px}a.pl{text-decoration:none}
 .gtab.ctab .gh,.gtab.ctab .gr{grid-template-columns:minmax(0,1fr) 40px 44px 52px}.gtab.ctab .gr.moi{background:color-mix(in srgb,var(--ord) 10%,transparent);font-weight:800;border-radius:8px}
 .seo .seg button{font-size:13px}
 .card .sub a{color:var(--ord);font-weight:700}
@@ -419,7 +419,7 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.d
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
     <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels<span class="nbadge" id="callsBadge" hidden></span></button>
-    <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 13l2-2 2 1.5 2.5-3"/></svg>Google<span class="nbadge" id="seoBadge" hidden>!</span></button>
+    <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.6 9.1l5.8-.8z"/></svg>Visibilité<span class="nbadge" id="seoBadge" hidden>!</span></button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </nav>
 </div>
@@ -1278,8 +1278,8 @@ function splash() {
 }
 
 
-// ================= Positionnement Google (mots clés suivis, relevés de position) =================
-const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'mots', gm: null };
+// ================= Visibilité en ligne : avis (Google, Avis Vérifiés, Trustpilot), mots clés, fiche Google, Search Console =================
+const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false, vue: 'avis', gm: null };
 try { SEO.gtab = localStorage.getItem('tb-gbp-tab') === '1'; } catch (e) {}
 try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'avis', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
 try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; SEO.avisAV = c.avisAV || null; SEO.avisTP = c.avisTP || null; } } catch (e) {}
@@ -1324,8 +1324,8 @@ function seoChoix(cur, curC) {
     <span class="lab">Dans la carte Google (les 3 fiches avec le plan)</span><div class="pchips">${SEO_C.map((c) => `<button type="button" class="${curC === c ? 'on' : ''}" data-sc="${c}">${c ? c + 'e' : 'Pas dans la carte'}</button>`).join('')}</div>`;
 }
 function vSeo() {
-  if (!liveCfg()) return '<main class="narrow"><h2>Positionnement Google</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
-  if (!SEO.mots) { loadSeo(); return `<main class="narrow"><h2>Positionnement Google</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${SEO.state === 'err' ? 'Script injoignable' : 'Lecture des mots clés…'}</b></div>${SEO.state === 'err' ? `<span class="sub">${esc(SEO.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
+  if (!liveCfg()) return '<main class="narrow"><h2>Visibilité en ligne</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
+  if (!SEO.mots) { loadSeo(); return `<main class="narrow"><h2>Visibilité en ligne</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${SEO.state === 'err' ? 'Script injoignable' : 'Lecture des mots clés…'}</b></div>${SEO.state === 'err' ? `<span class="sub">${esc(SEO.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
   if (SEO.state !== 'ok') loadSeo();
   const today = nowParts().iso, il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   const der = SEO.mots.map((k) => { const r = seoDer(k.id), gs = seoGsc(k.mot); return { k, r, a: seoAvt(k.id), g: seoGroupe(k.mot), gs, pe: r && r[1] ? r[1] : gs && gs[1] ? gs[1] : null }; });
@@ -1371,19 +1371,19 @@ function vSeo() {
     </article>`;
   };
   const chips = ['all', 'bordeaux', 'prestations', 'communes', 'marque'].map((g) => `<button class="chip${SEO.f === g ? ' on' : ''}" data-sf="${g}">${g === 'all' ? 'Tous' : SEO_GR[g]} <small>${g === 'all' ? der.length : der.filter((x) => x.g === g).length}</small></button>`).join('');
-  const seg = `<div class="seg" role="tablist">${[['mots', 'Mots clés'], ['fiche', 'Fiche Google'], ['avis', 'Avis'], ['gsc', 'Search Console']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
-  if (SEO.vue === 'fiche') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoGbpBloc()}</main>`;
-  if (SEO.vue === 'avis') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoAvisBloc()}</main>`;
-  if (SEO.vue === 'gsc') return `<main class="narrow calls seo"><h2>Positionnement Google</h2>${seg}${seoGscBloc()}</main>`;
+  const seg = `<div class="seg" role="tablist">${[['avis', 'Avis'], ['mots', 'Mots clés'], ['fiche', 'Fiche Google'], ['gsc', 'Search Console']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
+  if (SEO.vue === 'fiche') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoGbpBloc()}</main>`;
+  if (SEO.vue === 'avis') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoAvisBloc()}</main>`;
+  if (SEO.vue === 'gsc') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoGscBloc()}</main>`;
   return `<main class="narrow calls seo">
-    <h2>Positionnement Google</h2>${seg}
+    <h2>Visibilité en ligne</h2>${seg}
     <div class="ctiles">
       <div class="ct"><span class="lab">Top 3</span><b>${top3}</b></div>
       <div class="ct"><span class="lab">Page 1</span><b>${p1}</b></div>
       <div class="ct"><span class="lab">Dans la carte</span><b>${carte}</b></div>
       <div class="ct"><span class="lab">À relever</span><b>${aFaire.length}</b></div>
     </div>
-    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Relevé automatique chaque lundi ; relevé à la main dans Réglages › Relevé Google.</span>
+    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Relevé automatique chaque lundi ; relevé à la main dans Réglages › Avis et positions.</span>
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
     <section class="card" style="gap:10px">
@@ -1503,7 +1503,7 @@ function tpBloc() {
   const t = SEO.avisTP, a = tpAge();
   return `<section class="card" style="gap:10px">
       <div class="row"><b style="font-size:15px">Trustpilot</b><span class="pl ${tpDu() ? 'ko' : 'ok'}">${tpDu() ? 'À mettre à jour' : 'À jour'}</span></div>
-      <span class="sub">Trustpilot bloque les lectures automatiques : la mise à jour se fait depuis ton ordinateur, en un clic. L’appli te le rappelle (pastille rouge sur l’onglet Google) quand la dernière date de plus de ${TP_JOURS} jours.${t && t.lu ? ' Dernière mise à jour : ' + fdate(t.lu.slice(0, 10), false) + (a ? ' (il y a ' + plur(a, 'jour') + ')' : ' (aujourd’hui)') + ' · ' + (t.nb ?? t.l.length) + ' avis.' : ''}</span>
+      <span class="sub">Trustpilot bloque les lectures automatiques : la mise à jour se fait depuis ton ordinateur, en un clic. L’appli te le rappelle (pastille rouge sur l’onglet Visibilité) quand la dernière date de plus de ${TP_JOURS} jours.${t && t.lu ? ' Dernière mise à jour : ' + fdate(t.lu.slice(0, 10), false) + (a ? ' (il y a ' + plur(a, 'jour') + ')' : ' (aujourd’hui)') + ' · ' + (t.nb ?? t.l.length) + ' avis.' : ''}</span>
       <span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome.</span>
       <a class="btn2" href="${esc(TP_FAVORI)}" onclick="event.preventDefault();alert('Fais glisser ce bouton dans ta barre de favoris (sur l’ordinateur), puis clique dessus depuis ta page Trustpilot.')" style="align-self:flex-start;padding:0 16px;display:inline-flex;align-items:center;text-decoration:none">⭐ Trustpilot → Tableau de bord</a>
       <span class="sub"><b>Pour mettre à jour :</b> ouvre <a href="https://fr.trustpilot.com/review/diagamter.com/location/diagnostic-immobilier-bordeaux-nord" target="_blank" rel="noopener">ta page Trustpilot Bordeaux Nord</a> sur l’ordinateur, puis clique sur ce favori. L’appli s’ouvre et enregistre tes avis. Tu peux aussi demander à Claude de le faire.</span>
@@ -1574,7 +1574,7 @@ function seoAvisBloc() {
   const nCe = P.reduce((s, p) => s + cnt(p, cur), 0), nPr = P.reduce((s, p) => s + cnt(p, prec), 0);
   return `${tpRappel()}<section class="card" style="gap:10px">
       <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
-      <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span>Sans rép.</span></div>${P.map(ligneP).join('')}</div>
+      <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span title="Sans réponse">À rép.</span></div>${P.map(ligneP).join('')}</div>
       ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
       <a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis Google ↗</a>
       ${btn}${msg}
@@ -1831,7 +1831,7 @@ const SETPAGES = [
   { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
-  { k: 'google', t: 'Relevé Google', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
 ];
 function setSub(k) {
@@ -1860,7 +1860,7 @@ function setPage(k) {
     return seoAutoBloc() + tpBloc() + `<section class="card" style="gap:10px"><b style="font-size:15px">Relevé à la main</b>
       <span class="sub">Tu ouvres chaque mot clé dans Google et tu notes toi-même la position. Ça ne consomme aucune recherche du service gratuit.</span>
       <button class="btn" data-sg ${SEO.mots ? '' : 'disabled'}>${aFaire ? `▶ Faire le relevé (${aFaire} mot${aFaire > 1 ? 's' : ''} clé${aFaire > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button></section>
-      <span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Google › Mots clés.</span>`;
+      <span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Visibilité › Mots clés, les avis dans Visibilité › Avis.</span>`;
   }
   if (k === 'off') {
     const c = ((REG && REG.conges) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1), today = nowParts().iso;
