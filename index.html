@@ -255,6 +255,7 @@ html.auto #login{display:none}
 .gtab.ctab .gh,.gtab.ctab .gr{grid-template-columns:minmax(0,1fr) 40px 44px 52px}.gtab.ctab .gr.moi{background:color-mix(in srgb,var(--ord) 10%,transparent);font-weight:800;border-radius:8px}
 .seo .seg button{font-size:13px}
 .card .sub a{color:var(--ord);font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.ro>div{display:flex;flex-direction:column;gap:2px;background:var(--dayb);border-radius:10px;padding:8px 10px}.ro b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .tprap{background:var(--kobg);color:var(--bad);border-radius:14px;padding:12px 14px;font-size:14px;gap:10px;align-items:center}.tprap b{white-space:nowrap}
 .mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
 .mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
@@ -1723,11 +1724,15 @@ function vCalls() {
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
+    const lect = A && callKind(x) !== 'todo'; // Marie : seuls les clients « À appeler » sont modifiables
     return `<article class="call${open ? ' open' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>` : '<span class="pl none">Avis —</span>'}</span></button>
       ${open ? `<div class="ced">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
+        ${lect ? `<div class="ro">${[['Contacté par téléphone', x.contact], ['Mail de demande d’avis envoyé', x.avis], ['Client satisfait', x.satisf], ['Avis reçu', st !== null ? platOf(x) + ' · ' + '★'.repeat(st) : ''], ['Commentaires', String(x.com || '').replace(AVRE, ' ').trim()], ['Relance', x.relance]].map(([l, v]) => `<div><span class="lab">${l}</span><b>${esc(v || '—')}</b></div>`).join('')}</div>
+        <span class="sub" style="color:var(--mut)">🔒 Fiche en lecture seule : seuls les clients « À appeler » peuvent être modifiés.</span>
+        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}` : `
         <div class="fld"><span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div></div>
         <div class="fld"><span class="lab">Mail de demande d’avis envoyé</span><div class="seg">${opts('avis', d.avis)}</div></div>
         <div class="fld"><span class="lab">Client satisfait</span><div class="seg">${opts('satisf', d.satisf)}</div></div>
@@ -1735,7 +1740,7 @@ function vCalls() {
         <label class="fld"><span class="lab">Commentaires</span><input class="inp txt" id="ccom" maxlength="300" value="${esc(d.com || '')}"></label>
         <div class="fld"><span class="lab">Relance</span><div class="seg">${opts('relance', d.relance, ['OUI', 'NON'])}</div></div>
         <button class="btn sm" data-csave ${CALLS.saving ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : 'Enregistrer'}</button>
-        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
+        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}`}
       </div>` : ''}
     </article>`;
   };
@@ -1786,6 +1791,7 @@ function bindCalls(v) {
   const sv = v.querySelector('[data-csave]');
   if (sv) sv.onclick = async () => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft, ch = {};
+    if (D.role === 'assistant' && callKind(x) !== 'todo') { CALLS.msg = { c: 'ko', t: 'Fiche en lecture seule' }; render(); return; }
     ['contact', 'avis', 'satisf', 'com', 'relance'].forEach((k) => { if (String(d[k] || '') !== String(x[k] || '')) ch[k] = d[k] || ''; });
     if (!Object.keys(ch).length) { CALLS.msg = { c: 'wait', t: 'Rien à enregistrer' }; render(); return; }
     CALLS.saving = true; CALLS.msg = null; render();
