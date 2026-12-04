@@ -1192,7 +1192,7 @@ function tickerAccueil() {
     const todo = CALLS.rows.filter((x) => callKind(x) === 'todo').length, av = CALLS.rows.filter((x) => stars(x.com) !== null);
     if (CALLS.marie && CALLS.marie.length) it.push(`<span data-go="calls">✍️ Marie a complété <b>${plur(CALLS.marie.length, 'fiche')}</b></span>`);
     if (todo) it.push(`<span data-go="calls">📞 <b>${plur(todo, 'client')}</b> à appeler</span>`);
-    if (av.length) it.push(`<span data-go="calls">⭐ <b>${plur(av.length, 'avis')}</b> · moyenne ${fnum(av.reduce((a, x) => a + stars(x.com), 0) / av.length, 1)}★</span>`);
+    if (av.length) it.push(`<span data-go="calls">⭐ <b>${av.length} avis</b> · moyenne ${fnum(av.reduce((a, x) => a + stars(x.com), 0) / av.length, 1)}★</span>`);
   }
   if (it.length < 2) return '';
   const l = it.join('<i>•</i>'), d = Math.max(22, it.length * 6);
