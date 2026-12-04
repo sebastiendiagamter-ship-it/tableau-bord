@@ -289,6 +289,24 @@ nav.tabs button[data-tab=calls]{position:relative}
 .mrow:first-child{border-top:none}
 .mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}
 .fld{display:flex;flex-direction:column;gap:6px}
+/* fiche guidée */
+.stp{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 10px;padding:14px 0;border-top:1px solid var(--line)}
+.stp .n{width:28px;height:28px;border-radius:50%;background:var(--dayb);color:var(--mut);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.stp.ok .n{background:var(--okbg);color:var(--okink)}
+.stp .h{display:flex;flex-direction:column;gap:2px;align-self:center}.stp .q{font-size:15.5px;font-weight:700;line-height:1.25}
+.stp .bd{grid-column:2;display:flex;flex-direction:column;gap:10px}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.cho{flex:1 1 0;min-width:92px;min-height:50px;border:1.5px solid var(--bd);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0 12px;transition:background .15s,border-color .15s}
+.cho.sm{min-height:42px;font-size:14px;min-width:90px}
+.cho .ic{font-size:16px;line-height:1}
+.cho.on{border-width:2px}.cho.on.ok{background:var(--okbg);border-color:var(--ok);color:var(--okink)}.cho.on.ko{background:var(--kobg);border-color:var(--bad);color:var(--bad)}.cho.on.mid{background:var(--soft);border-color:var(--ord);color:var(--ord)}
+.strs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.strs button{border:none;background:none;font-size:38px;line-height:1;color:var(--bd);cursor:pointer;padding:0 3px;min-width:44px;min-height:44px}.strs button.on{color:#f5b301}.strs .sub{margin-left:8px}
+.stp textarea{resize:vertical;min-height:56px;font:inherit;font-size:15px;padding:10px 12px;line-height:1.35}
+.cfoot{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.cfoot .btn{min-height:52px;font-size:16px}.cfoot .btn:disabled{opacity:.55}
+.ced.stps{gap:0}.ced.stps>.cact{padding-bottom:12px}
+.ced.stps .cact a{flex:1;justify-content:center;min-height:46px}
+.ced.stps .cact a{white-space:nowrap}.ced.stps .cact a[href^="tel:"]{flex:2.2}
+@media (max-width:599px){.cho{min-width:0;flex-direction:column;gap:2px;min-height:58px;font-size:14px;padding:4px 4px;line-height:1.15}.cho .ic{font-size:17px}.cho.sm{min-height:44px;flex-direction:row}}
 .clist{display:flex;flex-direction:column;gap:10px}
 .pl.star{background:#fff4d6;color:#e0a100;letter-spacing:1px;font-size:12px}.pl.star .st0{color:#e6dcc4}
 :root[data-theme=dark] .pl.star{background:#3a2f12}:root[data-theme=dark] .pl.star .st0{color:#5a4a20}
@@ -364,6 +382,10 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
   .nbadge{position:static;margin-left:2px}
   .mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.mrow:nth-child(2){border-top:none}
   .call.open .ced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+  .call.open .ced.stps{display:flex;flex-direction:column;gap:0;max-width:880px}
+  .stp{grid-template-columns:28px minmax(220px,300px) minmax(0,1fr);align-items:center}.stp .bd{grid-column:3}
+  .ced.stps .cact a{flex:0 0 auto;padding:0 22px}
+  .cfoot{flex-direction:row;align-items:center;justify-content:flex-end}.cfoot .btn{min-width:280px;width:auto}
   .call.open .ced>.cact,.call.open .ced>.btn,.call.open .ced>.msg{grid-column:1/-1}
   .call.open .ced>.btn{justify-self:end;min-width:260px}
   .ctiles{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.ct{padding:14px 18px}.ct b{font-size:26px}
@@ -1728,6 +1750,9 @@ function callKind(x) {
   if (up(x.avis) === 'OUI') return 'review';      // mail d'avis envoyé : avis à vérifier
   return 'called';
 }
+// libellés parlants des réponses du fichier (OUI / NON / REP…)
+const LIBC = { contact: { OUI: ['Joint', '✓', 'ok'], NON: ['Pas joint', '✕', 'ko'], REP: ['Répondeur', '☎', 'mid'] }, satisf: { OUI: ['Satisfait', '🙂', 'ok'], NON: ['Pas satisfait', '🙁', 'ko'] }, avis: { OUI: ['Envoyé', '✓', 'ok'], NON: ['Pas envoyé', '✕', 'ko'] }, relance: { OUI: ['À relancer', '↻', 'mid'], NON: ['Pas besoin', '✓', 'ok'] } };
+const libC = (k, v) => { const u = up(v), m = LIBC[k] && LIBC[k][u]; return m ? m[0] : String(v || ''); };
 function pill(label, v) {
   const u = up(v), cls = u === 'OUI' ? 'ok' : u === 'NON' ? 'ko' : u ? 'mid' : 'none';
   return `<span class="pl ${cls}">${label} ${u ? esc(v) : '—'}</span>`;
@@ -1742,28 +1767,45 @@ function vCalls() {
   const flt = { todo: (x) => callKind(x) === 'todo', review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
   const list = rows.filter((x) => q || x.r === CALLS.open || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
+  // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
+  const choix = (k, d) => { const vals = (k === 'contact' && CALLS.opt.contact && CALLS.opt.contact.length ? CALLS.opt.contact : Object.keys(LIBC[k])); return `<div class="chs">${vals.map((o) => { const m = (LIBC[k] && LIBC[k][up(o)]) || [o, '', 'mid'], on = up(d[k]) === up(o); return `<button type="button" class="cho${on ? ' on ' + m[2] : ''}" aria-pressed="${on}" data-set="${k}" data-v="${esc(o)}">${m[1] ? `<span class="ic" aria-hidden="true">${m[1]}</span>` : ''}${esc(m[0])}</button>`; }).join('')}</div>`; };
+  const etape = (n, ok, q, aide, corps) => `<div class="stp${ok ? ' ok' : ''}"><span class="n" aria-hidden="true">${ok ? '✓' : n}</span><div class="h"><b class="q">${q}</b>${aide ? `<span class="sub">${aide}</span>` : ''}</div><div class="bd">${corps}</div></div>`;
+  const guide = (x, d) => {
+    const st = stars(d.com), pf = d.plat || platOf(d), joint = up(d.contact) === 'OUI', mailOk = up(d.avis) === 'OUI', note = String(d.com || '').replace(AVRE, ' ').trim();
+    const avisOuvert = mailOk || st !== null || d.plat;
+    const nChg = ['contact', 'avis', 'satisf', 'com', 'relance'].filter((k) => String(d[k] || '') !== String(x[k] || '')).length;
+    let i = 0; const E = [];
+    E.push(etape(++i, !!up(d.contact), 'As-tu eu le client au téléphone ?', '', choix('contact', d)));
+    if (joint || up(d.satisf)) E.push(etape(++i, !!up(d.satisf), 'Le client est-il satisfait ?', '', choix('satisf', d)));
+    E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<a class="lnk" href="mailto:${esc(x.mail)}">Écrire au client ↗</a>` : '', choix('avis', d)));
+    if (avisOuvert) E.push(etape(++i, st !== null, 'Le client a-t-il laissé un avis ?', st === null ? 'Choisis le site, puis touche le nombre d’étoiles' : '', `<div class="chs">${PLATS.map((p) => `<button type="button" class="cho sm${pf === p && (st !== null || d.plat) ? ' on mid' : ''}" data-plat="${p}">${p}</button>`).join('')}</div>
+      <div class="strs" role="radiogroup" aria-label="Nombre d’étoiles">${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" aria-checked="${st === k}" aria-label="${k} étoile${k > 1 ? 's' : ''}" class="${st !== null && k <= st ? 'on' : ''}" data-star="${st === k ? 0 : k}">★</button>`).join('')}${st !== null ? `<span class="sub">${st}/5 sur ${pf}</span>` : ''}</div>`));
+    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', '', choix('relance', d)));
+    E.push(etape(++i, !!note, 'Une remarque ?', 'Facultatif', `<textarea class="inp txt" id="ccom" rows="2" maxlength="300" placeholder="Ce que le client a dit, quand le rappeler…">${esc(note)}</textarea>`));
+    const nx = CALLS.next;
+    return `${E.join('')}
+      <div class="cfoot">
+        <button class="btn" data-csave ${CALLS.saving || !nChg ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : nChg ? 'Enregistrer' : CALLS.msg && CALLS.msg.c === 'ok' ? '✓ Enregistré' : 'Rien à enregistrer pour l’instant'}</button>
+        ${CALLS.msg && CALLS.msg.c !== 'ok' ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
+        ${CALLS.msg && CALLS.msg.c === 'ok' && !nChg && nx ? `<button class="btn2" data-cnext="${nx}">Client suivant →</button>` : ''}
+      </div>`;
+  };
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     const lect = A && callKind(x) !== 'todo'; // Marie : seuls les clients « À appeler » sont modifiables
     return `<article class="call${open ? ' open' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
-        <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>` : '<span class="pl none">Avis —</span>'}</span></button>
-      ${open ? `<div class="ced">
+        <span class="pls">${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>` : ''}</span></button>
+      ${open ? `<div class="ced${lect ? '' : ' stps'}">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
-        ${lect ? `<div class="ro">${[['Contacté par téléphone', x.contact], ['Mail de demande d’avis envoyé', x.avis], ['Client satisfait', x.satisf], ['Avis reçu', st !== null ? platOf(x) + ' · ' + '★'.repeat(st) : ''], ['Commentaires', String(x.com || '').replace(AVRE, ' ').trim()], ['Relance', x.relance]].map(([l, v]) => `<div><span class="lab">${l}</span><b>${esc(v || '—')}</b></div>`).join('')}</div>
+        ${lect ? `<div class="ro">${[['Appel', libC('contact', x.contact)], ['Mail de demande d’avis', libC('avis', x.avis)], ['Client satisfait', libC('satisf', x.satisf)], ['Avis reçu', st !== null ? platOf(x) + ' · ' + '★'.repeat(st) : ''], ['Commentaires', String(x.com || '').replace(AVRE, ' ').trim()], ['Relance', libC('relance', x.relance)]].map(([l, v]) => `<div><span class="lab">${l}</span><b>${esc(v || '—')}</b></div>`).join('')}</div>
         <span class="sub" style="color:var(--mut)">🔒 Fiche en lecture seule : seuls les clients « À appeler » peuvent être modifiés.</span>
-        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}` : `
-        <div class="fld"><span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div></div>
-        <div class="fld"><span class="lab">Mail de demande d’avis envoyé</span><div class="seg">${opts('avis', d.avis)}</div></div>
-        <div class="fld"><span class="lab">Client satisfait</span><div class="seg">${opts('satisf', d.satisf)}</div></div>
-        <div class="fld"><span class="lab">Avis reçu</span><div class="seg">${PLATS.map((p) => `<button type="button" class="${(d.plat || platOf(d)) === p ? 'on' : ''}" data-plat="${p}">${p}</button>`).join('')}</div><div class="seg">${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="${stars(d.com) === k ? 'on' : ''}" data-star="${k}">${k}★</button>`).join('')}<button type="button" data-star="0">—</button></div></div>
-        <label class="fld"><span class="lab">Commentaires</span><input class="inp txt" id="ccom" maxlength="300" value="${esc(d.com || '')}"></label>
-        <div class="fld"><span class="lab">Relance</span><div class="seg">${opts('relance', d.relance, ['OUI', 'NON'])}</div></div>
-        <button class="btn sm" data-csave ${CALLS.saving ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : 'Enregistrer'}</button>
-        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}`}
+        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}${CALLS.msg && CALLS.msg.c === 'ok' && CALLS.next ? `<button class="btn" data-cnext="${CALLS.next}">Client suivant →</button>` : ''}` : `
+        ${guide(x, d)}`}
       </div>` : ''}
     </article>`;
   };
+  { const ix = list.findIndex((x) => x.r === CALLS.open), nx = ix >= 0 ? list.slice(ix + 1).find((x) => x.r !== CALLS.open && flt(x)) : null; CALLS.next = nx ? nx.r : null; }
   const nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
   const nNew = CALLS.notif ? CALLS.rows.filter((x) => x.r > CALLS.notif.row).length : null;
   const notifBox = A ? '' : `<div class="notif">
@@ -1804,10 +1846,11 @@ function bindCalls(v) {
   if (cq) cq.addEventListener('input', () => { CALLS.q = cq.value; const pos = cq.selectionStart; render(); const n2 = document.getElementById('cq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
   v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
   v.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const r = +b.dataset.open; CALLS.msg = null; if (CALLS.open === r) { CALLS.open = null; CALLS.draft = null; } else { CALLS.open = r; CALLS.draft = Object.assign({}, CALLS.rows.find((x) => x.r === r)); } render(); });
-  v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { CALLS.draft[b.dataset.set] = b.dataset.v; render(); });
-  v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); render(); });
-  v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); render(); });
-  const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { CALLS.draft.com = cc.value; });
+  v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set, d = CALLS.draft; d[k] = up(d[k]) === up(b.dataset.v) ? '' : b.dataset.v; CALLS.msg = null; render(); });
+  v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); CALLS.msg = null; render(); });
+  v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); CALLS.msg = null; render(); });
+  const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
+  v.querySelectorAll('[data-cnext]').forEach((b) => b.onclick = () => { const r = +b.dataset.cnext, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const sv = v.querySelector('[data-csave]');
   if (sv) sv.onclick = async () => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft, ch = {};
@@ -1815,7 +1858,7 @@ function bindCalls(v) {
     ['contact', 'avis', 'satisf', 'com', 'relance'].forEach((k) => { if (String(d[k] || '') !== String(x[k] || '')) ch[k] = d[k] || ''; });
     if (!Object.keys(ch).length) { CALLS.msg = { c: 'wait', t: 'Rien à enregistrer' }; render(); return; }
     CALLS.saving = true; CALLS.msg = null; render();
-    try { const row = await sendCall({ r: x.r, dossier: x.dossier, champs: ch }); Object.assign(x, row); CALLS.draft = Object.assign({}, row); CALLS.msg = { c: 'ok', t: '✓ Enregistré dans le fichier' }; }
+    try { const row = await sendCall({ r: x.r, dossier: x.dossier, champs: ch }); Object.assign(x, row); CALLS.draft = Object.assign({}, row); CALLS.msg = { c: 'ok', t: '✓ Enregistré' }; }
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
     CALLS.saving = false; render();
   };
