@@ -1291,7 +1291,7 @@ async function loadSeo(force) {
   SEO.busy = true; if (!SEO.mots) { SEO.state = 'loading'; if (state.tab === 'seo') render(); }
   try { const j = await seoCall('&seo=1'); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide'); seoSet(j); SEO.state = 'ok'; }
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  SEO.busy = false; if (state.tab === 'seo') render();
+  SEO.busy = false; if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google')) render();
 }
 function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null })); } catch (e) {} }
 async function seoMaj(o) {
@@ -1373,7 +1373,6 @@ function vSeo() {
     </div>
     <button class="btn" data-sg>${aFaire.length ? `▶ Faire le relevé (${aFaire.length} mot${aFaire.length > 1 ? 's' : ''} clé${aFaire.length > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button>
     <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Un relevé par semaine suffit : les positions bougent lentement.</span>
-    ${seoAutoBloc()}
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
     <section class="card" style="gap:10px">
@@ -1493,11 +1492,14 @@ function seoGscBloc() {
     <span class="sub">Source : rapport « Performance bureaux » du réseau Diagamter (Search Console), du ${fdate(g.debut, false).replace(/^le /, '')} au ${fdate(g.fin, false).replace(/^le /, '')}. Les recherches trop rares sont masquées par Google, d’où des totaux plus élevés que la somme des lignes.</span>
   </section>`;
 }
-function bindSeo(v) {
+function bindAuto(v) {
   const skBtn = v.querySelector('[data-serp-cle]'); if (skBtn) skBtn.onclick = async () => { const c = (v.querySelector('#serpcle').value || '').trim(); if (!c) return; SEO.saving = true; SEO.msgAuto = null; render(); try { await seoMaj({ serpCle: c }); SEO.autoEdit = false; SEO.msgAuto = { c: 'ok', t: 'Clé enregistrée : relevé automatique activé chaque lundi.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
   const sa = v.querySelector('[data-serp-annule]'); if (sa) sa.onclick = () => { SEO.autoEdit = false; SEO.msgAuto = null; render(); };
   const se = v.querySelector('[data-serp-edit]'); if (se) se.onclick = () => { SEO.autoEdit = true; SEO.msgAuto = null; render(); };
   const sg = v.querySelector('[data-serp-go]'); if (sg) sg.onclick = async () => { SEO.serpBusy = true; SEO.msgAuto = null; render(); try { const j = await seoMaj({ serpGo: 1 }); SEO.msgAuto = { c: 'ok', t: 'Relevé fait : ' + plur(j.serp && j.serp.nb || 0, 'mot') + ' clé(s) mis à jour.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.serpBusy = false; render(); };
+}
+function bindSeo(v) {
+  bindAuto(v);
   v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; SEO.gpick = false; SEO.gy = null; render(); });
   const gpk = v.querySelector('[data-gpick]'); if (gpk) gpk.onclick = () => { SEO.gpick = !SEO.gpick; SEO.gy = null; render(); };
@@ -1713,6 +1715,7 @@ const SETPAGES = [
   { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
+  { k: 'google', t: 'Relevé Google', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
 ];
 function setSub(k) {
@@ -1723,17 +1726,22 @@ function setSub(k) {
   if (k === 'off') { const c = (REG && REG.conges) || [], fut = c.filter((p) => p.f >= nowParts().iso); return fut.length ? plur(fut.length, 'période') + ' à venir · prochaine ' + fper(fut.sort((a, b) => a.d < b.d ? -1 : 1)[0]) : 'Aucune période à venir'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return 'CA du mois sur l’écran d’accueil';
+  if (k === 'google') { const a = SEO.auto; return !a ? 'Positions relevées automatiquement' : !a.cle ? 'À activer' : a.actif ? 'Chaque lundi depuis Bordeaux' : 'Arrêté'; }
   return 'Mise à jour, déconnexion';
 }
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
 function setList(cur) {
-  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
+  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => p.k !== 'google' || D.role !== 'assistant').map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
 }
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
 const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
 function ouvresPer(p) { let n = 0; for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) { const wd = t.getDay(); if (wd && wd !== 6 && !holidays(t.getFullYear()).has(`${t.getMonth() + 1}-${t.getDate()}`)) n++; } return n; }
 let OFFD = { d: '', f: '', l: '', msg: null, saving: false };
 function setPage(k) {
+  if (k === 'google') {
+    if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.state === 'err' ? 'Script injoignable : ' + esc(SEO.err || '') : 'Lecture…'}</span></section>`; }
+    return seoAutoBloc() + '<span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Google › Mots clés.</span>';
+  }
   if (k === 'off') {
     const c = ((REG && REG.conges) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1), today = nowParts().iso;
     const list = c.length ? c.map((p, i) => `<div class="cg"${p.f < today ? ' style="opacity:.55"' : ''}><div><b>${esc(cap(fper(p)))}</b><span class="sub">${p.l ? esc(p.l) + ' · ' : ''}${plur(ouvresPer(p), 'jour')} ouvré${ouvresPer(p) > 1 ? 's' : ''}${p.f < today ? ' · passé' : ''}</span></div><button data-deloff="${esc(p.d + '|' + p.f)}" ${OFFD.saving ? 'disabled' : ''}>Supprimer</button></div>`).join('') : '<span class="sub">Aucune période enregistrée.</span>';
@@ -1805,6 +1813,7 @@ function vSet() {
   return `<main class="narrow"><button class="sback" data-spback><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Réglages</button><h2 style="margin-top:0">${p.t}</h2>${setPage(k)}</main>`;
 }
 function bindSet(v) {
+  bindAuto(v);
   v.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { state.setPage = b.dataset.sp; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-spback]').forEach((b) => b.onclick = () => { state.setPage = null; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-refresh]').forEach((b) => b.onclick = () => { refresh(); window.scrollTo(0, 0); });
