@@ -177,6 +177,15 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
 .calls{gap:10px}
+.nbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center}
+nav.tabs button[data-tab=calls]{position:relative}
+.mbox{gap:8px;box-shadow:0 0 0 2px var(--ord) inset}
+.mhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhd b{font-size:15px}
+.sm2{min-height:34px;padding:0 14px;font-size:14px}
+.mlist{display:flex;flex-direction:column}
+.mrow{display:flex;align-items:center;gap:10px;border:none;border-top:1px solid var(--line);background:none;padding:9px 2px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.mrow:first-child{border-top:none}
+.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}
 .fld{display:flex;flex-direction:column;gap:6px}
 .clist{display:flex;flex-direction:column;gap:10px}
 .pl.star{background:#fff4d6;color:#e0a100;letter-spacing:1px;font-size:12px}.pl.star .st0{color:#e6dcc4}
@@ -247,6 +256,8 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
   main.narrow.calls{max-width:none}
   .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:12px;align-items:start}
   .clist .call.open{grid-column:1/-1}
+  .nbadge{position:static;margin-left:2px}
+  .mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.mrow:nth-child(2){border-top:none}
   .call.open .ced{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
   .call.open .ced>.cact,.call.open .ced>.btn,.call.open .ced>.msg{grid-column:1/-1}
   .call.open .ced>.btn{justify-self:end;min-width:260px}
@@ -300,7 +311,7 @@ body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
     <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
-    <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels</button>
+    <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels<span class="nbadge" id="callsBadge" hidden></span></button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </nav>
 </div>
@@ -427,6 +438,7 @@ function start() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'set') state.setPage = null; state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
   render();
   goLive();
+  setTimeout(() => loadCalls(), 2500); // badge « fiches complétées par Marie »
 }
 
 // ---- lecture en direct de l'agenda (script Google) ----
@@ -480,7 +492,7 @@ function mergeLive(j) {
     Object.assign(m, { days, ca: Math.round(ca * 100) / 100, nb, real: Math.round(real * 100) / 100, realNb, fromRecap: false, live: true });
   });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden || !D) return; if (D.role !== 'assistant') goLive(); if (state.tab === 'calls') loadCalls(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden || !D) return; if (D.role !== 'assistant') goLive(); loadCalls(); });
 // ---- tirer vers le bas pour actualiser (et clic sur « Mis à jour… » sur ordinateur) ----
 const PTR = document.createElement('div');
 PTR.id = 'ptr'; PTR.setAttribute('aria-live', 'polite');
@@ -1032,9 +1044,14 @@ async function loadCalls(force) {
     const j = await (await fetch(callUrl('&appels=1'), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' })).json();
     clearTimeout(tm);
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
-    CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.state = 'ok';
+    CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  CALLS.busy = false; hdr(); if (state.tab === 'calls') render();
+  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls') render();
+}
+function callsBadge() {
+  const b = document.getElementById('callsBadge'); if (!b) return;
+  const n = D && D.role !== 'assistant' && CALLS.marie ? CALLS.marie.length : 0;
+  b.hidden = !n; b.textContent = n > 9 ? '9+' : n; b.title = n ? 'Marie a complété ' + plur(n, 'fiche') : '';
 }
 async function sendCall(payload) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -1066,7 +1083,7 @@ function vCalls() {
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     return `<article class="call${open ? ' open' : ''}">
-      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
+      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl star" title="Avis Google : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span></span>` : '<span class="pl none">Avis —</span>'}</span></button>
       ${open ? `<div class="ced">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
@@ -1087,8 +1104,15 @@ function vCalls() {
       <button class="btn2 nbtn${CALLS.nArm ? ' arm' : ''}" data-notif ${CALLS.nBusy ? 'disabled' : ''}>${CALLS.nBusy ? 'Envoi…' : CALLS.nArm ? 'Confirmer l’envoi à Marie' : '🔔 Prévenir Marie'}</button>
       <span class="sub">${CALLS.nMsg ? esc(CALLS.nMsg) : CALLS.notif ? `Dernier envoi ${fdate(CALLS.notif.at)}${nNew ? ` · <b class="nw" style="color:var(--ord)">${plur(nNew, 'dossier')} ajouté${nNew > 1 ? 's' : ''} depuis</b>` : ''}` : 'Marie reçoit un e-mail avec les dossiers ajoutés'}</span>
     </div>`;
+  const LIB = { contact: 'Tél.', avis: 'Mail', satisf: 'Satisfait', com: '', relance: 'Relance', nom: 'Nom', tel: 'Tél.', mail: 'E-mail' };
+  const mDesc = (c) => c.nouveau ? 'Nouveau dossier' : Object.keys(c).map((k) => k === 'com' ? (stars(c[k]) !== null ? '★'.repeat(stars(c[k])) : c[k] ? '« ' + c[k] + ' »' : 'commentaire effacé') : LIB[k] + ' ' + (c[k] || '—')).join(' · ');
+  const mList = !A && CALLS.marie && CALLS.marie.length ? CALLS.marie.slice().reverse() : null;
+  const marieBox = mList ? `<section class="card mbox">
+      <div class="mhd"><b>✍️ Marie a complété ${plur(mList.length, 'fiche')}</b><button class="btn2 sm2" data-mvu ${CALLS.mBusy ? 'disabled' : ''}>${CALLS.mBusy ? '…' : 'Vu ✓'}</button></div>
+      <div class="mlist">${mList.map((m) => `<button class="mrow" data-mgo="${m.r}"><span class="cnm"><b>${esc(m.n || '(sans nom)')}</b><span class="sub">${esc(mDesc(m.c))}</span></span><span class="sub nw">${esc(fdate(m.at).replace(/^le /, ''))}</span></button>`).join('')}</div>
+    </section>` : '';
   return `<main class="narrow calls">
-    <h2>Appels câlins</h2>${notifBox}
+    <h2>Appels câlins</h2>${notifBox}${marieBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
@@ -1139,6 +1163,13 @@ function bindCalls(v) {
       CALLS.notif = j.notif; CALLS.nMsg = '✓ Marie prévenue' + (n ? ' (' + n + (n > 1 ? ' nouveaux dossiers)' : ' nouveau dossier)') : '');
     } catch (e) { CALLS.nMsg = 'Non envoyé : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message); }
     CALLS.nBusy = false; render();
+  };
+  v.querySelectorAll('[data-mgo]').forEach((b) => b.onclick = () => { const r = +b.dataset.mgo, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; CALLS.q = ''; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const mv = v.querySelector('[data-mvu]');
+  if (mv) mv.onclick = async () => {
+    CALLS.mBusy = true; render();
+    try { const j = await (await fetch(callUrl('&vuMarie=1'), { cache: 'no-store', redirect: 'follow' })).json(); if (j && j.ok) CALLS.marie = []; } catch (e) {}
+    CALLS.mBusy = false; callsBadge(); render();
   };
   const nw2 = v.querySelector('[data-cnew]');
   if (nw2) nw2.onclick = async () => {
