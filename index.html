@@ -183,7 +183,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 @keyframes fxHaut{from{opacity:0;transform:translateY(14px)}}
 @keyframes fxMonte{from{opacity:0;transform:translateY(60%)}}
 @keyframes fxMonteM{from{transform:translateY(105%)}}
-@keyframes fxPop{from{opacity:0;transform:scale(.4)}}
+@keyframes fxPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @keyframes fxDevoile{from{clip-path:inset(0 100% 0 0 round 18px)}to{clip-path:inset(0 0 0 0 round 18px)}}
 @keyframes fxBarre{from{width:0}}
 @keyframes fxPousse{from{transform:scaleY(0)}}
@@ -548,7 +548,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v80'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v81'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1238,8 +1238,8 @@ function fxSuivre(v, entree) {
   const main = v.querySelector('main'); if (!main) return;
   const els = [];
   [...main.children].forEach((e) => {
-    if (e.matches('.mhead,.hero,.tick,.chips,.years,script')) return;
-    if (e.matches('.grid2,.clist,.ctiles,.land,.sec2,.setgrid')) [...e.children].forEach((x) => els.push(x)); else els.push(e);
+    if (e.matches('.mhead,.hero,.tick,.chips,.years,.ctiles,script')) return; // .ctiles : déjà animés par fxPop, deux animations sur le même pavé le font clignoter sur iPhone
+    if (e.matches('.grid2,.clist,.land,.sec2,.setgrid')) [...e.children].forEach((x) => els.push(x)); else els.push(e);
   });
   const vh = innerHeight, premiers = [];
   els.slice(0, 60).forEach((e) => {
