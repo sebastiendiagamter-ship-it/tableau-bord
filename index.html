@@ -307,7 +307,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .ced{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
 .cact{display:flex;gap:8px;flex-wrap:wrap}.cact a{display:inline-flex;align-items:center;text-decoration:none}
 #apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
-body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
+body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:none}body.assist nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
@@ -539,6 +539,7 @@ function startAssist() {
   if (D.logo) document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
   document.body.classList.add('assist');
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab === 'seo' ? 'seo' : 'calls'; render(); window.scrollTo(0, 0); });
   state.tab = 'calls';
   splash();
   render();
@@ -636,6 +637,7 @@ const ptrReset = () => { PTR.className = ''; PTR.style.height = '0px'; };
 async function refresh() {
   if (!D) return;
   PTR.className = 'busy'; PTR.style.height = '52px'; ptrSpokes(null); ptrTxt('Lecture de l’agenda…');
+  if (state.tab === 'seo' && D.role === 'assistant') { await loadAvisA(true); ptrTxt(SEO.aState === 'ok' || VUE_PATRON ? 'À jour' : 'Pas de connexion'); PTR.className = SEO.aState === 'ok' || VUE_PATRON ? 'done' : 'done ko'; setTimeout(ptrReset, 1100); return; }
   if (state.tab === 'seo') { await loadSeo(true); ptrTxt(SEO.state === 'ok' ? 'À jour' : 'Pas de connexion'); PTR.className = SEO.state === 'ok' ? 'done' : 'done ko'; setTimeout(ptrReset, 1100); return; }
   if (D.role === 'assistant' || state.tab === 'calls') {
     await loadCalls(true);
@@ -1322,6 +1324,21 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; seoBadge(); if (state.tab === 'seo' || (state.tab === 'set' && state.setPage === 'google') || (state.tab === 'home' && !waiting() && tpDu())) render();
 }
+async function loadAvisA(force) {
+  if (!liveCfg() || SEO.aBusy) return; if (!force && SEO.aState === 'ok') return;
+  SEO.aBusy = true; if (!SEO.aLu) { SEO.aState = 'loading'; if (state.tab === 'seo') render(); }
+  try { const j = await seoCall('&avisA=1'); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
+    Object.assign(SEO, { avis: j.avis || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], concur: j.concur || null, carteA: j.carte, aLu: 1 }); SEO.aState = 'ok'; }
+  catch (e) { SEO.aState = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
+  SEO.aBusy = false; if (state.tab === 'seo') render();
+}
+function vAvisA() {
+  if (!liveCfg()) return '<main class="narrow"><h2>Avis clients</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
+  if (VUE_PATRON && SEO.mots) return `<main class="narrow calls seo"><h2>Avis clients</h2>${seoAvisBloc()}</main>`; // aperçu : données déjà chargées
+  if (!SEO.aLu) { loadAvisA(); return `<main class="narrow"><h2>Avis clients</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${SEO.aState === 'err' ? 'Script injoignable' : 'Lecture des avis…'}</b></div>${SEO.aState === 'err' ? `<span class="sub">${esc(SEO.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
+  if (SEO.aState !== 'ok') loadAvisA();
+  return `<main class="narrow calls seo"><h2>Avis clients</h2>${seoAvisBloc()}</main>`;
+}
 function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [] })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -1342,6 +1359,7 @@ function seoChoix(cur, curC) {
     <span class="lab">Dans la carte Google (les 3 fiches avec le plan)</span><div class="pchips">${SEO_C.map((c) => `<button type="button" class="${curC === c ? 'on' : ''}" data-sc="${c}">${c ? c + 'e' : 'Pas dans la carte'}</button>`).join('')}</div>`;
 }
 function vSeo() {
+  if (D && D.role === 'assistant') return vAvisA();
   if (!liveCfg()) return '<main class="narrow"><h2>Visibilité en ligne</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
   if (!SEO.mots) { loadSeo(); return `<main class="narrow"><h2>Visibilité en ligne</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${SEO.state === 'err' ? 'Script injoignable' : 'Lecture des mots clés…'}</b></div>${SEO.state === 'err' ? `<span class="sub">${esc(SEO.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
   if (SEO.state !== 'ok') loadSeo();
@@ -1540,7 +1558,8 @@ async function importTP() {
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
   const msg = SEO.msgAvis ? `<span class="msg ${SEO.msgAvis.c}" role="status">${esc(SEO.msgAvis.t)}</span>` : '';
-  const btn = `<button class="tlink" data-avis-go style="align-self:flex-start" ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relire mes avis maintenant'}</button>`;
+  const RO = !!(D && D.role === 'assistant'); // Marie : consultation seule, aucun lien pour répondre
+  const btn = RO ? '' : `<button class="tlink" data-avis-go style="align-self:flex-start" ${SEO.avisBusy ? 'disabled' : ''}>${SEO.avisBusy ? 'Lecture des avis…' : 'Relire mes avis maintenant'}</button>`;
   const P = [
     { k: 'g', nom: 'Google', d: g, lien: AVIS_LIEN, coul: 'var(--or)' },
     { k: 'av', nom: 'Avis Vérifiés', d: av, lien: av && av.lien, coul: 'var(--blue)' },
@@ -1553,7 +1572,7 @@ function seoAvisBloc() {
   const prec = ms[10], cnt = (p, k) => p.d.l.filter((x) => x[0].slice(0, 7) === k).length;
   const moy = (p) => { const n = p.d.l.filter((x) => x[1] != null); return n.length ? n.reduce((s, x) => s + x[1], 0) / n.length : null; };
   const totNb = P.reduce((s, p) => s + (p.d.nb ?? p.d.l.length), 0);
-  const ligneP = (p) => `<div class="gr"><span><a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a></span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block">moy. ${f1(moy(p))}</small>` : ''}</span><span>${p.d.nb ?? p.d.l.length}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
+  const ligneP = (p) => `<div class="gr"><span>${RO ? `<i class="dot" style="background:${p.coul}"></i>${p.nom}` : `<a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a>`}</span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block">moy. ${f1(moy(p))}</small>` : ''}</span><span>${p.d.nb ?? p.d.l.length}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
   // graphique empilé par plateforme
   const W = 340, H = 130, top = 16, bot = 108, mx = Math.max(1, ...ms.map((k) => P.reduce((s, p) => s + cnt(p, k), 0))), step = (W - 10) / ms.length, bw = Math.min(20, step * 0.6);
   let svg = '';
@@ -1563,7 +1582,7 @@ function seoAvisBloc() {
     if (t) svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${t}</text>`;
     svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${GBP_MC[+k.slice(5, 7) - 1].replace('.', '')}</text>`;
   });
-  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
+  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : RO ? '<span class="pl ko">Sans réponse</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${x[4] ? `<span class="sub">« ${esc(x[4])}${x[4].length >= 40 ? '…' : ''} »</span>` : ''}</div>`; };
   const lim = SEO.avAll ? 120 : 6;
   // appels câlins → avis
   let calls = '';
@@ -1579,7 +1598,7 @@ function seoAvisBloc() {
   }
   // concurrents de la carte
   const lastC = (id) => { const h = SEO.hist[id] || []; return h.length ? h[h.length - 1][2] : null; };
-  const presMoi = (SEO.mots || []).filter((k) => lastC(k.id) >= 1).length;
+  const presMoi = SEO.mots ? SEO.mots.filter((k) => lastC(k.id) >= 1).length : SEO.carteA ?? 0;
   const conc = c && c.l && c.l.length ? `<section class="card" style="gap:8px">
       <div class="row"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">relevé du ${fdate(c.lu, false).replace(/^le /, '')}</span></div>
       <div class="gtab ctab"><div class="gh"><span>Fiche</span><span>Note</span><span>Avis</span><span>Carte</span></div>
@@ -1594,7 +1613,7 @@ function seoAvisBloc() {
       <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
       <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span title="Sans réponse">À rép.</span></div>${P.map(ligneP).join('')}</div>
       ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
-      <a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis Google ↗</a>
+      ${RO ? '' : `<a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis Google ↗</a>`}
       ${btn}${msg}
     </section>
     <section class="card" style="gap:8px"><b style="font-size:15px">Avis reçus par mois</b><svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Avis reçus par mois et par plateforme">${svg}</svg>
