@@ -244,6 +244,18 @@ nav.tabs.pl button.on{background:none}
 .seo a.btn,.seo a.btn2{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .skw .spk{margin-top:4px}.skw .cnm b{white-space:normal;overflow:visible}
 
+.gsl{color:var(--ord)}.gsl b{font-weight:800}
+.gtot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gtot>div{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:8px 10px}.gtot b{font-size:18px;font-weight:800}
+.gtab{display:flex;flex-direction:column;font-size:13.5px}
+.gtab .gh,.gtab .gr{display:grid;grid-template-columns:minmax(0,1fr) 44px 46px 34px 64px;gap:6px;align-items:center;padding:7px 2px;border-top:1px solid var(--line)}
+.gtab .gh{border-top:none;font-size:11.5px;font-weight:700;color:var(--mut)}
+.gtab .gr>span:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.gtab .gr>span:last-child{text-align:right}
+.gtab .gr>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.gtab .gr .ok{color:var(--okink);font-weight:800}.gtab .gr .mid{color:var(--ord);font-weight:800}.gtab .gr .ko{color:var(--bad);font-weight:700}
+.gtab .gr.opp{background:color-mix(in srgb,var(--ord) 7%,transparent)}.gtab .gr i{font-style:normal;color:var(--ord)}
+.gtab em{font-style:normal;font-size:11.5px;color:var(--mut)}.gtab .tlink{white-space:nowrap;font-size:12.5px;padding:0}
+@media (max-width:420px){.gtot{grid-template-columns:repeat(2,minmax(0,1fr))}.gtab .gh,.gtab .gr{grid-template-columns:minmax(0,1fr) 38px 38px 28px 58px;font-size:12.5px}}
+
 .calls{gap:10px}
 .pl.star .plat{margin-left:5px;letter-spacing:0;font-size:10.5px;font-weight:800;color:var(--ink)}
 .fld .seg+.seg{margin-top:2px}
@@ -1230,7 +1242,11 @@ function splash() {
 
 // ================= Positionnement Google (mots clés suivis, relevés de position) =================
 const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: null, guide: null, msg: null, saving: false };
-try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; } } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; } } catch (e) {}
+const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const seoGsc = (mot) => { const g = SEO.gsc; if (!g || !g.rows) return null; const m = seoNorm(mot); return g.rows.find((r) => seoNorm(r[0]) === m) || null; };
+const seoMoisG = () => { const g = SEO.gsc; if (!g || !g.debut) return ''; const d = new Date(g.debut + 'T12:00'); return MOIS[d.getMonth()] + ' ' + d.getFullYear(); };
+const f1 = (v) => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('fr-FR');
 const SEO_COMMUNES = /m[ée]rignac|bouscat|bruges|pessac|eysines|blanquefort|talence|villenave|l[ée]ognan|b[èe]gles|cenon|lormont|gradignan|m[ée]dard|haillan|floirac|bassens|parempuyre|ambar[èe]s|libourne|arcachon/i;
 const seoGroupe = (m) => /diagamter/i.test(m) ? 'marque' : SEO_COMMUNES.test(m) ? 'communes' : /projet|audit|collectif|copro|amiante|plomb|crep|[ée]lectri|gaz|termite|loi carrez|boutin|assainissement/i.test(m) ? 'prestations' : 'bordeaux';
 const SEO_GR = { bordeaux: 'Bordeaux', prestations: 'Prestations', communes: 'Communes', marque: 'Marque' };
@@ -1248,7 +1264,7 @@ async function loadSeo(force) {
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   SEO.busy = false; if (state.tab === 'seo') render();
 }
-function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist })); } catch (e) {} }
+function seoSet(j) { SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -1272,8 +1288,8 @@ function vSeo() {
   if (!SEO.mots) { loadSeo(); return `<main class="narrow"><h2>Positionnement Google</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${SEO.state === 'err' ? 'Script injoignable' : 'Lecture des mots clés…'}</b></div>${SEO.state === 'err' ? `<span class="sub">${esc(SEO.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
   if (SEO.state !== 'ok') loadSeo();
   const today = nowParts().iso, il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
-  const der = SEO.mots.map((k) => ({ k, r: seoDer(k.id), a: seoAvt(k.id), g: seoGroupe(k.mot) }));
-  const top3 = der.filter((x) => x.r && x.r[1] >= 1 && x.r[1] <= 3).length, p1 = der.filter((x) => x.r && x.r[1] >= 1 && x.r[1] <= 10).length;
+  const der = SEO.mots.map((k) => { const r = seoDer(k.id), gs = seoGsc(k.mot); return { k, r, a: seoAvt(k.id), g: seoGroupe(k.mot), gs, pe: r && r[1] ? r[1] : gs && gs[1] ? gs[1] : null }; });
+  const top3 = der.filter((x) => x.pe && x.pe <= 3.5).length, p1 = der.filter((x) => x.pe && x.pe <= 10.5).length;
   const carte = der.filter((x) => x.r && x.r[2] >= 1).length, aFaire = der.filter((x) => !x.r || x.r[0] < il7);
   const dernier = der.reduce((a, x) => x.r && x.r[0] > a ? x.r[0] : a, '');
   // relevé guidé
@@ -1297,13 +1313,13 @@ function vSeo() {
   }
   const list = der.filter((x) => SEO.f === 'all' || x.g === SEO.f);
   const card = (x) => {
-    const { k, r, a } = x, open = SEO.open === k.id;
+    const { k, r, a, gs } = x, open = SEO.open === k.id;
     let tr = '';
     if (r && a && r[1] != null && a[1] != null) { const d = seoRang(a[1]) - seoRang(r[1]); tr = d > 0 ? `<span class="trd up" title="Gagne ${d} place${d > 1 ? 's' : ''}">▲ ${d}</span>` : d < 0 ? `<span class="trd dn" title="Perd ${-d} place${d < -1 ? 's' : ''}">▼ ${-d}</span>` : '<span class="trd eq">=</span>'; }
     const h = (SEO.hist[k.id] || []).slice().reverse();
     return `<article class="call skw${open ? ' open' : ''}">
-      <button class="chd" data-so="${k.id}" aria-expanded="${open}"><span class="cnm"><b>${esc(k.mot)}</b><span class="sub">${r ? 'Relevé ' + fdate(r[0], false).replace(/^le /, 'le ') : 'Jamais relevé'}${r && r[0] < il7 ? ' · <span style="color:var(--ord)">à refaire</span>' : ''}</span>${seoSpark(k.id)}</span>
-        <span class="pls">${tr}<span class="pl ${seoCls(r && r[1])}">${r ? seoLib(r[1]) : '—'}</span>${r && r[2] != null ? `<span class="pl ${r[2] ? 'ok' : 'none'}" title="Carte Google">📍 ${r[2] ? r[2] + 'e' : '—'}</span>` : ''}</span></button>
+      <button class="chd" data-so="${k.id}" aria-expanded="${open}"><span class="cnm"><b>${esc(k.mot)}</b><span class="sub">${gs ? `<span class="gsl">Search Console ${seoMoisG()} : moy. <b>${f1(gs[1])}</b> · ${gs[2]} impression${gs[2] > 1 ? 's' : ''}${gs[3] ? ' · ' + plur(gs[3], 'clic') : ''}</span><br>` : SEO.gsc ? `<span class="gsl">Search Console ${seoMoisG()} : pas d’apparition</span><br>` : ''}${r ? 'Relevé ' + fdate(r[0], false).replace(/^le /, 'le ') : 'Jamais relevé à la main'}${r && r[0] < il7 ? ' · <span style="color:var(--ord)">à refaire</span>' : ''}</span>${seoSpark(k.id)}</span>
+        <span class="pls">${tr}${r ? `<span class="pl ${seoCls(r[1])}">${seoLib(r[1])}</span>` : gs && gs[1] ? `<span class="pl ${seoCls(Math.round(gs[1]))}" title="Position moyenne Search Console">moy. ${f1(gs[1])}</span>` : '<span class="pl none">—</span>'}${r && r[2] != null ? `<span class="pl ${r[2] ? 'ok' : 'none'}" title="Carte Google">📍 ${r[2] ? r[2] + 'e' : '—'}</span>` : ''}</span></button>
       ${open ? `<div class="ced">
         <div class="cact"><a class="btn2" href="${seoUrl(k.mot)}" target="_blank" rel="noopener">Ouvrir dans Google ↗</a></div>
         ${seoChoix(SEO.draft && SEO.draft.p, SEO.draft && SEO.draft.c)}
@@ -1332,10 +1348,31 @@ function vSeo() {
       <div class="row" style="gap:8px"><input class="inp txt" id="snew" placeholder="ex. diagnostic immobilier Talence" maxlength="80" style="flex:1"><button class="btn sm" data-sadd style="width:auto;padding:0 18px">Ajouter</button></div>
       ${SEO.msgAdd ? `<span class="msg ${SEO.msgAdd.c}" role="status">${esc(SEO.msgAdd.t)}</span>` : ''}
     </section>
-    <section class="card" style="gap:6px"><b style="font-size:14px">Search Console</b><span class="sub">Accès à la page de l’agence pas encore ouvert par le réseau. Dès qu’il le sera, les positions moyennes, impressions et clics de chaque mot clé s’ajouteront ici automatiquement.</span></section>
+    ${seoGscBloc()}
   </main>`;
 }
+function seoGscBloc() {
+  const g = SEO.gsc;
+  if (!g || !g.rows) return '<section class="card" style="gap:6px"><b style="font-size:14px">Search Console</b><span class="sub">Pas encore de données importées depuis le rapport du réseau.</span></section>';
+  const suivis = new Set(SEO.mots.map((k) => seoNorm(k.mot))), t = g.total || {};
+  const opp = (r) => r[1] != null && r[1] > 3.5 && r[1] <= 20 && r[2] >= 5;
+  const rows = g.rows.filter((r) => SEO.gf === 'opp' ? opp(r) : SEO.gf === 'marque' ? /diag[a-z]*m?a?n?t[eé]r|diagam/i.test(r[0]) : true);
+  const lim = SEO.gAll ? rows.length : 15;
+  return `<section class="card" style="gap:10px">
+    <div class="row"><b style="font-size:15px">Search Console · ${seoMoisG()}</b><span class="sub">page Bordeaux Nord</span></div>
+    <div class="gtot"><div><span class="lab">Clics</span><b>${t.clics ?? '—'}</b></div><div><span class="lab">Impressions</span><b>${t.imp ?? '—'}</b></div><div><span class="lab">Position moy.</span><b>${f1(t.pos)}</b></div><div><span class="lab">Taux de clic</span><b>${t.ctr != null ? f1(t.ctr) + ' %' : '—'}</b></div></div>
+    <div class="schips">${[['all', 'Toutes (' + g.rows.length + ')'], ['opp', '★ À portée du top 3 (' + g.rows.filter(opp).length + ')'], ['marque', 'Marque']].map(([k, l]) => `<button class="chip${(SEO.gf || 'all') === k ? ' on' : ''}" data-gf="${k}">${l}</button>`).join('')}</div>
+    <div class="gtab"><div class="gh"><span>Recherche</span><span>Pos.</span><span>Impr.</span><span>Clics</span><span></span></div>
+      ${rows.slice(0, lim).map((r) => `<div class="gr${opp(r) ? ' opp' : ''}"><span>${esc(r[0])}${opp(r) ? ' <i title="Souvent vu, mais hors du top 3 : la plus facile à gagner">★</i>' : ''}</span><span class="${seoCls(r[1] == null ? null : Math.round(r[1]))}">${f1(r[1])}</span><span>${r[2]}</span><span>${r[3] || ''}</span><span>${suivis.has(seoNorm(r[0])) ? '<em>suivi</em>' : `<button class="tlink" data-gadd="${esc(r[0])}">+ Suivre</button>`}</span></div>`).join('')}
+    </div>
+    ${rows.length > lim ? `<button class="tlink" data-gall style="align-self:center">Voir les ${rows.length} recherches</button>` : ''}
+    <span class="sub">Source : rapport « Performance bureaux » du réseau Diagamter (Search Console), du ${fdate(g.debut, false).replace(/^le /, '')} au ${fdate(g.fin, false).replace(/^le /, '')}. Les recherches trop rares sont masquées par Google, d’où des totaux plus élevés que la somme des lignes.</span>
+  </section>`;
+}
 function bindSeo(v) {
+  v.querySelectorAll('[data-gf]').forEach((b) => b.onclick = () => { SEO.gf = b.dataset.gf; SEO.gAll = false; render(); });
+  const ga = v.querySelector('[data-gall]'); if (ga) ga.onclick = () => { SEO.gAll = true; render(); };
+  v.querySelectorAll('[data-gadd]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = '…'; try { await seoMaj({ ajout: b.dataset.gadd }); } catch (e) {} render(); });
   const rr = () => render();
   v.querySelectorAll('[data-sf]').forEach((b) => b.onclick = () => { SEO.f = b.dataset.sf; SEO.open = null; rr(); });
   v.querySelectorAll('[data-so]').forEach((b) => b.onclick = () => { const id = b.dataset.so; SEO.msg = null; if (SEO.open === id) { SEO.open = null; SEO.draft = null; } else { SEO.open = id; const r = seoDer(id); SEO.draft = r && r[0] === nowParts().iso ? { p: r[1], c: r[2] } : { p: null, c: null }; } rr(); });
