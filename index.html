@@ -548,7 +548,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v79'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v80'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -654,7 +654,7 @@ function mergeLive(j) {
     Object.assign(m, { days, ca: Math.round(ca * 100) / 100, nb, real: Math.round(real * 100) / 100, realNb, fromRecap: false, live: true });
   });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden || !D) return; if (D.role !== 'assistant') goLive(); loadCalls(); });
+document.addEventListener('visibilitychange', () => { FX.retour = Date.now(); if (document.hidden || !D) return; if (D.role !== 'assistant') goLive(); loadCalls(); });
 // ---- tirer vers le bas pour actualiser (et clic sur « Mis à jour… » sur ordinateur) ----
 const PTR = document.createElement('div');
 PTR.id = 'ptr'; PTR.setAttribute('aria-live', 'polite');
@@ -1244,14 +1244,15 @@ function fxSuivre(v, entree) {
   const vh = innerHeight, premiers = [];
   els.slice(0, 60).forEach((e) => {
     const r = e.getBoundingClientRect(), visible = r.bottom > 0 && r.top < vh;
-    if (visible && entree) { e.classList.add('rv'); premiers.push(e); } else if (visible) e.dataset.fxv = '1'; else fxCacher(e, r.bottom <= 0);
+    if (visible && entree) { e.classList.add('rv'); premiers.push(e); } else if (visible || !entree) e.dataset.fxv = '1'; else fxCacher(e, r.bottom <= 0); // simple mise à jour des données : rien ne disparaît
   });
   void main.offsetHeight;
   const base = entree ? Math.max(0, (FX.splashFin || 0) - Date.now()) : 0;
   premiers.forEach((e, n) => fxVoir(e, base + 120 + Math.min(n, 10) * 60));
   FX.io = new IntersectionObserver((es) => {
     let n = 0;
-    es.forEach((x) => { const e = x.target; if (x.isIntersecting) { if (e.dataset.fxv !== '1') fxVoir(e, Math.min(n++, 5) * 45); } else if (e.dataset.fxv === '1') fxCacher(e, x.boundingClientRect.bottom <= 1); });
+    if (document.hidden || Date.now() - (FX.retour || 0) < 1500) return;
+    es.forEach((x) => { const e = x.target; if (!x.rootBounds || x.rootBounds.height < 80) return; if (x.isIntersecting) { if (e.dataset.fxv !== '1') fxVoir(e, Math.min(n++, 5) * 45); } else if (e.dataset.fxv === '1') fxCacher(e, x.boundingClientRect.bottom <= 1); });
   });
   els.slice(0, 60).forEach((e) => FX.io.observe(e));
 }
