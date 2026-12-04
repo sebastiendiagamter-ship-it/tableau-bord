@@ -77,7 +77,7 @@ main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:f
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .okline{background:var(--okbg);color:var(--okink);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;border:none;width:100%;text-align:left;cursor:pointer}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
 nav.tabs button{min-height:48px;border:none;background:none;color:var(--mut);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav.tabs button.on{color:var(--ord);font-weight:800}
 .mhead{display:flex;justify-content:space-between;align-items:center}
@@ -176,6 +176,21 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
 .modal img{max-width:100%;max-height:calc(100dvh - 160px);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .modal .mbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .modal .btn{padding:0 22px}.modal .btn2{background:#fff}
+.calls{gap:10px}
+.lnk{border:none;background:none;color:var(--ord);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;white-space:nowrap}
+.ctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ct{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.ct b{font-size:22px;font-weight:800}.ct small{font-size:12px;color:var(--ord)}.ct.on{border-color:var(--ord);background:var(--soft)}
+.call{background:var(--card);border-radius:14px;overflow:hidden}
+.call.open{box-shadow:0 0 0 2px var(--ord)}
+.chd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.cnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cnm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pls{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:52%}
+.pl{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.pl.ok{background:var(--okbg);color:var(--okink)}.pl.ko{background:var(--kobg);color:var(--bad)}.pl.mid{background:var(--soft);color:var(--ord)}.pl.none{background:var(--dayb);color:var(--mut)}
+.ced{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
+.cact{display:flex;gap:8px;flex-wrap:wrap}.cact a{display:inline-flex;align-items:center;text-decoration:none}
+body.assist nav.tabs{display:none}body.assist main{padding-bottom:40px}
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
@@ -273,6 +288,7 @@ h2{margin:4px 4px 0;font-size:24px;font-weight:800;letter-spacing:-.5px}
     <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
     <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Courbes</button>
+    <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels</button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
   </nav>
 </div>
@@ -318,10 +334,11 @@ function setReg(r) { REG = r; try { r ? localStorage.setItem('tb-reglages', JSON
 
 let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) return x; } catch (e) {} return ['ca', 'prev', 'obj', 'nb']; })() };
 
-async function fetchVault() {
-  const r = await fetch('vault.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
+async function fetchVault(file) {
+  file = file || 'vault.json';
+  const r = await fetch(file + '?t=' + Date.now(), { cache: 'no-store' }).catch(() => null);
   if (r && r.ok) return r.json();
-  const c = await caches.match('vault.json', { ignoreSearch: true }).catch(() => null);
+  const c = await caches.match(file, { ignoreSearch: true }).catch(() => null);
   if (c) return c.json();
   throw new Error('Données introuvables (hors connexion ?)');
 }
@@ -333,13 +350,13 @@ async function decrypt(key, vault) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(vault.iv) }, key, b64(vault.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-function saveKey(jwk, salt) { try { localStorage.setItem(KEY_STORE, JSON.stringify({ jwk, salt })); } catch (e) {} }
+function saveKey(jwk, salt, file) { try { localStorage.setItem(KEY_STORE, JSON.stringify({ jwk, salt, file: file || 'vault.json' })); } catch (e) {} }
 function loadKey() { try { return JSON.parse(localStorage.getItem(KEY_STORE) || 'null'); } catch (e) { return null; } }
 
 async function tryStored() {
   const s = loadKey(); if (!s) return false;
   try {
-    const vault = await fetchVault();
+    const vault = await fetchVault(s.file);
     if (s.salt !== vault.salt) return false; // code changé : il faut se reconnecter
     const key = await crypto.subtle.importKey('jwk', s.jwk, { name: 'AES-GCM' }, true, ['decrypt']);
     D = await decrypt(key, vault); start(); return true;
@@ -351,17 +368,32 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   const err = document.getElementById('err'), go = document.getElementById('go');
   err.textContent = ''; go.disabled = true; go.textContent = 'Vérification…';
   try {
-    const vault = await fetchVault();
-    const key = await deriveKey(document.getElementById('email').value, document.getElementById('code').value, vault);
-    D = await decrypt(key, vault);
-    if (document.getElementById('remember').checked) saveKey(await crypto.subtle.exportKey('jwk', key), vault.salt);
+    const em = document.getElementById('email').value, cd = document.getElementById('code').value;
+    let vault = await fetchVault(), file = 'vault.json', key = await deriveKey(em, cd, vault);
+    try { D = await decrypt(key, vault); }
+    catch (e1) { // pas le patron : peut-être l'assistante (accès aux appels câlins seulement)
+      const va = await fetchVault('vault-a.json').catch(() => null);
+      if (!va) throw e1;
+      vault = va; file = 'vault-a.json'; key = await deriveKey(em, cd, vault); D = await decrypt(key, vault);
+    }
+    if (document.getElementById('remember').checked) saveKey(await crypto.subtle.exportKey('jwk', key), vault.salt, file);
     start();
   } catch (e) {
     err.textContent = e && e.name === 'OperationError' ? 'E-mail ou code incorrect.' : (e.message || 'Erreur');
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
+function startAssist() {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  if (D.logo) document.getElementById('logo').src = D.logo;
+  document.getElementById('logo').alt = 'Logo';
+  document.body.classList.add('assist');
+  state.tab = 'calls';
+  render();
+}
 function start() {
+  if (D.role === 'assistant') return startAssist();
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('logo').src = D.logo;
@@ -396,6 +428,7 @@ function liveCfg() {
 }
 function hdr() {
   const el = document.getElementById('updated');
+  if (D && D.role === 'assistant') { el.innerHTML = CALLS.at ? 'Appels lus <span class="nw">' + fdate(CALLS.at) + '</span>' : 'Appels câlins'; return; }
   if (LIVE.at) el.innerHTML = 'Mis à jour <span class="nw">' + fdate(LIVE.at) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Actualisation…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Pas de connexion</span>' : '');
   else if (LIVE.state === 'loading') el.innerHTML = '<span class="nw sync">Lecture de l’agenda…</span>';
   else el.innerHTML = 'Mis à jour <span class="nw">' + fdate(D.generatedAt) + '</span>' + (LIVE.state === 'loading' ? '<span class="nw sync">Lecture de l’agenda…</span>' : LIVE.state === 'err' ? '<span class="nw sync ko">Agenda injoignable</span>' : '');
@@ -435,7 +468,7 @@ function mergeLive(j) {
     Object.assign(m, { days, ca: Math.round(ca * 100) / 100, nb, real: Math.round(real * 100) / 100, realNb, fromRecap: false, live: true });
   });
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && D) goLive(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden || !D) return; if (D.role !== 'assistant') goLive(); if (state.tab === 'calls') loadCalls(); });
 // ---- tirer vers le bas pour actualiser (et clic sur « Mis à jour… » sur ordinateur) ----
 const PTR = document.createElement('div');
 PTR.id = 'ptr'; PTR.setAttribute('aria-live', 'polite');
@@ -449,6 +482,11 @@ const ptrReset = () => { PTR.className = ''; PTR.style.height = '0px'; };
 async function refresh() {
   if (!D) return;
   PTR.className = 'busy'; PTR.style.height = '52px'; ptrSpokes(null); ptrTxt('Lecture de l’agenda…');
+  if (D.role === 'assistant' || state.tab === 'calls') {
+    await loadCalls(true);
+    ptrTxt(CALLS.state === 'ok' ? 'À jour' : 'Pas de connexion'); PTR.className = CALLS.state === 'ok' ? 'done' : 'done ko';
+    setTimeout(ptrReset, 1100); if (D.role === 'assistant') return;
+  }
   if (!liveCfg()) { location.reload(); return; }
   await goLive(true);
   ptrTxt(LIVE.state === 'ok' ? 'À jour' : 'Pas de connexion');
@@ -491,7 +529,7 @@ function isHol(note) { return note && /jour de l.an|pâques|fête du travail|vic
 function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   const v = document.getElementById('view');
-  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet })[state.tab]();
+  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls })[state.tab]();
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
@@ -507,6 +545,7 @@ function render() {
   calSwipe(v);
   fitText(v);
   if (state.tab === 'set') bindSet(v);
+  if (state.tab === 'calls') bindCalls(v);
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
@@ -963,6 +1002,126 @@ function vCurves() {
     ${det}
     ${villesHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y)}
   </main>`;
+}
+
+// ================= Appels câlins (fichier Google Sheets « Appels calin ») =================
+const CALLS = { rows: null, opt: {}, state: 'off', at: null, last: 0, q: '', f: 'todo', open: null, draft: null, msg: null, saving: false, add: false, nv: null };
+const callsCfg = () => D && D.role === 'assistant' ? D.live : liveCfg();
+const stars = (t) => { const m = /([0-5])\s*[ée]toile/i.exec(t || ''); return m ? +m[1] : null; };
+const up = (t) => String(t || '').trim().toUpperCase();
+const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function callUrl(extra) { const c = callsCfg(); return c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + extra + '&t=' + Date.now(); }
+async function loadCalls(force) {
+  const c = callsCfg(); if (!c || CALLS.busy) return;
+  if (!force && CALLS.rows && Date.now() - CALLS.last < 30000) return;
+  CALLS.busy = true; CALLS.state = 'loading'; CALLS.last = Date.now(); if (state.tab === 'calls' && !CALLS.rows) render();
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
+    const j = await (await fetch(callUrl('&appels=1'), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' })).json();
+    clearTimeout(tm);
+    if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
+    CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.state = 'ok';
+  } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
+  CALLS.busy = false; hdr(); if (state.tab === 'calls') render();
+}
+async function sendCall(payload) {
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const j = await (await fetch(callUrl('&appel=' + encodeURIComponent(b)), { cache: 'no-store', redirect: 'follow' })).json();
+  if (!j || !j.ok || !j.row) throw new Error(j && j.erreur ? j.erreur : 'réponse invalide');
+  return j.row;
+}
+function callKind(x) {
+  const c = up(x.contact);
+  if (stars(x.com) !== null) return 'done';
+  if (!c || c === 'NON') return 'todo';           // pas encore joint
+  if (up(x.avis) === 'OUI') return 'review';      // mail d'avis envoyé : avis à vérifier
+  return 'called';
+}
+function pill(label, v) {
+  const u = up(v), cls = u === 'OUI' ? 'ok' : u === 'NON' ? 'ko' : u ? 'mid' : 'none';
+  return `<span class="pl ${cls}">${label} ${u ? esc(v) : '—'}</span>`;
+}
+function vCalls() {
+  const A = D.role === 'assistant';
+  if (!callsCfg()) return '<main class="narrow"><h2>Appels câlins</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
+  if (!CALLS.rows) { loadCalls(); return `<main class="narrow"><h2>Appels câlins</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${CALLS.state === 'err' ? 'Fichier injoignable' : 'Lecture du fichier…'}</b></div>${CALLS.state === 'err' ? `<span class="sub">${esc(CALLS.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
+  const rows = CALLS.rows.slice().reverse(), q = norm(CALLS.q);
+  const n = { todo: 0, review: 0, done: 0 }; let sum = 0, cnt = 0;
+  rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
+  const flt = { todo: (x) => callKind(x) === 'todo', review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
+  const list = rows.filter((x) => q || x.r === CALLS.open || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q));
+  const opts = (k, cur) => (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON']).concat(['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
+  const card = (x) => {
+    const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
+    return `<article class="call${open ? ' open' : ''}">
+      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · ' + esc(String(x.date).slice(0, 10)) : ''}</span></span>
+        <span class="pls">${pill('Tél.', x.contact)}${pill('Mail', x.avis)}${st !== null ? `<span class="pl ok">${'★'.repeat(st)}${'☆'.repeat(5 - st)}</span>` : ''}</span></button>
+      ${open ? `<div class="ced">
+        <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
+        <span class="lab">Contacté par téléphone</span><div class="seg">${opts('contact', d.contact)}</div>
+        <span class="lab">Mail de demande d’avis envoyé</span><div class="seg">${opts('avis', d.avis)}</div>
+        <span class="lab">Client satisfait</span><div class="seg">${opts('satisf', d.satisf)}</div>
+        <span class="lab">Avis Google</span><div class="seg">${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="${stars(d.com) === k ? 'on' : ''}" data-star="${k}">${k}★</button>`).join('')}<button type="button" data-star="0">—</button></div>
+        <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Commentaires</span><input class="inp txt" id="ccom" maxlength="300" value="${esc(d.com || '')}"></label>
+        ${CALLS.opt.relance ? `<span class="lab">Relance</span><div class="seg">${opts('relance', d.relance)}</div>` : ''}
+        <button class="btn sm" data-csave ${CALLS.saving ? 'disabled' : ''}>${CALLS.saving ? 'Enregistrement…' : 'Enregistrer'}</button>
+        ${CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
+      </div>` : ''}
+    </article>`;
+  };
+  const nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
+  return `<main class="narrow calls">
+    <h2>Appels câlins</h2>
+    <div class="ctiles">
+      <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
+      <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
+      <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
+    </div>
+    <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span>${CALLS.f !== 'all' && !q ? `<button class="lnk" data-cf="all">Tout voir (${rows.length})</button>` : ''}</div>
+    ${list.map(card).join('') || '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
+    <section class="card" style="gap:10px">
+      <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
+      ${CALLS.add ? `<div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}" placeholder="DIA-SML01-…"></label><label><span class="lab">Date d’envoi</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"></label></div>
+        <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Personne à contacter</span><input class="inp txt" data-nv="nom" value="${esc(nv.nom)}"></label>
+        <div class="dates"><label><span class="lab">Téléphone</span><input class="inp txt" type="tel" data-nv="tel" value="${esc(nv.tel)}"></label><label><span class="lab">E-mail</span><input class="inp txt" type="email" data-nv="mail" value="${esc(nv.mail)}"></label></div>
+        <button class="btn sm" data-cnew ${CALLS.saving ? 'disabled' : ''}>Ajouter au fichier</button>` : ''}
+      ${!CALLS.open && CALLS.msg ? `<span class="msg ${CALLS.msg.c}" role="status">${esc(CALLS.msg.t)}</span>` : ''}
+    </section>
+    ${A ? '<button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad);align-self:center;padding:0 22px">Se déconnecter</button>' : ''}
+  </main>`;
+}
+function bindCalls(v) {
+  const cq = v.querySelector('#cq');
+  if (cq) cq.addEventListener('input', () => { CALLS.q = cq.value; const pos = cq.selectionStart; render(); const n2 = document.getElementById('cq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
+  v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
+  v.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const r = +b.dataset.open; CALLS.msg = null; if (CALLS.open === r) { CALLS.open = null; CALLS.draft = null; } else { CALLS.open = r; CALLS.draft = Object.assign({}, CALLS.rows.find((x) => x.r === r)); } render(); });
+  v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { CALLS.draft[b.dataset.set] = b.dataset.v; render(); });
+  v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const k = +b.dataset.star; const rest = String(CALLS.draft.com || '').replace(/\s*[0-5]\s*[ée]toiles?\s*/i, ' ').trim(); CALLS.draft.com = k ? (k + ' étoile' + (k > 1 ? 's' : '') + (rest ? ' · ' + rest : '')) : rest; render(); });
+  const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { CALLS.draft.com = cc.value; });
+  const sv = v.querySelector('[data-csave]');
+  if (sv) sv.onclick = async () => {
+    const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft, ch = {};
+    ['contact', 'avis', 'satisf', 'com', 'relance'].forEach((k) => { if (String(d[k] || '') !== String(x[k] || '')) ch[k] = d[k] || ''; });
+    if (!Object.keys(ch).length) { CALLS.msg = { c: 'wait', t: 'Rien à enregistrer' }; render(); return; }
+    CALLS.saving = true; CALLS.msg = null; render();
+    try { const row = await sendCall({ r: x.r, dossier: x.dossier, champs: ch }); Object.assign(x, row); CALLS.draft = Object.assign({}, row); CALLS.msg = { c: 'ok', t: '✓ Enregistré dans le fichier' }; }
+    catch (e) { CALLS.msg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
+    CALLS.saving = false; render();
+  };
+  const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; render(); };
+  v.querySelectorAll('[data-nv]').forEach((el) => el.addEventListener('input', () => { CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.nv[el.dataset.nv] = el.value; }));
+  const nw2 = v.querySelector('[data-cnew]');
+  if (nw2) nw2.onclick = async () => {
+    const nv = CALLS.nv || {};
+    if (!(nv.nom || '').trim() && !(nv.dossier || '').trim()) { CALLS.msg = { c: 'ko', t: 'Indique au moins le dossier ou la personne à contacter.' }; render(); return; }
+    CALLS.saving = true; render();
+    try { const row = await sendCall({ nouveau: nv }); CALLS.rows.push(row); CALLS.nv = null; CALLS.add = false; CALLS.f = 'todo'; CALLS.msg = { c: 'ok', t: '✓ Dossier ajouté au fichier' }; }
+    catch (e) { CALLS.msg = { c: 'ko', t: 'Non ajouté : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
+    CALLS.saving = false; render();
+  };
+  const lo = v.querySelector('[data-logout]');
+  if (lo) lo.onclick = () => { if (!confirm('Se déconnecter de cet appareil ?')) return; try { ['tb-key-v1', 'tb-live', 'tb-reglages', 'tb-live-data'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
 }
 
 // ================= Réglages =================
