@@ -345,6 +345,7 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 #apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
 body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:none}body.assist nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.nfr{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
 .srow2.on{background:var(--soft)}
@@ -564,7 +565,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v92'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v93'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2081,9 +2082,15 @@ function vCalls() {
   const nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
   const nNew = CALLS.notif ? CALLS.rows.filter((x) => x.r > CALLS.notif.row).length : null;
   const notifBox = A ? '' : `<div class="notif">
-      <button class="btn2 nbtn${CALLS.nArm ? ' arm' : ''}" data-notif ${CALLS.nBusy ? 'disabled' : ''}>${CALLS.nBusy ? 'Envoi…' : CALLS.nArm ? 'Confirmer l’envoi à Marie' : '🔔 Prévenir Marie'}</button>
-      <span class="sub">${CALLS.nMsg ? esc(CALLS.nMsg) : CALLS.notif ? `Dernier envoi ${fdate(CALLS.notif.at)}${nNew ? ` · <b class="nw" style="color:var(--ord)">${plur(nNew, 'dossier')} ajouté${nNew > 1 ? 's' : ''} depuis</b>` : ''}` : 'Marie reçoit un e-mail avec les dossiers ajoutés'}</span>
+      <button class="btn2 nbtn" data-notif ${CALLS.nBusy || CALLS.nPrev ? 'disabled' : ''}>${CALLS.nBusy === 'apercu' ? 'Préparation…' : '🔔 Prévenir Marie'}</button>
+      <span class="sub">${CALLS.nPrev ? 'Vérifie le mail ci-dessous avant de l’envoyer' : CALLS.nMsg ? esc(CALLS.nMsg) : CALLS.notif ? `Dernier envoi ${fdate(CALLS.notif.at)}${nNew ? ` · <b class="nw" style="color:var(--ord)">${plur(nNew, 'dossier')} ajouté${nNew > 1 ? 's' : ''} depuis</b>` : ''}` : 'Marie reçoit un e-mail avec les dossiers ajoutés'}</span>
     </div>`;
+  const P = CALLS.nPrev, notifPrev = A || !P ? '' : `<section class="card nprev" style="gap:10px">
+      <b style="font-size:15px">Aperçu du mail à Marie</b>
+      <div class="sub" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px"><span>À</span><b style="color:var(--ink)">${esc(P.a || 'Marie')}</b><span>Objet</span><b style="color:var(--ink)">${esc(P.sujet)}</b></div>
+      <iframe class="nfr" sandbox="allow-same-origin" title="Aperçu du mail" srcdoc="${esc(P.html)}"></iframe>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><button class="btn2" data-nannule ${CALLS.nBusy ? 'disabled' : ''}>Annuler</button><button class="btn" data-nenvoi ${CALLS.nBusy ? 'disabled' : ''}>${CALLS.nBusy === 'envoi' ? 'Envoi…' : 'Envoyer à Marie'}</button></div>
+    </section>`;
   const LIB = { contact: 'Tél.', avis: 'Mail', satisf: 'Satisfait', com: '', relance: 'Relance', nom: 'Nom', tel: 'Tél.', mail: 'E-mail' };
   const mDesc = (c) => c.nouveau ? 'Nouveau dossier' : Object.keys(c).map((k) => k === 'com' ? (stars(c[k]) !== null ? '★'.repeat(stars(c[k])) : c[k] ? '« ' + c[k] + ' »' : 'commentaire effacé') : LIB[k] + ' ' + (c[k] || '—')).join(' · ');
   const mList = !A && CALLS.marie && CALLS.marie.length ? CALLS.marie.slice().reverse() : null;
@@ -2092,7 +2099,7 @@ function vCalls() {
       <div class="mlist">${mList.map((m) => `<button class="mrow" data-mgo="${m.r}"><span class="cnm"><b>${esc(m.n || '(sans nom)')}</b><span class="sub">${esc(mDesc(m.c))}</span></span><span class="sub nw">${esc(fdate(m.at).replace(/^le /, ''))}</span></button>`).join('')}</div>
     </section>` : '';
   return `<main class="narrow calls">
-    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${marieBox}
+    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
@@ -2158,15 +2165,24 @@ function bindCalls(v) {
   if (oz) { oz.ondragover = (e) => { e.preventDefault(); if (!CALLS.drag) { CALLS.drag = true; oz.classList.add('drag'); } }; oz.ondragleave = () => { CALLS.drag = false; oz.classList.remove('drag'); }; oz.ondrop = (e) => { e.preventDefault(); CALLS.drag = false; const f = [...e.dataTransfer.files].find((x) => /^image\//.test(x.type)); if (f) ocrLire(f); }; }
   v.querySelectorAll('[data-nv]').forEach((el) => el.addEventListener('input', () => { CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.nv[el.dataset.nv] = el.value; el.removeAttribute('data-auto'); }));
   const nb = v.querySelector('[data-notif]');
-  if (nb) nb.onclick = async () => {
-    if (!CALLS.nArm) { CALLS.nArm = true; CALLS.nMsg = null; render(); clearTimeout(CALLS.nT); CALLS.nT = setTimeout(() => { CALLS.nArm = false; if (state.tab === 'calls') render(); }, 5000); return; }
-    clearTimeout(CALLS.nT); CALLS.nArm = false; CALLS.nBusy = true; render();
+  const notifCall = async (q) => { const j = await (await fetch(callUrl(q), { cache: 'no-store', redirect: 'follow' })).json(); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide'); return j; };
+  const nErr = (e) => e.message === 'Failed to fetch' ? 'pas de connexion' : e.message;
+  if (nb) nb.onclick = async () => { // 1) aperçu du mail, 2) envoi seulement après validation
+    CALLS.nBusy = 'apercu'; CALLS.nMsg = null; render();
+    try { const j = await notifCall('&notifier=1&apercu=1'); if (!j.apercu) throw new Error('le script Google n’est pas encore à jour'); CALLS.nPrev = j.apercu; }
+    catch (e) { CALLS.nMsg = 'Aperçu impossible : ' + nErr(e); }
+    CALLS.nBusy = false; render();
+    const p = document.querySelector('.nprev'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const fr = v.querySelector('.nfr'); if (fr) { const ajuste = () => { try { fr.style.height = Math.min(900, fr.contentDocument.documentElement.scrollHeight + 8) + 'px'; } catch (e) {} }; fr.onload = ajuste; ajuste(); }
+  const na = v.querySelector('[data-nannule]'); if (na) na.onclick = () => { CALLS.nPrev = null; CALLS.nMsg = 'Envoi annulé'; render(); };
+  const ne = v.querySelector('[data-nenvoi]');
+  if (ne) ne.onclick = async () => {
+    CALLS.nBusy = 'envoi'; render();
     try {
-      const j = await (await fetch(callUrl('&notifier=1'), { cache: 'no-store', redirect: 'follow' })).json();
-      if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
-      const n = j.notif.n;
-      CALLS.notif = j.notif; CALLS.nMsg = '✓ Marie prévenue' + (n ? ' (' + n + (n > 1 ? ' nouveaux dossiers)' : ' nouveau dossier)') : '');
-    } catch (e) { CALLS.nMsg = 'Non envoyé : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message); }
+      const j = await notifCall('&notifier=1'), n = j.notif.n;
+      CALLS.notif = j.notif; CALLS.nPrev = null; CALLS.nMsg = '✓ Marie prévenue' + (n ? ' (' + n + (n > 1 ? ' nouveaux dossiers)' : ' nouveau dossier)') : '');
+    } catch (e) { CALLS.nMsg = 'Non envoyé : ' + nErr(e); }
     CALLS.nBusy = false; render();
   };
   v.querySelectorAll('[data-mgo]').forEach((b) => b.onclick = () => { const r = +b.dataset.mgo, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; CALLS.q = ''; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
