@@ -68,7 +68,7 @@ function calcVis(s) {
   // mots clés : dernière position relevée (0 = absent)
   const mots = (s.mots || []).map((k) => { const h = (s.hist || {})[k.id] || [], r = h[h.length - 1], a = h[h.length - 2]; return { mot: k.mot, p: r ? r[1] : null, c: r ? r[2] : null, av: a ? a[1] : null }; });
   const pos = (p) => p != null && p > 0;
-  const kw = { n: mots.length, top3: mots.filter((m) => pos(m.p) && m.p <= 3).length, top10: mots.filter((m) => pos(m.p) && m.p <= 10).length, carte: mots.filter((m) => m.c >= 1).length,
+  const kw = { n: mots.length, p1: mots.filter((m) => pos(m.p) && m.p <= 10).length, p2: mots.filter((m) => m.p >= 11 && m.p <= 20).length, carte: mots.filter((m) => m.c >= 1).length,
     meilleurs: mots.filter((m) => pos(m.p)).sort((a, b) => a.p - b.p).slice(0, 3) };
   // fiche Google : dernier mois terminé et le précédent
   const gm = (s.gbp && s.gbp.mois) || {}, ks = Object.keys(gm).sort().filter((k) => k < mk), gk = ks[ks.length - 1];
@@ -315,8 +315,8 @@ function blocDernier(w, v, W, lignes) {
 }
 function blocMots(w, v, W) {
   const k = v.kw, tw = (W - 16) / 3, ts = w.addStack();
-  tuileV(ts, "Top 3 Google", k.top3 + " / " + k.n, tw, "mots clés", true); ts.addSpacer(8);
-  tuileV(ts, "1re page", k.top10 + " / " + k.n, tw, "mots clés", true); ts.addSpacer(8);
+  tuileV(ts, "1re page", k.p1 + " / " + k.n, tw, "mots clés", true); ts.addSpacer(8);
+  tuileV(ts, "2e page", k.p2 + " / " + k.n, tw, "mots clés", true); ts.addSpacer(8);
   tuileV(ts, "Carte Google", k.carte ? k.carte + " / " + k.n : "absent", tw, "pack local", true);
 }
 function blocFiche(w, v, W) {
@@ -340,7 +340,7 @@ function visGrand(w, v, frais, xl) {
   blocDernier(w, v, W, xl ? 4 : 2);
   if (xl) { w.addSpacer(8); titre(w, "Avis reçus par mois"); w.addSpacer(2); w.addImage(histo(v.parMois, W, 70)).imageSize = new Size(W, 70); }
   w.addSpacer(8);
-  titre(w, "Mots clés suivis", v.kw.meilleurs[0] ? "Meilleur : " + v.kw.meilleurs[0].mot + " (" + (v.kw.meilleurs[0].p === 1 ? "1er" : v.kw.meilleurs[0].p + "e") + ")" : ""); w.addSpacer(3);
+  titre(w, "Mots clés suivis", v.kw.meilleurs[0] ? "Meilleur : " + v.kw.meilleurs[0].mot + " (" + (v.kw.meilleurs[0].p === 1 ? "1er" : v.kw.meilleurs[0].p + "e") + (v.kw.meilleurs[0].p > 10 ? ", 2e page" : "") + ")" : ""); w.addSpacer(3);
   blocMots(w, v, W);
   if (v.fiche) { w.addSpacer(8); titre(w, "Fiche Google · " + v.fiche.nom, "vs mois précédent"); w.addSpacer(3); blocFiche(w, v, W); }
   w.addSpacer();
@@ -358,8 +358,8 @@ function visMoyen(w, v, frais) {
   ligne.addSpacer(12);
   const g2 = ligne.addStack(); g2.layoutVertically();
   const info = (l, val) => { txt(g2, l, 10, false, 0.75); txt(g2, val, 14, true); g2.addSpacer(4); };
-  info("Top 3 Google", v.kw.top3 + " / " + v.kw.n + " mots clés");
-  info("1re page", v.kw.top10 + " / " + v.kw.n);
+  info("1re page Google", v.kw.p1 + " / " + v.kw.n + " mots clés");
+  info("2e page", v.kw.p2 + " / " + v.kw.n);
   if (v.fiche) info("Fiche · " + v.fiche.nom, v.fiche.m.i + " interactions" + evo(v.fiche.m.i, v.fiche.p && v.fiche.p.i));
   w.addSpacer();
 }
@@ -372,7 +372,7 @@ function visPetit(w, v, frais) {
   txt(w, v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois", 11, false, 0.9);
   txt(w, v.arep ? v.arep + " à répondre" : "Tout répondu ✓", 11, true, v.arep ? 1 : 0.85);
   w.addSpacer();
-  txt(w, "Top 3 : " + v.kw.top3 + "/" + v.kw.n + " · 1re page : " + v.kw.top10, 10, false, 0.8);
+  txt(w, "1re page : " + v.kw.p1 + "/" + v.kw.n + " · 2e : " + v.kw.p2, 10, false, 0.8);
   if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
 }
 // ---- CA + visibilité ----
@@ -401,7 +401,7 @@ function mixMoyen(w, c, v, frais) {
   if (v) {
     info("Avis clients", v.nb + " · ★ " + vir(v.moyenne));
     info("Ce mois", (v.mois ? "+" + v.mois : "0") + (v.arep ? " · " + v.arep + " à rép." : " · tout répondu"));
-    info("Top 3 Google", v.kw.top3 + " / " + v.kw.n);
+    info("1re page Google", v.kw.p1 + " / " + v.kw.n);
   } else info("Visibilité", "indisponible");
   w.addSpacer();
 }
@@ -427,7 +427,7 @@ function mixGrand(w, c, v, frais, xl) {
   ligneAvis(w, v); w.addSpacer(6);
   blocPlateformes(w, v, W); w.addSpacer(8);
   if (xl) { blocDernier(w, v, W, 3); w.addSpacer(8); blocMots(w, v, W); if (v.fiche) { w.addSpacer(8); titre(w, "Fiche Google · " + v.fiche.nom, "vs mois précédent"); w.addSpacer(3); blocFiche(w, v, W); } }
-  else { blocDernier(w, v, W, 2); w.addSpacer(6); const k = w.addStack(); k.centerAlignContent(); txt(k, "Mots clés Google : " + v.kw.top3 + "/" + v.kw.n + " dans le top 3 · " + v.kw.top10 + "/" + v.kw.n + " en 1re page", 10, true, 0.9); k.addSpacer(); }
+  else { blocDernier(w, v, W, 2); w.addSpacer(6); const k = w.addStack(); k.centerAlignContent(); txt(k, "Mots clés Google : " + v.kw.p1 + "/" + v.kw.n + " en 1re page · " + v.kw.p2 + "/" + v.kw.n + " en 2e page", 10, true, 0.9); k.addSpacer(); }
   w.addSpacer();
 }
 
@@ -467,7 +467,7 @@ async function mainVis(fam, xl) {
     if (fam === "accessoryInline") { w.addText("★ " + vir(v.moyenne) + " · " + v.nb + " avis" + (v.mois ? " · +" + v.mois : "")); return w; }
     const a = w.addText("Avis clients"); a.font = Font.semiboldSystemFont(12);
     const b = w.addText(v.nb + " · ★ " + vir(v.moyenne)); b.font = Font.boldSystemFont(18); b.minimumScaleFactor = 0.6;
-    const d = w.addText((v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois") + " · top 3 : " + v.kw.top3); d.font = Font.systemFont(11);
+    const d = w.addText((v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois") + " · 1re page : " + v.kw.p1); d.font = Font.systemFont(11);
     return w;
   }
   const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;

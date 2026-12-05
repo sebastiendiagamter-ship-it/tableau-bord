@@ -558,7 +558,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v89'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v90'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1356,8 +1356,9 @@ const SEO_COMMUNES = /m[ée]rignac|bouscat|bruges|pessac|eysines|blanquefort|tal
 const seoGroupe = (m) => /diagamter/i.test(m) ? 'marque' : SEO_COMMUNES.test(m) ? 'communes' : /projet|audit|collectif|copro|amiante|plomb|crep|[ée]lectri|gaz|termite|loi carrez|boutin|assainissement/i.test(m) ? 'prestations' : 'bordeaux';
 const SEO_GR = { bordeaux: 'Bordeaux', prestations: 'Prestations', communes: 'Communes', marque: 'Marque' };
 const seoUrl = (m) => 'https://www.google.fr/search?q=' + encodeURIComponent(m) + '&hl=fr&gl=fr&pws=0';
-const seoLib = (p) => p == null ? '—' : p === 0 ? 'Absent' : p <= 10 ? p + 'e' : p <= 20 ? '2e page' : 'Au-delà';
-const seoCls = (p) => p == null ? 'none' : p === 0 ? 'ko' : p <= 3 ? 'ok' : p <= 10 ? 'mid' : 'ko';
+const seoLib = (p) => p == null ? '—' : p === 0 ? 'Absent' : p <= 10 ? (p === 1 ? '1er' : p + 'e') : p <= 20 ? (p === 15 ? '2e page' : '2e page · ' + p + 'e') : 'Au-delà'; // 15 = ancien relevé « 2e page » sans rang exact
+const seoPage = (p) => p == null ? null : p >= 1 && p <= 10 ? 1 : p >= 11 && p <= 20 ? 2 : 3; // 3 = au-delà de la 2e page (ou absent)
+const seoCls = (p) => p == null ? 'none' : p === 0 ? 'ko' : p <= 10 ? 'ok' : p <= 20 ? 'mid' : 'ko';
 const seoDer = (id) => { const h = SEO.hist[id] || []; return h[h.length - 1] || null; };
 const seoAvt = (id) => { const h = SEO.hist[id] || []; return h[h.length - 2] || null; };
 const seoRang = (p) => p == null ? null : p === 0 ? 40 : p; // pour comparer (absent = très loin)
@@ -1410,7 +1411,17 @@ function vSeo() {
   if (SEO.state !== 'ok') loadSeo();
   const today = nowParts().iso, il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   const der = SEO.mots.map((k) => { const r = seoDer(k.id), gs = seoGsc(k.mot); return { k, r, a: seoAvt(k.id), g: seoGroupe(k.mot), gs, pe: r && r[1] ? r[1] : gs && gs[1] ? gs[1] : null }; });
-  const top3 = der.filter((x) => x.pe && x.pe <= 3.5).length, p1 = der.filter((x) => x.pe && x.pe <= 10.5).length;
+  const pg = (n) => der.filter((x) => x.r && seoPage(x.r[1]) === n).length, p1 = pg(1), p2 = pg(2), p3 = pg(3);
+  // évolution de l'affichage : à chaque relevé, combien de mots clés en 1re page, en 2e page, au-delà
+  const dates = [...new Set(SEO.mots.flatMap((k) => (SEO.hist[k.id] || []).map((h) => h[0])))].sort().slice(-12);
+  const evol = dates.map((d) => { const c = [0, 0, 0]; SEO.mots.forEach((k) => { const h = (SEO.hist[k.id] || []).filter((x) => x[0] <= d).pop(); const n = h ? seoPage(h[1]) : null; if (n) c[n - 1]++; }); return { d, c }; });
+  const evoSvg = (() => {
+    if (evol.length < 2) return `<span class="sub">L’évolution s’affichera ici à partir du prochain relevé (chaque lundi).</span>`;
+    const W = 340, H = 150, top = 16, bot = 124, n = Math.max(1, ...evol.map((e) => e.c[0] + e.c[1] + e.c[2])), step = (W - 10) / evol.length, bw = Math.min(30, step * 0.6), y = (v) => (bot - top) * v / n;
+    const COL = ['var(--ok)', 'var(--or)', 'var(--grey)'];
+    return `<svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mots clés par page de Google, à chaque relevé">${evol.map((e, i) => { const x = 5 + step * i + (step - bw) / 2; let yb = bot, out = ''; e.c.forEach((v, j) => { if (!v) return; const h = y(v); out += `<rect class="fxb" x="${x.toFixed(1)}" y="${(yb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[j]}" rx="2"/>`; yb -= h; }); return out + `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${e.c[0] + e.c[1] ? e.c[0] + e.c[1] : ''}</text><text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${+e.d.slice(8, 10)}/${+e.d.slice(5, 7)}</text>`; }).join('')}</svg>
+      <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>1re page</span><span><i class="dot" style="background:var(--or)"></i>2e page</span><span><i class="dot" style="background:var(--grey)"></i>Au-delà</span></div><span class="sub">Le chiffre au-dessus de chaque barre : mots clés visibles en 1re ou 2e page.</span>`;
+  })();
   const carte = der.filter((x) => x.r && x.r[2] >= 1).length, aFaire = der.filter((x) => !x.r || x.r[0] < il7);
   const dernier = der.reduce((a, x) => x.r && x.r[0] > a ? x.r[0] : a, '');
   // relevé guidé
@@ -1459,11 +1470,12 @@ function vSeo() {
   return `<main class="narrow calls seo">
     <h2>Visibilité en ligne</h2>${seg}
     <div class="ctiles">
-      <div class="ct"><span class="lab">Top 3</span><b>${top3}</b></div>
-      <div class="ct"><span class="lab">Page 1</span><b>${p1}</b></div>
+      <div class="ct"><span class="lab">1re page</span><b>${p1}</b></div>
+      <div class="ct"><span class="lab">2e page</span><b>${p2}</b></div>
+      <div class="ct"><span class="lab">Au-delà</span><b>${p3}</b></div>
       <div class="ct"><span class="lab">Dans la carte</span><b>${carte}</b></div>
-      <div class="ct"><span class="lab">À relever</span><b>${aFaire.length}</b></div>
     </div>
+    <section class="card" style="gap:8px"><b style="font-size:15px">Affichage dans Google, relevé après relevé</b>${evoSvg}</section>
     <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Relevé automatique chaque lundi ; relevé à la main dans Réglages › Avis et positions.</span>
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
