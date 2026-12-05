@@ -557,7 +557,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v87'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v88'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1812,7 +1812,8 @@ function mailAvis(x, civ) { // texte du mail : version avec lien cliquable (copi
     'Bien entendu, cette démarche est entièrement facultative, et nous vous remercions par avance du temps que vous pourrez y consacrer.',
     'Restant à votre disposition,', 'L’équipe Diagamter Bordeaux-Nord'];
   const h = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = '<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45">' + P.map((t) => t === '@@LIEN@@' ? `<p>Cela ne prend qu’une minute : 👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a></p>` : `<p>${h(t)}</p>`).join('') + '</div>';
+  // Outlook enlève l'espace des paragraphes au collage : on sépare chaque paragraphe par une vraie ligne vide (<br><br>)
+  const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => t === '@@LIEN@@' ? `Cela ne prend qu’une minute : 👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a>` : h(t)).join('<br><br>') + '</div>';
   const texte = P.map((t) => t === '@@LIEN@@' ? 'Cela ne prend qu’une minute : 👉 Je donne mon avis : ' + AVIS_G : t).join('\r\n\r\n');
   const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Merci pour votre confiance – Diagamter Bordeaux-Nord');
   return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
