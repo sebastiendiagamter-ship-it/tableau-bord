@@ -565,7 +565,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v95'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v99'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -735,7 +735,9 @@ function render() {
   document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   const v = document.getElementById('view');
   const fa = document.activeElement, fid = fa && fa.id && v.contains(fa) && /^(INPUT|TEXTAREA)$/.test(fa.tagName) ? fa.id : null, fpos = fid ? [fa.selectionStart, fa.selectionEnd] : null; // garde la saisie en cours si l'écran se redessine
+  const tk0 = v.querySelector('.tick .tr'), tkT = tk0 && tk0.getAnimations ? ((tk0.getAnimations()[0] || {}).currentTime ?? null) : null; // le bandeau défilant ne repart pas au début quand l'écran se met à jour
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
+  if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
@@ -759,7 +761,23 @@ function render() {
   seoBadge();
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   try { fxApres(v); } catch (e) {}
+  histo();
 }
+// Bouton / geste « retour » : revient à l'écran précédent de l'appli au lieu de la quitter
+const HIST = { k: null, pop: false };
+const spEff = () => state.setPage || (window.innerWidth >= 960 ? 'obj' : ''); // page de réglages réellement affichée
+const histK = () => state.tab + '|' + (state.tab === 'set' ? spEff() : '') + '|' + (state.tab === 'seo' ? SEO.vue || '' : '');
+function histo() {
+  const k = histK(); if (HIST.pop) { HIST.pop = false; HIST.k = k; return; } if (HIST.k === k) return;
+  const st = { tb: 1, tab: state.tab, sp: state.setPage || null, vue: SEO.vue || null };
+  try { if (HIST.k === null) history.replaceState(st, ''); else history.pushState(st, ''); } catch (e) {}
+  HIST.k = k;
+}
+window.addEventListener('popstate', (e) => {
+  const s = e.state; if (!s || !s.tb || !D || document.getElementById('app').classList.contains('hidden')) return;
+  HIST.pop = true; state.tab = s.tab; state.setPage = s.sp; if (s.vue) SEO.vue = s.vue; CALLS.open = null;
+  render(); window.scrollTo(0, 0);
+});
 
 // ---- dates, jours fériés, jours ouvrés ----
 function nowParts() { const n = new Date(); return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate(), key: `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`, iso: `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}` }; }
@@ -1255,8 +1273,8 @@ function fxSuivre(v, entree) {
   const main = v.querySelector('main'); if (!main) return;
   const els = [];
   [...main.children].forEach((e) => {
-    if (e.matches('.mhead,.hero,.tick,.chips,.years,.ctiles,script')) return; // .ctiles : déjà animés par fxPop, deux animations sur le même pavé le font clignoter sur iPhone
-    if (e.matches('.grid2,.clist,.land,.sec2,.setgrid')) [...e.children].forEach((x) => els.push(x)); else els.push(e);
+    if (e.matches('.mhead,.hero,.tick,.chips,.years,.ctiles,script,h2,.seg,.okline')) return; // titre et onglets de la page : restent en place quand on change de sous-onglet // .ctiles : déjà animés par fxPop, deux animations sur le même pavé le font clignoter sur iPhone
+    if (e.matches('.grid2,.clist,.land,.sec2,.setgrid')) [...e.children].forEach((x) => { if (!x.matches('.slist')) els.push(x); }); else els.push(e); // sur PC, le menu des réglages reste en place
   });
   const vh = innerHeight, premiers = [];
   els.slice(0, 60).forEach((e) => {
@@ -1276,7 +1294,7 @@ function fxSuivre(v, entree) {
 // Joue l'entrée quand on change d'onglet, de mois ou quand les chiffres arrivent (pas à chaque clic)
 function fxApres(v) {
   placerPill();
-  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? state.setPage : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : ''].join('|');
+  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? spEff() : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : ''].join('|');
   if (state.tab === 'home' && waiting()) { FX.key = null; return; } // l'entrée se jouera à l'arrivée des chiffres
   const entree = key !== FX.key; FX.key = key;
   if (fxReduit()) return;
@@ -1572,7 +1590,7 @@ function bdBloc() {
   const msg = SEO.msgBd ? `<span class="msg ${SEO.msgBd.c}" role="status">${esc(SEO.msgBd.t)}</span>` : '';
   if (!a.bd || SEO.bdEdit) return `<section class="card" style="gap:10px">
       <b style="font-size:15px">Classement complet, chaque lundi (Bright Data)</b>
-      <span class="sub">Avec ton compte gratuit Bright Data (5 000 recherches par mois), chaque mot clé est relevé tous les jours depuis Bordeaux, jusqu’à la 5e page : position exacte de 1 à 50.</span>
+      <span class="sub">Avec ton compte gratuit Bright Data (5 000 recherches par mois), chaque mot clé est relevé chaque lundi depuis Bordeaux, jusqu’à la 5e page : position exacte de 1 à 50.</span>
       <span class="sub"><b>1.</b> Sur <a href="https://brightdata.com/cp/start" target="_blank" rel="noopener">brightdata.com</a>, page d’accueil, bloc « API Key » : touche <b>Copy</b> et colle la clé ci-dessous.<br><b>2.</b> Nom de la zone : menu <b>Web Access</b>, nom de ton SERP API (ex. serp_api1positions_google).</span>
       <input class="inp txt" id="bdzone" autocomplete="off" placeholder="Nom de la zone" value="${esc(SEO.bdZoneSaisie || 'serp_api1positions_google')}">
       <div class="row" style="gap:8px"><input class="inp txt" id="bdcle" type="password" autocomplete="off" placeholder="Clé API Bright Data" style="flex:1"><button class="btn sm" data-bd-cle style="width:auto;padding:0 18px" ${SEO.saving ? 'disabled' : ''}>${SEO.saving ? 'Test…' : 'Enregistrer'}</button></div>
@@ -1643,7 +1661,7 @@ function tpBloc() {
 }
 async function importTP() {
   const m = /[#&]tp=([^&]+)/.exec(location.hash || ''); if (!m) return;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   if (!D || D.role === 'assistant') return;
   let d; try { d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch (e) { return; }
   SEO.vue = 'avis'; state.tab = 'seo'; SEO.msgAvis = { c: 'wait', t: 'Enregistrement des avis Trustpilot…' }; render();
@@ -1668,7 +1686,7 @@ function seoAvisBloc() {
   const prec = ms[10], cnt = (p, k) => p.d.l.filter((x) => x[0].slice(0, 7) === k).length;
   const moy = (p) => { const n = p.d.l.filter((x) => x[1] != null); return n.length ? n.reduce((s, x) => s + x[1], 0) / n.length : null; };
   const totNb = P.reduce((s, p) => s + (p.d.nb ?? p.d.l.length), 0);
-  const ligneP = (p) => `<div class="gr"><span>${RO ? `<i class="dot" style="background:${p.coul}"></i>${p.nom}` : `<a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a>`}</span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block">moy. ${f1(moy(p))}</small>` : ''}</span><span>${p.d.nb ?? p.d.l.length}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
+  const ligneP = (p) => `<div class="gr"><span>${RO ? `<i class="dot" style="background:${p.coul}"></i>${p.nom}` : `<a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a>`}</span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block;white-space:nowrap;font-size:10.5px">moy. ${f1(moy(p))}</small>` : ''}</span><span>${p.d.nb ?? p.d.l.length}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
   // graphique empilé par plateforme
   const W = 340, H = 130, top = 16, bot = 108, mx = Math.max(1, ...ms.map((k) => P.reduce((s, p) => s + cnt(p, k), 0))), step = (W - 10) / ms.length, bw = Math.min(20, step * 0.6);
   let svg = '';
