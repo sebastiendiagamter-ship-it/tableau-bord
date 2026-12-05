@@ -558,7 +558,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v90'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v91'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1356,12 +1356,12 @@ const SEO_COMMUNES = /m[ée]rignac|bouscat|bruges|pessac|eysines|blanquefort|tal
 const seoGroupe = (m) => /diagamter/i.test(m) ? 'marque' : SEO_COMMUNES.test(m) ? 'communes' : /projet|audit|collectif|copro|amiante|plomb|crep|[ée]lectri|gaz|termite|loi carrez|boutin|assainissement/i.test(m) ? 'prestations' : 'bordeaux';
 const SEO_GR = { bordeaux: 'Bordeaux', prestations: 'Prestations', communes: 'Communes', marque: 'Marque' };
 const seoUrl = (m) => 'https://www.google.fr/search?q=' + encodeURIComponent(m) + '&hl=fr&gl=fr&pws=0';
-const seoLib = (p) => p == null ? '—' : p === 0 ? 'Absent' : p <= 10 ? (p === 1 ? '1er' : p + 'e') : p <= 20 ? (p === 15 ? '2e page' : '2e page · ' + p + 'e') : 'Au-delà'; // 15 = ancien relevé « 2e page » sans rang exact
-const seoPage = (p) => p == null ? null : p >= 1 && p <= 10 ? 1 : p >= 11 && p <= 20 ? 2 : 3; // 3 = au-delà de la 2e page (ou absent)
-const seoCls = (p) => p == null ? 'none' : p === 0 ? 'ko' : p <= 10 ? 'ok' : p <= 20 ? 'mid' : 'ko';
+const seoLib = (p) => p == null ? '—' : p === 0 ? 'Absent' : p <= 10 ? (p === 1 ? '1er' : p + 'e') : p <= 50 ? Math.ceil(p / 10) + 'e page · ' + p + 'e' : 'Au-delà'; // 99 = au-delà des pages relevées
+const seoPage = (p) => p == null ? null : p >= 1 && p <= 10 ? 1 : p >= 11 && p <= 20 ? 2 : p >= 21 && p <= 50 ? 3 : 4; // 1re page, 2e page, 3e à 5e page, au-delà (ou absent)
+const seoCls = (p) => p == null ? 'none' : p === 0 ? 'ko' : p <= 10 ? 'ok' : p <= 50 ? 'mid' : 'ko';
 const seoDer = (id) => { const h = SEO.hist[id] || []; return h[h.length - 1] || null; };
 const seoAvt = (id) => { const h = SEO.hist[id] || []; return h[h.length - 2] || null; };
-const seoRang = (p) => p == null ? null : p === 0 ? 40 : p; // pour comparer (absent = très loin)
+const seoRang = (p) => p == null ? null : p === 0 || p > 50 ? 60 : p; // pour comparer (absent / au-delà = très loin)
 function seoCall(extra) { const c = liveCfg(); return fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + extra + '&t=' + Date.now(), { cache: 'no-store', redirect: 'follow' }).then((r) => r.json()); }
 async function loadSeo(force) {
   if (!liveCfg() || SEO.busy) return; if (!force && SEO.state === 'ok') return;
@@ -1394,12 +1394,12 @@ async function seoMaj(o) {
 }
 function seoSpark(id) {
   const h = (SEO.hist[id] || []).slice(-12).filter((x) => x[1] != null); if (h.length < 2) return '';
-  const vals = h.map((r) => Math.min(seoRang(r[1]), 30)); let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 6) { const c = (hi + lo) / 2; lo = Math.max(1, c - 3); hi = lo + 6; }
-  const W = 120, H = 26, y = (p) => 3 + (Math.min(seoRang(p), 30) - lo) / (hi - lo) * (H - 6), x = (i) => 3 + i * (W - 6) / (h.length - 1);
+  const vals = h.map((r) => Math.min(seoRang(r[1]), 60)); let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 6) { const c = (hi + lo) / 2; lo = Math.max(1, c - 3); hi = lo + 6; }
+  const W = 120, H = 26, y = (p) => 3 + (Math.min(seoRang(p), 60) - lo) / (hi - lo) * (H - 6), x = (i) => 3 + i * (W - 6) / (h.length - 1);
   const pts = h.map((r, i) => x(i).toFixed(1) + ',' + y(r[1]).toFixed(1)).join(' ');
   return `<svg class="spk" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${lo <= 10 && hi > 10 ? `<line x1="0" x2="${W}" y1="${y(10.5).toFixed(1)}" y2="${y(10.5).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>` : ''}<polyline class="fxl" pathLength="1" points="${pts}" fill="none" stroke="var(--or)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(h.length - 1).toFixed(1)}" cy="${y(h[h.length - 1][1]).toFixed(1)}" r="3" fill="var(--or)"/></svg>`;
 }
-const SEO_P = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 30, 0], SEO_C = [1, 2, 3, 0];
+const SEO_P = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 99, 0], SEO_C = [1, 2, 3, 0];
 function seoChoix(cur, curC) {
   return `<span class="lab">Position dans les résultats</span><div class="pchips">${SEO_P.map((p) => `<button type="button" class="${cur === p ? 'on' : ''}" data-sp="${p}">${p === 15 ? '2e page' : p === 30 ? 'Au-delà' : p === 0 ? 'Absent' : p}</button>`).join('')}</div>
     <span class="lab">Dans la carte Google (les 3 fiches avec le plan)</span><div class="pchips">${SEO_C.map((c) => `<button type="button" class="${curC === c ? 'on' : ''}" data-sc="${c}">${c ? c + 'e' : 'Pas dans la carte'}</button>`).join('')}</div>`;
@@ -1411,16 +1411,16 @@ function vSeo() {
   if (SEO.state !== 'ok') loadSeo();
   const today = nowParts().iso, il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
   const der = SEO.mots.map((k) => { const r = seoDer(k.id), gs = seoGsc(k.mot); return { k, r, a: seoAvt(k.id), g: seoGroupe(k.mot), gs, pe: r && r[1] ? r[1] : gs && gs[1] ? gs[1] : null }; });
-  const pg = (n) => der.filter((x) => x.r && seoPage(x.r[1]) === n).length, p1 = pg(1), p2 = pg(2), p3 = pg(3);
+  const pg = (n) => der.filter((x) => x.r && seoPage(x.r[1]) === n).length, p1 = pg(1), p2 = pg(2), p3 = pg(3), p4 = pg(4);
   // évolution de l'affichage : à chaque relevé, combien de mots clés en 1re page, en 2e page, au-delà
   const dates = [...new Set(SEO.mots.flatMap((k) => (SEO.hist[k.id] || []).map((h) => h[0])))].sort().slice(-12);
-  const evol = dates.map((d) => { const c = [0, 0, 0]; SEO.mots.forEach((k) => { const h = (SEO.hist[k.id] || []).filter((x) => x[0] <= d).pop(); const n = h ? seoPage(h[1]) : null; if (n) c[n - 1]++; }); return { d, c }; });
+  const evol = dates.map((d) => { const c = [0, 0, 0, 0]; SEO.mots.forEach((k) => { const h = (SEO.hist[k.id] || []).filter((x) => x[0] <= d).pop(); const n = h ? seoPage(h[1]) : null; if (n) c[n - 1]++; }); return { d, c }; });
   const evoSvg = (() => {
     if (evol.length < 2) return `<span class="sub">L’évolution s’affichera ici à partir du prochain relevé (chaque lundi).</span>`;
-    const W = 340, H = 150, top = 16, bot = 124, n = Math.max(1, ...evol.map((e) => e.c[0] + e.c[1] + e.c[2])), step = (W - 10) / evol.length, bw = Math.min(30, step * 0.6), y = (v) => (bot - top) * v / n;
-    const COL = ['var(--ok)', 'var(--or)', 'var(--grey)'];
-    return `<svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mots clés par page de Google, à chaque relevé">${evol.map((e, i) => { const x = 5 + step * i + (step - bw) / 2; let yb = bot, out = ''; e.c.forEach((v, j) => { if (!v) return; const h = y(v); out += `<rect class="fxb" x="${x.toFixed(1)}" y="${(yb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[j]}" rx="2"/>`; yb -= h; }); return out + `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${e.c[0] + e.c[1] ? e.c[0] + e.c[1] : ''}</text><text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${+e.d.slice(8, 10)}/${+e.d.slice(5, 7)}</text>`; }).join('')}</svg>
-      <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>1re page</span><span><i class="dot" style="background:var(--or)"></i>2e page</span><span><i class="dot" style="background:var(--grey)"></i>Au-delà</span></div><span class="sub">Le chiffre au-dessus de chaque barre : mots clés visibles en 1re ou 2e page.</span>`;
+    const W = 340, H = 150, top = 16, bot = 124, n = Math.max(1, ...evol.map((e) => e.c[0] + e.c[1] + e.c[2] + e.c[3])), step = (W - 10) / evol.length, bw = Math.min(30, step * 0.6), y = (v) => (bot - top) * v / n;
+    const COL = ['var(--ok)', 'var(--or)', 'var(--blue)', 'var(--grey)'];
+    return `<svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mots clés par page de Google, à chaque relevé">${evol.map((e, i) => { const x = 5 + step * i + (step - bw) / 2; let yb = bot, out = ''; e.c.forEach((v, j) => { if (!v) return; const h = y(v); out += `<rect class="fxb" x="${x.toFixed(1)}" y="${(yb - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[j]}" rx="2"/>`; yb -= h; }); return out + `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${e.c[0] + e.c[1] + e.c[2] ? e.c[0] + e.c[1] + e.c[2] : ''}</text><text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${+e.d.slice(8, 10)}/${+e.d.slice(5, 7)}</text>`; }).join('')}</svg>
+      <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>1re page</span><span><i class="dot" style="background:var(--or)"></i>2e page</span><span><i class="dot" style="background:var(--blue)"></i>3e à 5e page</span><span><i class="dot" style="background:var(--grey)"></i>Au-delà</span></div><span class="sub">Le chiffre au-dessus de chaque barre : mots clés trouvés dans les ${SEO.auto && SEO.auto.bd ? '5' : '2'} premières pages.</span>`;
   })();
   const carte = der.filter((x) => x.r && x.r[2] >= 1).length, aFaire = der.filter((x) => !x.r || x.r[0] < il7);
   const dernier = der.reduce((a, x) => x.r && x.r[0] > a ? x.r[0] : a, '');
@@ -1472,11 +1472,11 @@ function vSeo() {
     <div class="ctiles">
       <div class="ct"><span class="lab">1re page</span><b>${p1}</b></div>
       <div class="ct"><span class="lab">2e page</span><b>${p2}</b></div>
-      <div class="ct"><span class="lab">Au-delà</span><b>${p3}</b></div>
-      <div class="ct"><span class="lab">Dans la carte</span><b>${carte}</b></div>
+      <div class="ct"><span class="lab">3e à 5e page</span><b>${p3}</b></div>
+      <div class="ct"><span class="lab">Au-delà</span><b>${p4}</b></div>
     </div>
     <section class="card" style="gap:8px"><b style="font-size:15px">Affichage dans Google, relevé après relevé</b>${evoSvg}</section>
-    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}Relevé automatique chaque lundi ; relevé à la main dans Réglages › Avis et positions.</span>
+    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}${SEO.auto && SEO.auto.bd ? 'Relevé automatique chaque jour (pages 1 à 5)' : 'Relevé automatique chaque lundi (pages 1 et 2)'} · ${plur(carte, 'mot')} clé${carte > 1 ? 's' : ''} avec la fiche dans la carte Google ; relevé à la main dans Réglages › Avis et positions.</span>
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
     <section class="card" style="gap:10px">
@@ -1558,9 +1558,39 @@ function seoGbpBloc() {
   </section>` : ''}
   <span class="sub" style="padding:0 4px">Source : « Performances » de la fiche d’établissement Google${g.lu ? ', relevé le ' + fdate(g.lu.slice(0, 10), false).replace(/^le /, '') : ''}. Google ne garde que 6 mois : l’application conserve l’historique au fil des relevés mensuels.</span>`;
 }
+function bdBloc() {
+  const a = SEO.auto; if (!a) return '';
+  const msg = SEO.msgBd ? `<span class="msg ${SEO.msgBd.c}" role="status">${esc(SEO.msgBd.t)}</span>` : '';
+  if (!a.bd || SEO.bdEdit) return `<section class="card" style="gap:10px">
+      <b style="font-size:15px">Classement complet, chaque jour (Bright Data)</b>
+      <span class="sub">Avec ton compte gratuit Bright Data (5 000 recherches par mois), chaque mot clé est relevé tous les jours depuis Bordeaux, jusqu’à la 5e page : position exacte de 1 à 50.</span>
+      <span class="sub"><b>1.</b> Sur <a href="https://brightdata.com/cp/start" target="_blank" rel="noopener">brightdata.com</a>, page d’accueil, bloc « API Key » : touche <b>Copy</b> et colle la clé ci-dessous.<br><b>2.</b> Nom de la zone : menu <b>Web Access</b>, nom de ton SERP API (ex. serp_api1positions_google).</span>
+      <input class="inp txt" id="bdzone" autocomplete="off" placeholder="Nom de la zone" value="${esc(SEO.bdZoneSaisie || 'serp_api1positions_google')}">
+      <div class="row" style="gap:8px"><input class="inp txt" id="bdcle" type="password" autocomplete="off" placeholder="Clé API Bright Data" style="flex:1"><button class="btn sm" data-bd-cle style="width:auto;padding:0 18px" ${SEO.saving ? 'disabled' : ''}>${SEO.saving ? 'Test…' : 'Enregistrer'}</button></div>
+      <span class="sub">L’appli fait une recherche test avant d’enregistrer.</span>
+      ${a.bd ? '<button class="tlink" data-bd-annule style="align-self:flex-start">Annuler</button>' : ''}${msg}
+    </section>`;
+  return `<section class="card" style="gap:8px">
+      <div class="row"><b style="font-size:15px">Classement complet (Bright Data)</b><span class="pl ok">Actif</span></div>
+      <span class="sub">Chaque jour vers 7 h, pages 1 à 5, depuis Bordeaux. Ce mois-ci : ${a.bdN || 0} / 5 000 recherches gratuites. Les avis Google restent relus chaque lundi par SerpApi.</span>
+      <div class="row" style="gap:8px;justify-content:flex-start"><button class="tlink" data-bd-edit>Changer la clé</button><button class="tlink" data-bd-off style="color:var(--bad)">Désactiver</button></div>
+      ${msg}
+    </section>`;
+}
 function seoAutoBloc() {
   const a = SEO.auto;
   if (!a) return '';
+  if (a.bd && !SEO.autoEdit && a.cle) return bdBloc() + `<section class="card" style="gap:8px">
+      <div class="row"><b style="font-size:15px">Relevé maintenant</b></div>
+      <span class="sub">Dernier relevé : ${a.dernier ? fdate(a.dernier, false) : 'pas encore fait'}.${a.err ? '' : ''}</span>
+      ${a.err ? `<span class="msg ko">Dernier relevé incomplet : ${esc(a.err)}</span>` : ''}
+      <div class="row" style="gap:8px;justify-content:flex-start"><button class="btn2 sm" data-serp-go ${SEO.serpBusy ? 'disabled' : ''} style="width:auto;padding:0 16px">${SEO.serpBusy ? 'Relevé en cours… (1 min)' : 'Relever maintenant'}</button><button class="tlink" data-serp-edit>Changer la clé SerpApi</button></div>
+      ${SEO.msgAuto ? `<span class="msg ${SEO.msgAuto.c}" role="status">${esc(SEO.msgAuto.t)}</span>` : ''}
+    </section>`;
+  return seoAutoBlocSerp() + (a.cle ? bdBloc() : '');
+}
+function seoAutoBlocSerp() {
+  const a = SEO.auto;
   const msg = SEO.msgAuto ? `<span class="msg ${SEO.msgAuto.c}" role="status">${esc(SEO.msgAuto.t)}</span>` : '';
   if (!a.cle || SEO.autoEdit) return `<section class="card" style="gap:10px">
       <b style="font-size:15px">Relevé automatique depuis Bordeaux</b>
@@ -1722,6 +1752,10 @@ function bindAuto(v) {
   const skBtn = v.querySelector('[data-serp-cle]'); if (skBtn) skBtn.onclick = async () => { const c = (v.querySelector('#serpcle').value || '').trim(); if (!c) return; SEO.saving = true; SEO.msgAuto = null; render(); try { await seoMaj({ serpCle: c }); SEO.autoEdit = false; SEO.msgAuto = { c: 'ok', t: 'Clé enregistrée : relevé automatique activé chaque lundi.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
   const sa = v.querySelector('[data-serp-annule]'); if (sa) sa.onclick = () => { SEO.autoEdit = false; SEO.msgAuto = null; render(); };
   const se = v.querySelector('[data-serp-edit]'); if (se) se.onclick = () => { SEO.autoEdit = true; SEO.msgAuto = null; render(); };
+  const bk = v.querySelector('[data-bd-cle]'); if (bk) bk.onclick = async () => { const c = (v.querySelector('#bdcle').value || '').trim(), z = (v.querySelector('#bdzone').value || '').trim(); SEO.bdZoneSaisie = z; if (!c || !z) { SEO.msgBd = { c: 'ko', t: 'Il faut la clé et le nom de la zone.' }; render(); return; } SEO.saving = true; SEO.msgBd = null; render(); try { await seoMaj({ bdCle: { cle: c, zone: z } }); SEO.bdEdit = false; SEO.msgBd = { c: 'ok', t: 'Test réussi : relevé complet activé chaque jour vers 7 h.' }; } catch (e) { SEO.msgBd = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
+  const ba = v.querySelector('[data-bd-annule]'); if (ba) ba.onclick = () => { SEO.bdEdit = false; SEO.msgBd = null; render(); };
+  const be = v.querySelector('[data-bd-edit]'); if (be) be.onclick = () => { SEO.bdEdit = true; SEO.msgBd = null; render(); };
+  const bo = v.querySelector('[data-bd-off]'); if (bo) bo.onclick = async () => { SEO.saving = true; render(); try { await seoMaj({ bdCle: { cle: '' } }); SEO.msgAuto = { c: 'ok', t: 'Bright Data désactivé : retour au relevé du lundi (SerpApi).' }; } catch (e) { SEO.msgBd = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
   const sg = v.querySelector('[data-serp-go]'); if (sg) sg.onclick = async () => { SEO.serpBusy = true; SEO.msgAuto = null; render(); try { const j = await seoMaj({ serpGo: 1 }); SEO.msgAuto = { c: 'ok', t: 'Relevé fait : ' + plur(j.serp && j.serp.nb || 0, 'mot') + ' clé(s) mis à jour.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.serpBusy = false; render(); };
 }
 function bindSeo(v) {

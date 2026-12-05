@@ -67,7 +67,7 @@ function calcVis(s) {
   const moyenne = notes.length ? notes.reduce((a, p) => a + p.note * p.nb, 0) / notes.reduce((a, p) => a + p.nb, 0) : null;
   // mots clés : dernière position relevée (0 = absent)
   const mots = (s.mots || []).map((k) => { const h = (s.hist || {})[k.id] || [], r = h[h.length - 1], a = h[h.length - 2]; return { mot: k.mot, p: r ? r[1] : null, c: r ? r[2] : null, av: a ? a[1] : null }; });
-  const pos = (p) => p != null && p > 0;
+  const pos = (p) => p != null && p > 0 && p <= 50;
   const kw = { n: mots.length, p1: mots.filter((m) => pos(m.p) && m.p <= 10).length, p2: mots.filter((m) => m.p >= 11 && m.p <= 20).length, carte: mots.filter((m) => m.c >= 1).length,
     meilleurs: mots.filter((m) => pos(m.p)).sort((a, b) => a.p - b.p).slice(0, 3) };
   // fiche Google : dernier mois terminé et le précédent
