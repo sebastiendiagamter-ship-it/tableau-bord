@@ -1538,8 +1538,8 @@ function seoGbpBloc() {
   return `${nav}
   <section class="card" style="gap:10px">
     <div class="row"><b style="font-size:15px">Fiche Google · ${gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
-    <div class="gtot g3">${tile('Interactions', m.i, p && p.i)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}${tile('Clics site web', m.s, p && p.s)}${tile('Personnes', m.v, p && p.v)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}</div>
-    <span class="sub">« Personnes » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
+    <div class="gtot g3">${tile('Interactions', m.i, p && p.i)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}${tile('Clics site web', m.s, p && p.s)}${tile('Impressions', m.v, p && p.v)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}</div>
+    <span class="sub">« Impressions » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
   </section>
   <section class="card" style="gap:8px">
     <b style="font-size:15px">Interactions par mois</b>
