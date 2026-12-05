@@ -349,7 +349,13 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 .srow2:last-child{border-bottom:none}
 .srow2.on{background:var(--soft)}
 .sico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.stx b{font-size:15px}.stx span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.stx b{font-size:15px}.stx>span{font-size:12px;color:var(--mut);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sgh{font-size:11.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.pbar{display:block;height:5px;flex:none;border-radius:3px;background:var(--dayb);margin-top:5px;overflow:hidden}.pbar>i{display:block;height:100%;border-radius:3px;background:var(--or)}
+.ogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media (max-width:359px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ocell{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:7px 8px 6px}.ocell .inp{height:36px;font-size:15px;padding:0 20px 0 6px}.ocell .inpw::after{right:7px;font-size:12px}
+.om{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:4px}.om i{font-style:normal;font-weight:600;font-size:11px;color:var(--mut)}.op{font-size:11px;color:var(--mut);min-height:14px}
+.otot{font-size:14px;font-weight:700;padding:2px 0}.otot.ok{color:var(--ok)}.otot.ecart{color:var(--ord)}
 .chev{color:var(--mut);flex:0 0 auto}
 .sback{border:none;background:none;color:var(--ord);font-size:16px;font-weight:600;display:flex;align-items:center;gap:2px;padding:0 4px 0 0;min-height:40px;cursor:pointer;align-self:flex-start;font-family:inherit}
 .setpage{display:flex;flex-direction:column;gap:12px;min-width:0}.setpage h3{margin:0 4px;font-size:20px}
@@ -558,7 +564,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v91'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v92'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1368,7 +1374,7 @@ async function loadSeo(force) {
   SEO.busy = true; if (!SEO.mots) { SEO.state = 'loading'; if (state.tab === 'seo') render(); }
   try { const j = await seoCall('&seo=1'); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide'); seoSet(j); SEO.state = 'ok'; }
   catch (e) { SEO.state = 'err'; SEO.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  SEO.busy = false; seoBadge(); if (state.tab === 'seo' || state.tab === 'calls' || (state.tab === 'set' && state.setPage === 'google') || (state.tab === 'home' && !waiting() && tpDu())) render();
+  SEO.busy = false; seoBadge(); if (state.tab === 'seo' || state.tab === 'calls' || state.tab === 'set' || (state.tab === 'home' && !waiting() && tpDu())) render();
 }
 async function loadAvisA(force) {
   if (!liveCfg() || SEO.aBusy) return; if (!force && SEO.aState === 'ok') return;
@@ -1476,7 +1482,7 @@ function vSeo() {
       <div class="ct"><span class="lab">Au-delà</span><b>${p4}</b></div>
     </div>
     <section class="card" style="gap:8px"><b style="font-size:15px">Affichage dans Google, relevé après relevé</b>${evoSvg}</section>
-    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}${SEO.auto && SEO.auto.bd ? 'Relevé automatique chaque jour (pages 1 à 5)' : 'Relevé automatique chaque lundi (pages 1 et 2)'} · ${plur(carte, 'mot')} clé${carte > 1 ? 's' : ''} avec la fiche dans la carte Google ; relevé à la main dans Réglages › Avis et positions.</span>
+    <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}${SEO.auto && SEO.auto.bd ? 'Relevé automatique chaque lundi (pages 1 à 5)' : 'Relevé automatique chaque lundi (pages 1 et 2)'} · ${plur(carte, 'mot')} clé${carte > 1 ? 's' : ''} avec la fiche dans la carte Google ; relevé à la main dans Réglages › Avis et positions.</span>
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
     <section class="card" style="gap:10px">
@@ -1562,7 +1568,7 @@ function bdBloc() {
   const a = SEO.auto; if (!a) return '';
   const msg = SEO.msgBd ? `<span class="msg ${SEO.msgBd.c}" role="status">${esc(SEO.msgBd.t)}</span>` : '';
   if (!a.bd || SEO.bdEdit) return `<section class="card" style="gap:10px">
-      <b style="font-size:15px">Classement complet, chaque jour (Bright Data)</b>
+      <b style="font-size:15px">Classement complet, chaque lundi (Bright Data)</b>
       <span class="sub">Avec ton compte gratuit Bright Data (5 000 recherches par mois), chaque mot clé est relevé tous les jours depuis Bordeaux, jusqu’à la 5e page : position exacte de 1 à 50.</span>
       <span class="sub"><b>1.</b> Sur <a href="https://brightdata.com/cp/start" target="_blank" rel="noopener">brightdata.com</a>, page d’accueil, bloc « API Key » : touche <b>Copy</b> et colle la clé ci-dessous.<br><b>2.</b> Nom de la zone : menu <b>Web Access</b>, nom de ton SERP API (ex. serp_api1positions_google).</span>
       <input class="inp txt" id="bdzone" autocomplete="off" placeholder="Nom de la zone" value="${esc(SEO.bdZoneSaisie || 'serp_api1positions_google')}">
@@ -1572,7 +1578,7 @@ function bdBloc() {
     </section>`;
   return `<section class="card" style="gap:8px">
       <div class="row"><b style="font-size:15px">Classement complet (Bright Data)</b><span class="pl ok">Actif</span></div>
-      <span class="sub">Chaque jour vers 7 h, pages 1 à 5, depuis Bordeaux. Ce mois-ci : ${a.bdN || 0} / 5 000 recherches gratuites. Les avis Google restent relus chaque lundi par SerpApi.</span>
+      <span class="sub">Chaque lundi vers 7 h, pages 1 à 5, depuis Bordeaux, avec un e-mail récapitulatif. Ce mois-ci : ${a.bdN || 0} / 5 000 recherches gratuites. Les avis Google sont relus en même temps par SerpApi.</span>
       <div class="row" style="gap:8px;justify-content:flex-start"><button class="tlink" data-bd-edit>Changer la clé</button><button class="tlink" data-bd-off style="color:var(--bad)">Désactiver</button></div>
       ${msg}
     </section>`;
@@ -1752,7 +1758,7 @@ function bindAuto(v) {
   const skBtn = v.querySelector('[data-serp-cle]'); if (skBtn) skBtn.onclick = async () => { const c = (v.querySelector('#serpcle').value || '').trim(); if (!c) return; SEO.saving = true; SEO.msgAuto = null; render(); try { await seoMaj({ serpCle: c }); SEO.autoEdit = false; SEO.msgAuto = { c: 'ok', t: 'Clé enregistrée : relevé automatique activé chaque lundi.' }; } catch (e) { SEO.msgAuto = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
   const sa = v.querySelector('[data-serp-annule]'); if (sa) sa.onclick = () => { SEO.autoEdit = false; SEO.msgAuto = null; render(); };
   const se = v.querySelector('[data-serp-edit]'); if (se) se.onclick = () => { SEO.autoEdit = true; SEO.msgAuto = null; render(); };
-  const bk = v.querySelector('[data-bd-cle]'); if (bk) bk.onclick = async () => { const c = (v.querySelector('#bdcle').value || '').trim(), z = (v.querySelector('#bdzone').value || '').trim(); SEO.bdZoneSaisie = z; if (!c || !z) { SEO.msgBd = { c: 'ko', t: 'Il faut la clé et le nom de la zone.' }; render(); return; } SEO.saving = true; SEO.msgBd = null; render(); try { await seoMaj({ bdCle: { cle: c, zone: z } }); SEO.bdEdit = false; SEO.msgBd = { c: 'ok', t: 'Test réussi : relevé complet activé chaque jour vers 7 h.' }; } catch (e) { SEO.msgBd = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
+  const bk = v.querySelector('[data-bd-cle]'); if (bk) bk.onclick = async () => { const c = (v.querySelector('#bdcle').value || '').trim(), z = (v.querySelector('#bdzone').value || '').trim(); SEO.bdZoneSaisie = z; if (!c || !z) { SEO.msgBd = { c: 'ko', t: 'Il faut la clé et le nom de la zone.' }; render(); return; } SEO.saving = true; SEO.msgBd = null; render(); try { await seoMaj({ bdCle: { cle: c, zone: z } }); SEO.bdEdit = false; SEO.msgBd = { c: 'ok', t: 'Test réussi : relevé complet activé chaque lundi vers 7 h.' }; } catch (e) { SEO.msgBd = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
   const ba = v.querySelector('[data-bd-annule]'); if (ba) ba.onclick = () => { SEO.bdEdit = false; SEO.msgBd = null; render(); };
   const be = v.querySelector('[data-bd-edit]'); if (be) be.onclick = () => { SEO.bdEdit = true; SEO.msgBd = null; render(); };
   const bo = v.querySelector('[data-bd-off]'); if (bo) bo.onclick = async () => { SEO.saving = true; render(); try { await seoMaj({ bdCle: { cle: '' } }); SEO.msgAuto = { c: 'ok', t: 'Bright Data désactivé : retour au relevé du lundi (SerpApi).' }; } catch (e) { SEO.msgBd = { c: 'ko', t: e.message }; } SEO.saving = false; render(); };
@@ -2200,34 +2206,50 @@ function distribute(total, rep) {
   return vals;
 }
 const SETPAGES = [
-  { k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
+  { g: 'Mon activité', k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
   { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
+  { g: 'Google', k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { g: 'Équipe', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+  { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
-  { k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
-  { k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
-  { k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
 ];
+function objAn(y) { // objectif annuel et réalisé (missions passées) d'une année
+  const src = objSource(), a = (REG && REG.annuels && REG.annuels[y]) || {}, sm = Object.entries(src).reduce((t, [kk, v]) => t + (kk.startsWith(y + '-') ? +v || 0 : 0), 0);
+  const real = Object.keys(D.months).filter((k) => k.startsWith(y + '-')).reduce((t, k) => t + (D.months[k].real || 0), 0);
+  const obj = +a.montant || sm; return { obj, real, pct: obj ? real / obj * 100 : null };
+}
 function setSub(k) {
-  if (k === 'obj') {
-    const src = objSource(), n = nowParts(), yr = (y) => Object.entries(src).reduce((a, [kk, v]) => a + (kk.startsWith(y + '-') ? +v || 0 : 0), 0);
-    return [n.y, n.y + 1].map((y) => `${y} : ${yr(y) ? eur(yr(y), 0) : 'à définir'}`).join(' · ');
-  }
-  if (k === 'off') { const c = (REG && REG.conges) || [], fut = c.filter((p) => p.f >= nowParts().iso); return fut.length ? plur(fut.length, 'période') + ' à venir · prochaine ' + fper(fut.sort((a, b) => a.d < b.d ? -1 : 1)[0]) : 'Aucune période à venir'; }
+  if (k === 'obj') { const y = nowParts().y, o = objAn(y); return o.obj ? `${y} : ${fnum(o.pct, 0)} % de ${eur(o.obj, 0)} réalisé` : `Objectif ${y} à définir`; }
+  if (k === 'off') { const c = ((REG && REG.conges) || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1); return c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
-  if (k === 'widget') return 'CA, visibilité, ou les deux sur l’écran d’accueil';
+  if (k === 'widget') return '3 modèles : CA, visibilité, ou les deux';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
-  if (k === 'google') { if (tpDu()) return 'Trustpilot à mettre à jour'; const a = SEO.auto; return !a ? 'Positions relevées automatiquement' : !a.cle ? 'À activer' : a.actif ? 'Chaque lundi depuis Bordeaux' : 'Arrêté'; }
-  return 'Mise à jour, déconnexion';
+  if (k === 'google') {
+    if (tpDu()) return 'Trustpilot à mettre à jour';
+    const a = SEO.auto; if (!a) { if (SEO.state !== 'err') loadSeo(); return 'Avis Google et positions des mots clés'; }
+    if (!a.cle && !a.bd) return 'Relevé automatique à activer'; if (!a.actif) return 'Relevé automatique arrêté';
+    if (!a.lu) return a.bd ? 'Relevé chaque lundi vers 7 h' : 'Relevé chaque lundi';
+    const auj = a.lu.slice(0, 10) === nowParts().iso, h = a.lu.slice(11, 16).replace(':', ' h ');
+    return (auj ? `Relevé aujourd’hui à ${h}` : 'Dernier relevé ' + fd(a.lu.slice(0, 10), false)) + (a.err ? ' · incomplet' : ' ✓');
+  }
+  return 'Actualisé ' + fdate(LIVE.at || D.generatedAt);
 }
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
 function setList(cur) {
-  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => !['google', 'marie'].includes(p.k) || D.role !== 'assistant').map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
+  const o = objAn(nowParts().y), bar = (k) => k === 'obj' && o.obj ? `<i class="pbar"><i style="width:${Math.min(100, Math.round(o.pct))}%"></i></i>` : '';
+  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => !['google', 'marie'].includes(p.k) || D.role !== 'assistant').map((p) => `${p.g && !(D.role === 'assistant' && ['Google', 'Équipe'].includes(p.g)) ? `<span class="sgh">${p.g}</span>` : ''}<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span>${bar(p.k)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
 }
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
 const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
 function ouvresPer(p) { let n = 0; for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) { const wd = t.getDay(); if (wd && wd !== 6 && !holidays(t.getFullYear()).has(`${t.getMonth() + 1}-${t.getDate()}`)) n++; } return n; }
 let OFFD = { d: '', f: '', l: '', msg: null, saving: false };
+function totObj() { // contrôle : somme des 12 mois face à l'objectif annuel
+  const tot = SETD.vals.reduce((a, v) => a + (num(v) || 0), 0), an = num(SETD.annual);
+  if (!an) return `<div class="otot">Total des 12 mois : ${eur(tot, 0)}</div>`;
+  const d = Math.round(tot - an);
+  return Math.abs(d) < 1 ? `<div class="otot ok">✓ Total des 12 mois : ${eur(tot, 0)}</div>` : `<div class="otot ecart">Total des 12 mois : ${eur(tot, 0)} · ${d > 0 ? d.toLocaleString('fr-FR') + ' € de plus' : (-d).toLocaleString('fr-FR') + ' € de moins'} que l’objectif annuel</div>`;
+}
 function setPage(k) {
   if (k === 'marie') return `<section class="card" style="gap:10px">
       <b style="font-size:15px">Voir l’appli comme Marie</b>
@@ -2261,18 +2283,18 @@ function setPage(k) {
     if (!state.setYear || !years.includes(state.setYear)) state.setYear = years.includes(n.y) ? n.y : years[years.length - 1];
     const y = state.setYear;
     if (!SETD || SETD.year !== y) SETD = draftFor(y);
-    const co = D.seasonality || {};
-    const tot = SETD.vals.reduce((a, v) => a + (num(v) || 0), 0);
-    const rows = MOIS.map((nm, i) => `<label class="orow"><span>${cap(nm)}</span><span class="sub">${co[pad2(i + 1)] ? (+co[pad2(i + 1)]).toFixed(2).replace('.', ',') : ''}</span><span class="inpw"><input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-om="${i}" value="${esc(SETD.vals[i])}" placeholder="—" aria-label="Objectif ${nm} ${y}"></span></label>`).join('');
+    const co = D.seasonality || {}, sai = SETD.rep === 'saison', oa = objAn(y);
+    const cells = MOIS.map((nm, i) => { const pv = D.months[`${y - 1}-${pad2(i + 1)}`]; return `<label class="ocell"><span class="om">${cap(MCOURT[i])}${sai && co[pad2(i + 1)] ? `<i title="Coefficient de saisonnalité">×${(+co[pad2(i + 1)]).toFixed(2).replace('.', ',')}</i>` : ''}</span><span class="inpw"><input class="inp" inputmode="decimal" enterkeyhint="next" autocomplete="off" data-om="${i}" value="${esc(SETD.vals[i])}" placeholder="—" aria-label="Objectif ${nm} ${y}"></span><span class="op">${pv && pv.ca ? `${y - 1} : ${eur(pv.ca, 0)}` : ''}</span></label>`; }).join('');
     const msg = SETD.msg ? `<span class="msg ${SETD.msg.c}" role="status">${esc(SETD.msg.t)}</span>` : `<span class="msg wait" role="status">${REG && REG.majLe ? 'Enregistré ' + fdate(REG.majLe) + ' · partagé entre tes appareils' : 'Objectifs issus du fichier d’origine'}</span>`;
     return `<section class="card" style="gap:10px">
       ${navHead('data-sy', years, y, String(y), '<span class="sub">CA TTC par mois</span>', true, ' in')}
       <span class="lab">Objectif annuel ${y}</span>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><span class="inpw"><input class="inp" id="oyear" inputmode="decimal" autocomplete="off" value="${esc(SETD.annual)}" placeholder="ex. 120000" aria-label="Objectif annuel ${y}"></span><button class="btn2" data-dist>Répartir</button></div>
+      <span class="inpw"><input class="inp" id="oyear" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(SETD.annual)}" placeholder="ex. 120000" aria-label="Objectif annuel ${y}"></span>
+      ${oa.real && oa.obj ? `<div><div class="row"><span class="sub">Réalisé ${y}</span><b>${eur(oa.real, 0)} · ${fnum(oa.pct, 0)} %</b></div><i class="pbar"><i style="width:${Math.min(100, Math.round(oa.pct))}%"></i></i></div>` : ''}
       <div class="seg" role="radiogroup" aria-label="Répartition">${[['saison', 'Selon la saisonnalité'], ['egal', 'Mois égaux']].map(([kk, l]) => `<button role="radio" aria-checked="${SETD.rep === kk}" class="${SETD.rep === kk ? 'on' : ''}" data-rep="${kk}">${l}</button>`).join('')}</div>
-      <span class="hint" style="padding:0">« Répartir » remplit les 12 mois ; tu peux ensuite corriger chaque mois à la main.</span>
-      <div style="margin-top:4px">${rows}</div>
-      <div class="row" style="padding:4px 0"><b>Total ${y}</b><b id="otot">${eur(tot, 0)}</b></div>
+      <span class="hint" style="padding:0">Les 12 mois se calculent tout seuls quand tu changes l’objectif annuel ou le mode. Tu peux ensuite corriger chaque mois à la main.</span>
+      <div class="ogrid">${cells}</div>
+      <div id="otot">${totObj()}</div>
       <button class="btn sm" data-save ${SETD.saving ? 'disabled' : ''}>${SETD.saving ? 'Enregistrement…' : 'Enregistrer les objectifs ' + y}</button>
       ${msg}
     </section>`;
@@ -2341,17 +2363,12 @@ function bindSet(v) {
   const dirty = () => { SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Modifications non enregistrées' }; const m = v.querySelector('.msg[role=status]'); if (m) { m.className = 'msg wait'; m.textContent = SETD.msg.t; } };
   v.querySelectorAll('[data-om]').forEach((el) => el.addEventListener('input', () => {
     SETD.vals[+el.dataset.om] = el.value; dirty();
-    if (totEl) totEl.textContent = eur(SETD.vals.reduce((a, x) => a + (num(x) || 0), 0), 0);
+    if (totEl) totEl.innerHTML = totObj();
   }));
-  const oy = v.querySelector('#oyear'); if (oy) oy.addEventListener('input', () => { SETD.annual = oy.value; dirty(); });
+  const repartir = () => { const a = num(SETD.annual); if (!a) return false; SETD.vals = distribute(a, SETD.rep).map(String); SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Mois recalculés : pense à enregistrer.' }; return true; };
+  const oy = v.querySelector('#oyear'); if (oy) { oy.addEventListener('input', () => { SETD.annual = oy.value; dirty(); if (totEl) totEl.innerHTML = totObj(); }); oy.addEventListener('change', () => { if (repartir()) render(); }); oy.addEventListener('keydown', (e) => { if (e.key === 'Enter') oy.blur(); }); }
   v.querySelectorAll('[data-sy]').forEach((b) => b.onclick = () => { state.setYear = +b.dataset.sy; render(); });
-  v.querySelectorAll('[data-rep]').forEach((b) => b.onclick = () => { SETD.rep = b.dataset.rep; render(); });
-  const dist = v.querySelector('[data-dist]');
-  if (dist) dist.onclick = () => {
-    const a = num(SETD.annual);
-    if (!a) { SETD.msg = { c: 'ko', t: 'Indique d’abord l’objectif annuel.' }; render(); return; }
-    SETD.vals = distribute(a, SETD.rep).map(String); SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Répartition faite : pense à enregistrer.' }; render();
-  };
+  v.querySelectorAll('[data-rep]').forEach((b) => b.onclick = () => { if (SETD.rep === b.dataset.rep) return; SETD.rep = b.dataset.rep; if (!repartir()) { SETD.dirty = true; } render(); });
   const sv = v.querySelector('[data-save]'); if (sv) sv.onclick = saveSet;
   v.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { try { localStorage.setItem('tb-theme', b.dataset.theme); } catch (e) {} applyTheme(); render(); });
   const cws = v.querySelectorAll('[data-copyw]'); cws.forEach((b) => { b.onclick = () => copyWidget(b.dataset.copyw); }); if (cws.length && !WLOGO) smallLogo().then((x) => { WLOGO = x; });
