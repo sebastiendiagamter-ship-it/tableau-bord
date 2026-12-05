@@ -1,4 +1,5 @@
-// TB_WIDGET v2 — Tableau de bord : widget Scriptable (code public, sans clé).
+// TB_WIDGET v3 — Tableau de bord : widget Scriptable (code public, sans clé).
+// Trois widgets selon CONF.type : « ca » (chiffre d'affaires), « vis » (avis, mots clés, fiche Google), « mix » (les deux).
 // Chargé par le petit script installé dans Scriptable, qui fournit CONF (adresse, clé, objectifs de secours, saisonnalité).
 const BLANC = Color.white(), ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), FONCE = new Color("#5C2104");
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -35,6 +36,44 @@ async function lire() {
     if (fm.fileExists(f)) return { j: JSON.parse(fm.readString(f)), frais: false };
     return null;
   }
+}
+async function lireVis() {
+  const fm = FileManager.local(), f = fm.joinPath(fm.documentsDirectory(), "tableau-bord-widget-vis.json");
+  try {
+    const r = new Request(CONF.url + "?k=" + encodeURIComponent(CONF.cle) + "&seo=1&t=" + Date.now());
+    r.timeoutInterval = 25;
+    const j = await r.loadJSON();
+    if (!j || !j.ok) throw new Error("réponse invalide");
+    fm.writeString(f, JSON.stringify(j));
+    return { s: j, frais: true };
+  } catch (e) {
+    if (fm.fileExists(f)) return { s: JSON.parse(fm.readString(f)), frais: false };
+    return null;
+  }
+}
+// avis (3 plateformes), mots clés (dernier relevé), fiche Google (dernier mois complet)
+function calcVis(s) {
+  const n = new Date(), mk = n.getFullYear() + "-" + p2(n.getMonth() + 1), ok = new Set(s.avisOk || []), tx = s.textes || {};
+  const P = [["g", "Google", s.avis], ["av", "Avis Vérifiés", s.avisAV], ["tp", "Trustpilot", s.avisTP]].filter((p) => p[2] && p[2].l);
+  const plats = P.map(([k, nom, d]) => {
+    const l = d.l || [], moy = l.filter((x) => x[1]).length ? l.reduce((a, x) => a + (x[1] || 0), 0) / l.filter((x) => x[1]).length : null;
+    return { k, nom, court: k === "g" ? "Google" : k === "av" ? "Avis Vérif." : "Trustpilot", note: k === "tp" && moy ? moy : d.note, nb: d.nb || l.length,
+      mois: l.filter((x) => String(x[0]).startsWith(mk)).length, arep: l.filter((x) => !x[2] && !ok.has(k + "|" + x[0] + "|" + x[3])).length };
+  });
+  const tous = []; P.forEach(([k, nom, d]) => (d.l || []).forEach((x) => tous.push({ k, plat: nom, d: x[0], note: x[1], nom: x[3], t: tx[k + "|" + x[0] + "|" + x[3]] || x[4] || "" })));
+  tous.sort((a, b) => (a.d < b.d ? 1 : -1));
+  const parMois = []; for (let i = 11; i >= 0; i--) { const d = new Date(n.getFullYear(), n.getMonth() - i, 1), k = d.getFullYear() + "-" + p2(d.getMonth() + 1); parMois.push({ k, m: d.getMonth(), v: tous.filter((x) => String(x.d).startsWith(k)).length }); }
+  const nb = plats.reduce((a, p) => a + p.nb, 0), notes = plats.filter((p) => p.note);
+  const moyenne = notes.length ? notes.reduce((a, p) => a + p.note * p.nb, 0) / notes.reduce((a, p) => a + p.nb, 0) : null;
+  // mots clés : dernière position relevée (0 = absent)
+  const mots = (s.mots || []).map((k) => { const h = (s.hist || {})[k.id] || [], r = h[h.length - 1], a = h[h.length - 2]; return { mot: k.mot, p: r ? r[1] : null, c: r ? r[2] : null, av: a ? a[1] : null }; });
+  const pos = (p) => p != null && p > 0;
+  const kw = { n: mots.length, top3: mots.filter((m) => pos(m.p) && m.p <= 3).length, top10: mots.filter((m) => pos(m.p) && m.p <= 10).length, carte: mots.filter((m) => m.c >= 1).length,
+    meilleurs: mots.filter((m) => pos(m.p)).sort((a, b) => a.p - b.p).slice(0, 3) };
+  // fiche Google : dernier mois terminé et le précédent
+  const gm = (s.gbp && s.gbp.mois) || {}, ks = Object.keys(gm).sort().filter((k) => k < mk), gk = ks[ks.length - 1];
+  const fiche = gk ? { k: gk, nom: MOIS[+gk.slice(5, 7) - 1], m: gm[gk], p: gm[ks[ks.length - 2]] || null } : null;
+  return { plats, nb, moyenne, mois: plats.reduce((a, p) => a + p.mois, 0), arep: plats.reduce((a, p) => a + p.arep, 0), dernier: tous[0] || null, derniers: tous.slice(0, 3), parMois, kw, fiche };
 }
 function calculer(j) {
   const n = new Date(), y = n.getFullYear(), mo = n.getMonth() + 1, auj = y + "-" + p2(mo) + "-" + p2(n.getDate());
@@ -234,8 +273,168 @@ function petit(w, c, frais) {
   if (!LOGO || !frais) txt(w, heure(c, frais), 9, false, 0.7);
 }
 
+// ---- visibilité ----
+const vir = (v, d) => v == null ? "—" : (Math.round(v * Math.pow(10, d || 1)) / Math.pow(10, d || 1)).toFixed(d == null ? 1 : d).replace(".", ",");
+const evo = (v, p) => { if (v == null || !p) return ""; const d = Math.round((v - p) / p * 100); return (d > 0 ? " ▲" : d < 0 ? " ▼" : " =") + (d ? Math.abs(d) + " %" : ""); };
+const jourCourt = (iso) => { const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); return d.getDate() + " " + ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][d.getMonth()]; };
+function etoilesTxt(n) { n = Math.round(n || 0); return "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n)); }
+function histo(pm, W, H) { // avis reçus par mois (12 mois)
+  const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
+  const lab = 12, ch = H - lab - 12, cw = W / pm.length, bw = Math.min(cw * 0.6, 16), max = Math.max(1, ...pm.map((x) => x.v));
+  dc.setFont(Font.semiboldSystemFont(9)); dc.setTextAlignedCenter();
+  pm.forEach((x, i) => {
+    const bx = i * cw + (cw - bw) / 2, bas = 12 + ch, h = x.v ? Math.max(3, ch * x.v / max) : 0, der = i === pm.length - 1;
+    rr(dc, bx, 12, bw, ch, 3, blanc(0.1)); if (h) rr(dc, bx, bas - h, bw, h, 3, der ? BLANC : blanc(0.6));
+    if (x.v) { dc.setTextColor(blanc(0.9)); dc.drawTextInRect(String(x.v), new Rect(i * cw, bas - h - 12, cw, 11)); }
+    dc.setTextColor(der ? BLANC : blanc(0.65)); dc.drawTextInRect("JFMAMJJASOND"[x.m], new Rect(i * cw, H - lab, cw, lab));
+  });
+  return dc.getImage();
+}
+function tuileV(st, l, v, w, sub, petitTxt) {
+  const t = st.addStack(); t.layoutVertically(); t.size = new Size(w, 0);
+  t.backgroundColor = blanc(0.14); t.cornerRadius = 12; t.setPadding(7, 9, 7, 7);
+  const a = t.addStack(); txt(a, l, 10, false, 0.8); a.addSpacer();
+  const b = t.addStack(); txt(b, v, petitTxt ? 14 : 16, true); b.addSpacer();
+  if (sub) { const s2 = t.addStack(); txt(s2, sub, 9, false, 0.8); s2.addSpacer(); }
+}
+function blocPlateformes(w, v, W) { // une tuile par plateforme : note + nombre d'avis
+  const n = v.plats.length, tw = (W - 8 * (n - 1)) / n, ts = w.addStack();
+  v.plats.forEach((p, i) => { if (i) ts.addSpacer(8); tuileV(ts, p.court, "★ " + vir(p.note), tw, p.nb + " avis" + (p.mois ? " · +" + p.mois : "")); });
+}
+function ligneAvis(w, v) { // total, nouveaux du mois, à répondre
+  const l = w.addStack(); l.centerAlignContent();
+  txt(l, v.nb + " avis" + (v.moyenne ? " · ★ " + vir(v.moyenne) : ""), 12, true); l.addSpacer();
+  txt(l, (v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois") + " · " + (v.arep ? v.arep + " à répondre" : "tout répondu ✓"), 11, true, v.arep ? 1 : 0.85);
+}
+function blocDernier(w, v, W, lignes) {
+  const d = v.dernier; if (!d) return;
+  const b = w.addStack(); b.layoutVertically(); b.size = new Size(W, 0); b.backgroundColor = blanc(0.14); b.cornerRadius = 12; b.setPadding(7, 10, 8, 10);
+  const h = b.addStack(); h.centerAlignContent(); txt(h, "Dernier avis · " + d.nom, 11, true); h.addSpacer(); txt(h, etoilesTxt(d.note), 10, true);
+  const s2 = b.addStack(); txt(s2, jourCourt(d.d) + " · " + d.plat, 9, false, 0.75); s2.addSpacer();
+  if (d.t && lignes) { b.addSpacer(2); const e = b.addText("« " + d.t + " »"); e.font = Font.italicSystemFont(11); e.textColor = blanc(0.95); e.lineLimit = lignes; e.minimumScaleFactor = 0.85; }
+}
+function blocMots(w, v, W) {
+  const k = v.kw, tw = (W - 16) / 3, ts = w.addStack();
+  tuileV(ts, "Top 3 Google", k.top3 + " / " + k.n, tw, "mots clés", true); ts.addSpacer(8);
+  tuileV(ts, "1re page", k.top10 + " / " + k.n, tw, "mots clés", true); ts.addSpacer(8);
+  tuileV(ts, "Carte Google", k.carte ? k.carte + " / " + k.n : "absent", tw, "pack local", true);
+}
+function blocFiche(w, v, W) {
+  const f = v.fiche; if (!f) return;
+  const m = f.m, p = f.p || {}, tw = (W - 24) / 4, ts = w.addStack();
+  tuileV(ts, "Interact.", String(m.i ?? "—"), tw, evo(m.i, p.i).trim() || " ", true); ts.addSpacer(8);
+  tuileV(ts, "Appels", String(m.a ?? "—"), tw, evo(m.a, p.a).trim() || " ", true); ts.addSpacer(8);
+  tuileV(ts, "Itinér.", String(m.it ?? "—"), tw, evo(m.it, p.it).trim() || " ", true); ts.addSpacer(8);
+  tuileV(ts, "Site web", String(m.s ?? "—"), tw, evo(m.s, p.s).trim() || " ", true);
+}
+function titre(w, t, droite) { const h = w.addStack(); h.centerAlignContent(); txt(h, t, 11, true, 0.85); h.addSpacer(); if (droite) txt(h, droite, 9, false, 0.7); }
+const heureV = (frais) => frais ? "" : "Hors connexion";
+
+function visGrand(w, v, frais, xl) {
+  const W = largeur() - 32; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (!logo(h, 17)) txt(h, "VISIBILITÉ EN LIGNE", 12, true, 0.85); h.addSpacer(); txt(h, heureV(frais) || "Avis · Google", 10, false, 0.7);
+  w.addSpacer(8);
+  ligneAvis(w, v); w.addSpacer(6);
+  blocPlateformes(w, v, W); w.addSpacer(8);
+  blocDernier(w, v, W, xl ? 4 : 2);
+  if (xl) { w.addSpacer(8); titre(w, "Avis reçus par mois"); w.addSpacer(2); w.addImage(histo(v.parMois, W, 70)).imageSize = new Size(W, 70); }
+  w.addSpacer(8);
+  titre(w, "Mots clés suivis", v.kw.meilleurs[0] ? "Meilleur : " + v.kw.meilleurs[0].mot + " (" + (v.kw.meilleurs[0].p === 1 ? "1er" : v.kw.meilleurs[0].p + "e") + ")" : ""); w.addSpacer(3);
+  blocMots(w, v, W);
+  if (v.fiche) { w.addSpacer(8); titre(w, "Fiche Google · " + v.fiche.nom, "vs mois précédent"); w.addSpacer(3); blocFiche(w, v, W); }
+  w.addSpacer();
+}
+function visMoyen(w, v, frais) {
+  const W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const ligne = w.addStack();
+  const g1 = ligne.addStack(); g1.layoutVertically(); g1.size = new Size(Math.round(W * 0.5), 0);
+  txt(g1, "AVIS CLIENTS", 11, true, 0.85); g1.addSpacer(1);
+  const r = g1.addStack(); r.bottomAlignContent(); txt(r, String(v.nb), 30, true); r.addSpacer(4); const z = r.addStack(); z.setPadding(0, 0, 5, 0); txt(z, v.moyenne ? "★ " + vir(v.moyenne) : "", 14, true, 0.9); r.addSpacer();
+  g1.addSpacer(2);
+  txt(g1, (v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois") + " · " + (v.arep ? v.arep + " à répondre" : "tout répondu ✓"), 10, true, 0.95);
+  g1.addSpacer(4);
+  v.plats.forEach((p) => { const l = g1.addStack(); txt(l, p.court, 10, false, 0.8); l.addSpacer(); txt(l, "★ " + vir(p.note) + " · " + p.nb, 10, true); });
+  ligne.addSpacer(12);
+  const g2 = ligne.addStack(); g2.layoutVertically();
+  const info = (l, val) => { txt(g2, l, 10, false, 0.75); txt(g2, val, 14, true); g2.addSpacer(4); };
+  info("Top 3 Google", v.kw.top3 + " / " + v.kw.n + " mots clés");
+  info("1re page", v.kw.top10 + " / " + v.kw.n);
+  if (v.fiche) info("Fiche · " + v.fiche.nom, v.fiche.m.i + " interactions" + evo(v.fiche.m.i, v.fiche.p && v.fiche.p.i));
+  w.addSpacer();
+}
+function visPetit(w, v, frais) {
+  w.setPadding(14, 14, 12, 14);
+  txt(w, "AVIS CLIENTS", 11, true, 0.85); w.addSpacer(1);
+  txt(w, v.nb + " avis", 26, true);
+  txt(w, v.moyenne ? "★ " + vir(v.moyenne) + " de moyenne" : "", 11, true, 0.9);
+  w.addSpacer(6);
+  txt(w, v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois", 11, false, 0.9);
+  txt(w, v.arep ? v.arep + " à répondre" : "Tout répondu ✓", 11, true, v.arep ? 1 : 0.85);
+  w.addSpacer();
+  txt(w, "Top 3 : " + v.kw.top3 + "/" + v.kw.n + " · 1re page : " + v.kw.top10, 10, false, 0.8);
+  if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
+}
+// ---- CA + visibilité ----
+function mixPetit(w, c, v, frais) {
+  const pc = c.obj ? c.ca / c.obj : null, W = largeur() >= 364 ? 142 : 128;
+  w.setPadding(14, 14, 12, 14);
+  txt(w, "CA " + c.mois.toUpperCase(), 11, true, 0.85); w.addSpacer(1);
+  txt(w, eur(c.ca), 24, true); w.addSpacer(5);
+  w.addImage(barre(pc || 0, W, 6)).imageSize = new Size(W, 12); w.addSpacer(2);
+  txt(w, pc !== null ? Math.round(pc * 100) + " % de l’objectif" : c.nb + " dossiers", 10, false, 0.9);
+  w.addSpacer();
+  if (v) { txt(w, "★ " + vir(v.moyenne) + " · " + v.nb + " avis", 12, true); txt(w, (v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois") + (v.arep ? " · " + v.arep + " à rép." : ""), 10, false, 0.85); }
+}
+function mixMoyen(w, c, v, frais) {
+  const pc = c.obj ? c.ca / c.obj : null, W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const ligne = w.addStack();
+  const g1 = ligne.addStack(); g1.layoutVertically();
+  txt(g1, "CA " + c.mois.toUpperCase(), 11, true, 0.85); g1.addSpacer(1);
+  txt(g1, eur(c.ca), 28, true); g1.addSpacer(5);
+  const bw = Math.round(W * 0.5); g1.addImage(barre(pc || 0, bw, 7)).imageSize = new Size(bw, 13); g1.addSpacer(3);
+  txt(g1, pc !== null ? Math.round(pc * 100) + " % · obj. " + eur(c.obj) : c.nb + " dossiers", 10, false, 0.9); g1.addSpacer(2);
+  txt(g1, c.atterrissage ? "Atterrissage ≈ " + eur(c.atterrissage) : "", 10, true, 0.95);
+  ligne.addSpacer();
+  const g2 = ligne.addStack(); g2.layoutVertically();
+  const info = (l, val) => { txt(g2, l, 10, false, 0.75); txt(g2, val, 14, true); g2.addSpacer(4); };
+  if (v) {
+    info("Avis clients", v.nb + " · ★ " + vir(v.moyenne));
+    info("Ce mois", (v.mois ? "+" + v.mois : "0") + (v.arep ? " · " + v.arep + " à rép." : " · tout répondu"));
+    info("Top 3 Google", v.kw.top3 + " / " + v.kw.n);
+  } else info("Visibilité", "indisponible");
+  w.addSpacer();
+}
+function mixGrand(w, c, v, frais, xl) {
+  const W = largeur() - 32, pc = c.obj ? c.ca / c.obj : null; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (logo(h, 16)) { h.addSpacer(); txt(h, heure(c, frais), 10, false, 0.7); } else { txt(h, "TABLEAU DE BORD", 12, true, 0.85); h.addSpacer(); txt(h, heure(c, frais), 10, false, 0.7); }
+  w.addSpacer(6);
+  const t = w.addStack(); t.bottomAlignContent(); txt(t, "CA " + c.mois.toUpperCase(), 12, true, 0.85); t.addSpacer(); if (pc !== null) txt(t, Math.round(pc * 100) + " %", 14, true, 0.9);
+  txt(w, eur(c.ca), 32, true); w.addSpacer(4);
+  w.addImage(barre(pc || 0, W, 8)).imageSize = new Size(W, 14); w.addSpacer(2);
+  const o = w.addStack(); txt(o, c.obj ? "Objectif " + eur(c.obj) : "Pas d’objectif", 10, false, 0.85); o.addSpacer(); txt(o, c.atterrissage ? "Atterrissage ≈ " + eur(c.atterrissage) : "", 10, true, 0.95);
+  if (xl) {
+    w.addSpacer(8);
+    const tw = (W - 16) / 3, ts = w.addStack();
+    tuile(ts, "Réalisé", eur(c.fait), tw); ts.addSpacer(8); tuile(ts, "À venir", eur(c.ca - c.fait), tw); ts.addSpacer(8); tuile(ts, "Cette semaine", eur(c.sem.ca), tw);
+    w.addSpacer(6); const y1 = w.addStack(); txt(y1, "Réalisé " + c.y, 10, true, 0.85); y1.addSpacer(); txt(y1, eur(c.caY) + (c.objY ? " · " + Math.round(c.caY / c.objY * 100) + " %" : ""), 11, true);
+  }
+  w.addSpacer(10);
+  const sep = w.addStack(); sep.size = new Size(W, 1); sep.backgroundColor = blanc(0.3);
+  w.addSpacer(8);
+  if (!v) { txt(w, "Visibilité indisponible pour l’instant", 11, false, 0.8); w.addSpacer(); return; }
+  ligneAvis(w, v); w.addSpacer(6);
+  blocPlateformes(w, v, W); w.addSpacer(8);
+  if (xl) { blocDernier(w, v, W, 3); w.addSpacer(8); blocMots(w, v, W); if (v.fiche) { w.addSpacer(8); titre(w, "Fiche Google · " + v.fiche.nom, "vs mois précédent"); w.addSpacer(3); blocFiche(w, v, W); } }
+  else { blocDernier(w, v, W, 2); w.addSpacer(6); const k = w.addStack(); k.centerAlignContent(); txt(k, "Mots clés Google : " + v.kw.top3 + "/" + v.kw.n + " dans le top 3 · " + v.kw.top10 + "/" + v.kw.n + " en 1re page", 10, true, 0.9); k.addSpacer(); }
+  w.addSpacer();
+}
+
 async function main() {
-  const fam = config.widgetFamily || CONF.apercu || "large";
+  const fam = config.widgetFamily || CONF.apercu || "large", type = CONF.type || "ca";
+  const xl0 = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
+  if (type === "vis") return mainVis(fam, xl0);
   const res = await lire();
   const w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   if (fam.startsWith("accessory")) {
@@ -252,7 +451,28 @@ async function main() {
   const c = calculer(res.j);
   // très grand (4×6, iOS 27) : famille « extraLarge », ou paramètre du widget « xl »
   const xl = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
+  if (type === "mix") {
+    const rv = await lireVis(), v = rv ? calcVis(rv.s) : null; w.url = CONF.appli;
+    if (fam === "small") mixPetit(w, c, v, res.frais); else if (fam === "medium") mixMoyen(w, c, v, res.frais); else mixGrand(w, c, v, res.frais, xl);
+    return w;
+  }
   if (fam === "small") petit(w, c, res.frais); else if (fam === "medium") moyen(w, c, res.frais); else grand(w, c, res.frais, xl);
+  return w;
+}
+async function mainVis(fam, xl) {
+  const rv = await lireVis(), w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 60 * 60 * 1000);
+  const v = rv ? calcVis(rv.s) : null;
+  if (fam.startsWith("accessory")) {
+    if (!v) { w.addText("Avis indisponibles"); return w; }
+    if (fam === "accessoryInline") { w.addText("★ " + vir(v.moyenne) + " · " + v.nb + " avis" + (v.mois ? " · +" + v.mois : "")); return w; }
+    const a = w.addText("Avis clients"); a.font = Font.semiboldSystemFont(12);
+    const b = w.addText(v.nb + " · ★ " + vir(v.moyenne)); b.font = Font.boldSystemFont(18); b.minimumScaleFactor = 0.6;
+    const d = w.addText((v.mois ? "+" + v.mois + " ce mois" : "Aucun ce mois") + " · top 3 : " + v.kw.top3); d.font = Font.systemFont(11);
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  if (!v) { w.setPadding(14, 14, 14, 14); txt(w, "Visibilité", 13, true); w.addSpacer(6); txt(w, "Script injoignable", 12, false, 0.8); return w; }
+  if (fam === "small") visPetit(w, v, rv.frais); else if (fam === "medium") visMoyen(w, v, rv.frais); else visGrand(w, v, rv.frais, xl);
   return w;
 }
 const widget = await main();

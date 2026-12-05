@@ -320,6 +320,7 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 .hcal{display:flex;align-items:center;gap:10px}.lcal{width:1.4em;height:1.4em;flex:none;margin-right:-2px}
 .avlie{display:flex;flex-direction:column;gap:4px;background:var(--dayb);border-radius:12px;padding:10px 12px;margin-top:6px}.avlie .avh{font-size:14px}
 .avt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}.avt.ouv{display:block;-webkit-line-clamp:unset}.avt.clic{cursor:pointer}.avm{align-self:flex-start;font-size:13px;padding:2px 0}
+.wdg .msg:empty{display:none}
 .ced.stps{gap:0}.ced.stps>.cact{padding-bottom:12px}
 .ced.stps .cact a{flex:1;justify-content:center;min-height:46px}
 .ced.stps .cact a{white-space:nowrap}.ced.stps .cact a[href^="tel:"]{flex:2.2}
@@ -557,7 +558,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v88'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v89'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2168,7 +2169,7 @@ function setSub(k) {
   }
   if (k === 'off') { const c = (REG && REG.conges) || [], fut = c.filter((p) => p.f >= nowParts().iso); return fut.length ? plur(fut.length, 'période') + ' à venir · prochaine ' + fper(fut.sort((a, b) => a.d < b.d ? -1 : 1)[0]) : 'Aucune période à venir'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
-  if (k === 'widget') return 'CA du mois sur l’écran d’accueil';
+  if (k === 'widget') return 'CA, visibilité, ou les deux sur l’écran d’accueil';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
   if (k === 'google') { if (tpDu()) return 'Trustpilot à mettre à jour'; const a = SEO.auto; return !a ? 'Positions relevées automatiquement' : !a.cle ? 'À activer' : a.actif ? 'Chaque lundi depuis Bordeaux' : 'Arrêté'; }
   return 'Mise à jour, déconnexion';
@@ -2241,14 +2242,18 @@ function setPage(k) {
   if (k === 'widget') return `<section class="card" style="gap:10px">
       <ol class="steps">
         <li>Installe l’app gratuite <a href="https://apps.apple.com/fr/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>.</li>
-        <li>Touche « Copier le script » ci-dessous.</li>
-        <li>Dans Scriptable : <b>+</b>, colle, puis nomme le script « Tableau de bord ». S’il existe déjà : ouvre-le, sélectionne tout et colle par-dessus.</li>
-        <li>Écran d’accueil : appui long → <b>+</b> → Scriptable → choisis la taille → « Ajouter ». Touche le widget → Script : « Tableau de bord ».</li>
+        <li>Choisis un widget ci-dessous et touche « Copier le script ».</li>
+        <li>Dans Scriptable : <b>+</b>, colle, puis donne au script le nom indiqué. S’il existe déjà : ouvre-le, sélectionne tout et colle par-dessus.</li>
+        <li>Écran d’accueil : appui long → <b>+</b> → Scriptable → choisis la taille → « Ajouter ». Touche le widget → Script : le nom choisi.</li>
       </ol>
-      <button class="btn2" data-copyw>Copier le script</button>
-      <span class="msg" id="wmsg" role="status"></span>
-      <span class="hint" style="padding:0">La mise en page du widget se met à jour toute seule. Le script contient la clé de ton agenda : ne le partage pas.</span>
-    </section>`;
+    </section>
+    ${WIDGETS.map((x) => `<section class="card wdg" style="gap:8px">
+      <div class="row"><b style="font-size:15px">${x.t}</b><span class="pl none">« ${x.nom} »</span></div>
+      <span class="sub">${x.d}</span>
+      <button class="btn2" data-copyw="${x.k}">Copier le script « ${x.nom} »</button>
+      <span class="msg" data-wmsg="${x.k}" role="status"></span>
+    </section>`).join('')}
+    <span class="hint" style="padding:0 4px">Chaque widget s’adapte à sa taille (petit, moyen, grand) et sa mise en page se met à jour toute seule. Les scripts contiennent la clé de ton agenda : ne les partage pas.</span>`;
   return `<section class="card" style="gap:2px">
       <div class="line-item"><span style="color:var(--mut)">Dernière mise à jour</span><b>${LIVE.at ? fdate(LIVE.at) : fdate(D.generatedAt)}</b></div>
       <div class="line-item"><span style="color:var(--mut)">Lien avec l’agenda</span><b style="color:${LIVE.state === 'err' ? 'var(--bad)' : 'var(--ok)'}">${LIVE.state === 'err' ? 'Pas de connexion' : liveCfg() ? 'Actif' : 'Absent'}</b></div>
@@ -2303,7 +2308,7 @@ function bindSet(v) {
   };
   const sv = v.querySelector('[data-save]'); if (sv) sv.onclick = saveSet;
   v.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { try { localStorage.setItem('tb-theme', b.dataset.theme); } catch (e) {} applyTheme(); render(); });
-  const cw = v.querySelector('[data-copyw]'); if (cw) { cw.onclick = copyWidget; if (!WLOGO) smallLogo().then((x) => { WLOGO = x; }); }
+  const cws = v.querySelectorAll('[data-copyw]'); cws.forEach((b) => { b.onclick = () => copyWidget(b.dataset.copyw); }); if (cws.length && !WLOGO) smallLogo().then((x) => { WLOGO = x; });
   const lo = v.querySelector('[data-logout]');
   if (lo) lo.onclick = () => { if (!confirm('Se déconnecter de cet appareil ? Il faudra retaper l’e-mail et le code.')) return; try { ['tb-key-v1', 'tb-live', 'tb-reglages'].forEach((k) => localStorage.removeItem(k)); } catch (e) {} location.reload(); };
 }
@@ -2352,11 +2357,16 @@ function smallLogo() {
     im.onerror = () => res(''); im.src = D.logo;
   });
 }
-function widgetScript(logo) {
+const WIDGETS = [
+  { k: 'ca', t: 'Chiffre d’affaires', nom: 'Tableau de bord', d: 'CA du mois, objectif, atterrissage, année en cours. C’est le widget que tu as déjà.' },
+  { k: 'vis', t: 'Visibilité', nom: 'Visibilité', d: 'Avis Google, Avis Vérifiés et Trustpilot (notes, nouveaux, à répondre, dernier avis), mots clés Google et fiche Google du mois.' },
+  { k: 'mix', t: 'CA + Visibilité', nom: 'CA et visibilité', d: 'Les deux réunis : en petit, le CA et la note des avis ; en grand, le CA, les avis par plateforme, le dernier avis et les mots clés.' },
+];
+function widgetScript(logo, type) {
   const c = liveCfg() || {}, app = location.origin + location.pathname.replace(/index\.html$/, '');
   const obj = {}; Object.entries(objSource()).forEach(([k, v]) => { if (k >= nowParts().y + '-01') obj[k] = v; });
-  const conf = { url: c.url || '', cle: c.key || '', appli: app, objectifs: obj, saison: D.seasonality || {}, apercu: 'large', logo: logo || '' };
-  return `// Tableau de bord — widget (Scriptable)
+  const conf = { url: c.url || '', cle: c.key || '', appli: app, objectifs: obj, saison: D.seasonality || {}, apercu: 'large', logo: logo || '', type: type || 'ca' };
+  return `// Tableau de bord — widget « ${(WIDGETS.find((x) => x.k === (type || 'ca')) || WIDGETS[0]).t} » (Scriptable)
 // Copié depuis l'appli, onglet Réglages. Ne le partage pas : il contient la clé de ton agenda.
 // La mise en page est chargée depuis l'appli : elle se met à jour toute seule.
 const CONF = ${JSON.stringify(conf)};
@@ -2372,13 +2382,14 @@ if (code) await new (Object.getPrototypeOf(async function () {}).constructor)("C
 else { const w = new ListWidget(); w.addText("Tableau de bord : pas de connexion"); Script.setWidget(w); Script.complete(); }
 `;
 }
-async function copyWidget() {
-  const m = document.getElementById('wmsg'), t = widgetScript(WLOGO); // logo préparé à l'avance : la copie reste liée au toucher (Safari)
-  try { await navigator.clipboard.writeText(t); m.className = 'msg ok'; m.textContent = '✓ Script copié : colle-le dans Scriptable.'; }
+async function copyWidget(type) {
+  document.querySelectorAll('[data-wmsg]').forEach((x) => { x.textContent = ''; x.className = 'msg'; });
+  const m = document.querySelector(`[data-wmsg="${type}"]`), t = widgetScript(WLOGO, type), nom = (WIDGETS.find((x) => x.k === type) || WIDGETS[0]).nom; // logo préparé à l'avance : la copie reste liée au toucher (Safari)
+  try { await navigator.clipboard.writeText(t); m.className = 'msg ok'; m.textContent = `✓ Script copié : colle-le dans Scriptable et nomme-le « ${nom} ».`; }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
     let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
-    m.className = 'msg ' + (ok ? 'ok' : 'ko'); m.textContent = ok ? '✓ Script copié : colle-le dans Scriptable.' : 'Copie impossible sur cet appareil.';
+    m.className = 'msg ' + (ok ? 'ok' : 'ko'); m.textContent = ok ? `✓ Script copié : colle-le dans Scriptable et nomme-le « ${nom} ».` : 'Copie impossible sur cet appareil.';
   }
 }
 
