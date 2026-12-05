@@ -565,7 +565,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v94'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v95'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1317,7 +1317,9 @@ function tickerAccueil() {
   else if (ann === n.key) it.push(`<span data-go="curves">🏆 <b>${MOIS[n.m - 1]}</b> est ton meilleur mois de ${n.y}</span>`);
   if (CALLS.rows) {
     const todo = CALLS.rows.filter((x) => callKind(x) === 'todo').length, av = CALLS.rows.filter((x) => stars(x.com) !== null);
-    if (CALLS.marie && CALLS.marie.length) it.push(`<span data-go="calls">✍️ Marie a complété <b>${plur(CALLS.marie.length, 'fiche')}</b></span>`);
+    const mcom = (CALLS.marie || []).filter((m) => m.c && String(m.c.com || '').replace(AVRE, ' ').trim()); // remarques laissées par Marie
+    if (mcom.length) it.push(`<span data-go="calls">💬 Marie a commenté ${mcom.length > 1 ? '<b>' + mcom.length + ' fiches</b>' : '<b>' + esc(mcom[0].n || 'une fiche') + '</b> : « ' + esc(String(mcom[0].c.com).replace(AVRE, ' ').trim().slice(0, 60)) + ' »'}</span>`);
+    if (CALLS.marie && CALLS.marie.length > mcom.length) it.push(`<span data-go="calls">✍️ Marie a complété <b>${plur(CALLS.marie.length, 'fiche')}</b></span>`);
     if (todo) it.push(`<span data-go="calls">📞 <b>${plur(todo, 'client')}</b> à appeler</span>`);
     if (av.length) it.push(`<span data-go="calls">⭐ <b>${av.length} avis</b> · moyenne ${fnum(av.reduce((a, x) => a + stars(x.com), 0) / av.length, 1)}★</span>`);
   }
