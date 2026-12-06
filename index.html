@@ -665,7 +665,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v137'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v138'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -3175,6 +3175,12 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
   }).catch(() => {});
+  // filet de sécurité (iPhone) : au retour sur l'appli, si une version plus récente est en ligne, on recharge directement
+  let vuV = 0;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden || reloaded || Date.now() - vuV < 30000) return; vuV = Date.now();
+    try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(); const m = /'(tb-v\d+)'/.exec(t); if (m && m[1] !== APP_V && +m[1].slice(4) > +APP_V.slice(4)) { reloaded = true; try { sessionStorage.setItem('tb-maj', '1'); } catch (e) {} location.reload(); } } catch (e) {}
+  });
 }
 tryStored();
 </script>
