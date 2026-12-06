@@ -605,7 +605,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v122'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v123'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1953,21 +1953,24 @@ function repBox(o, x) {
     <span class="sub">Copie le texte, puis colle-le dans la réponse sur ${esc(o.p.nom)}. Tu peux le modifier ici avant.</span>
   </div>`;
 }
-// objectif d'avis Google du mois : moyenne mensuelle depuis le premier avis (au plus tôt sept. 2025) + 20 %, arrondi au-dessus
-const AVIS_DEB = '2025-09', AVIS_HAUSSE = 1.2;
+// objectif d'avis Google : 120 par an, répartis par mois selon la saisonnalité du chiffre d'affaires (plus forts restes : total exact)
+const AVIS_AN = 120;
+const SAISON_DEF = { '01': 0.8792, '02': 0.9487, '03': 1.1141, '04': 1.058, '05': 1.0416, '06': 1.1067, '07': 1.0408, '08': 0.7938, '09': 1.0452, '10': 1.1103, '11': 0.9749, '12': 0.8867 }; // repli (vue de Marie, sans chiffres d'affaires)
+function avisCibles() {
+  const co = (D && D.seasonality && Object.keys(D.seasonality).length === 12) ? D.seasonality : SAISON_DEF, w = [...Array(12).keys()].map((i) => +co[pad2(i + 1)] || 1), sw = w.reduce((t, x) => t + x, 0);
+  const brut = w.map((x) => AVIS_AN * x / sw), v = brut.map(Math.floor);
+  brut.map((x, i) => [x - v[i], i]).sort((p, q) => q[0] - p[0]).slice(0, AVIS_AN - v.reduce((t, x) => t + x, 0)).forEach(([, i]) => v[i]++);
+  return { v, coef: w.map((x) => x / sw * 12) };
+}
 function objAvisCalc(g, cle) {
-  const l = (g && g.l) || [], nb = Math.max(g && g.nb != null ? +g.nb : 0, l.length);
-  let fait = 0, apres = 0, prem = null;
-  l.forEach((x) => { const m = String(x[0]).slice(0, 7); if (m === cle) fait++; if (m >= cle) apres++; if (!prem || m < prem) prem = m; });
-  let deb = l.length >= nb && prem ? prem : AVIS_DEB; if (deb < AVIS_DEB) deb = AVIS_DEB;
-  const nM = (+cle.slice(0, 4) - +deb.slice(0, 4)) * 12 + (+cle.slice(5, 7) - +deb.slice(5, 7)), avant = Math.max(0, nb - apres);
-  if (nM < 1 || !avant) return null;
-  const moy = avant / nM;
-  return { cle, fait, obj: Math.max(1, Math.ceil(Math.round(moy * AVIS_HAUSSE * 1000) / 1000)), moy, deb, nM, mois: MOIS[+cle.slice(5, 7) - 1] };
+  const l = (g && g.l) || [], m = +cle.slice(5, 7), c = avisCibles();
+  return { cle, fait: l.filter((x) => String(x[0]).slice(0, 7) === cle).length, obj: c.v[m - 1], coef: c.coef[m - 1], mois: MOIS[m - 1] };
 }
 function objAvis() {
-  const n = nowParts(), o = objAvisCalc(SEO.avis, n.key); if (!o) return null;
-  return Object.assign(o, { jour: n.d, nbJ: new Date(n.y, n.m, 0).getDate(), prec: objAvisCalc(SEO.avis, n.m === 1 ? (n.y - 1) + '-12' : n.y + '-' + pad2(n.m - 1)) });
+  if (!SEO.avis || !SEO.avis.l) return null;
+  const n = nowParts(), o = objAvisCalc(SEO.avis, n.key);
+  return Object.assign(o, { jour: n.d, nbJ: new Date(n.y, n.m, 0).getDate(), an: n.y, faitAn: SEO.avis.l.filter((x) => String(x[0]).slice(0, 4) === String(n.y)).length,
+    prec: objAvisCalc(SEO.avis, n.m === 1 ? (n.y - 1) + '-12' : n.y + '-' + pad2(n.m - 1)) });
 }
 function objAvisCarte() {
   const o = objAvis(); if (!o) return '';
@@ -1986,7 +1989,7 @@ function objAvisCarte() {
   const p = o.prec;
   return `<section class="card" style="gap:10px"><div class="row"><b style="font-size:15px">🎯 Objectif d’avis de ${o.mois}</b><span class="sub">${atteint ? '100 %' : Math.round(o.fait / o.obj * 100) + ' %'}</span></div>
     ${svg}${pace}
-    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Objectif = la moyenne de ${f1(o.moy)} avis Google par mois depuis ${MOIS[+o.deb.slice(5, 7) - 1]} ${o.deb.slice(0, 4)}, plus 20 %, arrondi au-dessus.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`;
+    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Objectif annuel : ${AVIS_AN} avis Google, répartis selon la saisonnalité ${D && D.role === 'assistant' ? 'de l’activité' : 'de ton chiffre d’affaires'} (${o.mois}\u00a0: ×${o.coef.toFixed(2).replace('.', ',')}). En\u00a0${o.an}\u00a0: ${o.faitAn} avis sur ${AVIS_AN}.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`;
 }
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
