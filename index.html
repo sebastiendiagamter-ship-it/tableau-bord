@@ -115,7 +115,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .wk small{font-size:9px;font-weight:600}
 .day.today{box-shadow:inset 0 0 0 2.5px var(--or)}
 .gauge{display:block;width:100%;max-width:250px;margin:0 auto}.gauge .gv{font-size:36px;font-weight:800;fill:var(--ink)}.gauge .gs{font-size:20px;font-weight:700;fill:var(--mut)}.gauge .gl{font-size:12.5px;fill:var(--mut)}
-.meteo{gap:10px}.meteo .mt{display:flex;align-items:center;gap:12px}.meteo .mi{font-size:40px;line-height:1}.meteo .mt b{display:block;font-size:16px}.meteo .mf{display:flex;flex-wrap:wrap;gap:6px}.meteo .mc{font-size:12.5px;line-height:1.3;padding:5px 10px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:600}.meteo .mc.ok{background:var(--okbg);color:var(--okink)}.meteo .mc.ko{background:var(--kobg);color:var(--bad)}.meteo .mc[data-go]{cursor:pointer}
+.meteo{gap:7px;padding:10px 12px}.meteo .mt{display:flex;align-items:center;gap:9px}.meteo .mi{font-size:24px;line-height:1}.meteo .mt b{font-size:14px}.meteo .mt .sub{font-size:12px;margin-left:6px}.meteo .mf{display:flex;flex-wrap:wrap;gap:5px}.meteo .mc{font-size:11.5px;line-height:1.3;padding:3px 8px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600}.meteo .mc.ok{background:var(--okbg);color:var(--okink)}.meteo .mc.ko{background:var(--kobg);color:var(--bad)}.meteo .mc[data-go]{cursor:pointer}
 .sim .simh{display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}.sim .simh b{font-size:15px}.sim .simr{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px}.sim .simr b{color:var(--ord);font-variant-numeric:tabular-nums}.sim input[type=range]{width:100%;accent-color:var(--or);margin:0;height:28px}
 .simt{display:flex;flex-direction:column}.simt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.simt .r{text-align:right;white-space:nowrap}.simt .r b{font-size:16px;font-variant-numeric:tabular-nums}.simt .r small{font-size:12.5px}
 .pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -660,7 +660,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v132'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v133'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1099,7 +1099,6 @@ function vHome() {
   return `<main data-swipe="home">
     ${navHead('data-month', keys, k, label(k), sub)}
     ${k === cur ? meteoCarte() : ''}
-    ${tickerAccueil()}
     ${tpRappel()}
     <section class="card hero">
       ${off}
@@ -1176,7 +1175,7 @@ function meteoCarte() {
   if (!D || D.role === 'assistant') return '';
   const m = meteo(); if (!m) return '';
   const n = nowParts();
-  return `<section class="card meteo"><div class="mt"><span class="mi" aria-hidden="true">${m.ic}</span><div><b>${m.t} sur ton activité</b><span class="sub">Ta météo du ${n.d === 1 ? '1er' : n.d} ${MOIS[n.m - 1]}</span></div></div>
+  return `<section class="card meteo"><div class="mt"><span class="mi" aria-hidden="true">${m.ic}</span><div><b>${m.t}</b><span class="sub">météo du ${n.d === 1 ? '1er' : n.d} ${MOIS[n.m - 1]}</span></div></div>
     <div class="mf">${m.f.map((x) => `<span class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}"${x.go ? ` data-go="seo" data-sv2="${x.go}"` : ''}>${x.ok > 0 ? '✓' : x.ok < 0 ? '!' : '•'} ${x.t}</span>`).join('')}</div></section>`;
 }
 // ---- Simulateur « et si… » : missions en plus par semaine et prix moyen, effet sur le mois, l'année et 12 mois ----
