@@ -366,7 +366,7 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 .ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ct{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
 .ct b{font-size:22px;font-weight:800}.ct small{font-size:12px;color:var(--ord)}.ct.on{border-color:var(--ord);background:var(--soft)}
-.call{background:var(--card);border-radius:14px;overflow:hidden}
+.call{background:var(--card);border-radius:14px;overflow:hidden}.call.urg,.ct.urg{box-shadow:inset 0 0 0 2px var(--ord)}.ct.urg .lab{color:var(--ord)}
 .call.open{box-shadow:0 0 0 2px var(--ord)}
 .chd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .cnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cnm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -671,7 +671,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v159'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v160'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2902,7 +2902,7 @@ function vCalls() {
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     const lect = A && callKind(x) !== 'todo'; // Marie : seuls les clients « À appeler » sont modifiables
-    return `<article class="call${open ? ' open' : ''}">
+    return `<article class="call${open ? ' open' : ''}${callKind(x) === 'todo' ? ' urg' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${remarques(x) ? `<span class="pl rem" title="${esc(remarques(x))}" aria-label="Remarques : ${esc(remarques(x))}">📝</span>` : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}${LIENS[x.r] ? '<span title="Avis écrit par le client"> 💬</span>' : ''}</span>` : ''}</span></button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
@@ -2952,7 +2952,7 @@ function vCalls() {
   return `<main class="narrow calls">
     <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${relBox}
     <div class="ctiles">
-      <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
+      <button class="ct${CALLS.f === 'todo' ? ' on' : ''}${n.todo ? ' urg' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
       <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
       <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
