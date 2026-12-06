@@ -580,7 +580,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v108'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v109'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1853,7 +1853,7 @@ const platOf = (x) => { const m = AVRE.exec(x.com || ''); return (m && platNorm(
 const avisCom = (com, k, p) => { const rest = String(com || '').replace(AVRE, ' ').trim(); return k ? k + ' étoile' + (k > 1 ? 's' : '') + (p && p !== 'Google' ? ' ' + p : '') + (rest ? ' · ' + rest : '') : rest; };
 const up = (t) => String(t || '').trim().toUpperCase();
 const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-// ---- Journal d'activité de Marie (lu par Sébastien dans Réglages › Développeur) ----
+// ---- Journal d'activité de Marie (lu par Sébastien dans Réglages › Webmaster) ----
 const estMarie = () => !!(D && D.role === 'assistant' && !VUE_PATRON); // l'aperçu « Vue de Marie » du patron n'est jamais journalisé
 const JRN = { q: [], t: null, sig: null, cache: 0 }, JRNV = { state: 'idle', l: null, f: 'tout' };
 function appareil() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC' : 'autre'; }
@@ -2332,7 +2332,7 @@ const SETPAGES = [
   { g: 'Mon activité', k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
   { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { g: 'Google', k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
-  { g: 'Développeur', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+  { g: 'Webmaster', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
   { k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
   { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
@@ -2363,12 +2363,12 @@ function setSub(k) {
 const GICO = { // icône de chaque groupe de réglages (les rubriques n'en ont plus)
   'Mon activité': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>',
   Google: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
-  'Développeur': '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>',
+  Webmaster: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>',
   Appli: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'
 };
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
 const SG = { juste: null }; // groupes de réglages ouverts (mémorisés sur l'appareil)
-function sgLire() { try { const v = JSON.parse(localStorage.getItem('tb-sg') || 'null'); return Array.isArray(v) ? new Set(v) : null; } catch (e) { return null; } }
+function sgLire() { try { const v = JSON.parse(localStorage.getItem('tb-sg') || 'null'); return Array.isArray(v) ? new Set(v.map((g) => g === 'Développeur' ? 'Webmaster' : g)) : null; } catch (e) { return null; } }
 function sgBasculer(g) { const o = sgLire() || new Set(SG.defaut || []); if (o.has(g)) { o.delete(g); SG.juste = null; } else { o.add(g); SG.juste = g; } try { localStorage.setItem('tb-sg', JSON.stringify([...o])); } catch (e) {} render(); setTimeout(() => { SG.juste = null; }, 400); }
 function setList(cur) {
   const o = objAn(nowParts().y), bar = (k) => k === 'obj' && o.obj ? `<i class="pbar"><i style="width:${Math.min(100, Math.round(o.pct))}%"></i></i>` : '';
