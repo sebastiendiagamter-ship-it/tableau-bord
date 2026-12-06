@@ -61,6 +61,23 @@ header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-po
 .sync{display:block;font-size:10px;color:var(--mut)}.sync.ko{color:var(--bad)}
 .upd{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:11px;line-height:1.35;color:var(--mut);flex:0 1 auto;min-width:0}
 .upd b{color:var(--ink);font-size:12px}
+.hdd{display:flex;align-items:center;gap:10px;min-width:0}
+.cloche{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.cloche .cnb{position:absolute;top:-3px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5342A;color:#fff;font:700 11px/18px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surf)}
+.cloche.sonne svg{animation:sonne 1s ease 1}@keyframes sonne{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+.nvp{position:fixed;inset:0;z-index:50}.nvp[hidden]{display:none}
+.nvfond{position:absolute;inset:0;background:rgba(0,0,0,.35);animation:nvf .2s ease}
+.nvsh{position:absolute;left:0;right:0;top:0;max-height:85vh;overflow:auto;background:var(--bg);border-radius:0 0 22px 22px;padding:calc(env(safe-area-inset-top) + 14px) 16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:nvs .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:10px}
+@media (min-width:760px){.nvsh{left:auto;right:24px;top:70px;width:420px;border-radius:18px;padding-top:16px}}
+@keyframes nvf{from{opacity:0}}@keyframes nvs{from{transform:translateY(-24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nvfond,.nvsh,.cloche.sonne svg{animation:none}}
+.nvh{display:flex;align-items:center;justify-content:space-between;gap:10px}.nvh b{font-size:19px}
+.nvh button,.nvlien{border:0;background:none;color:var(--or);font:600 14px/1.2 inherit;cursor:pointer;padding:6px 0}
+.nvi{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:0;background:var(--surf);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}
+.nvi .pt{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:6px;background:transparent}
+.nvi.nl .pt{background:#E5342A}.nvi.nl .nt{font-weight:700}.nvi:not(.nl){opacity:.72}
+.nvi .nt{display:block;font-size:15px;line-height:1.3}.nvi .nb{display:block;font-size:13.5px;line-height:1.35;color:var(--mut);margin-top:2px}.nvi .nq{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+.nvact{background:var(--surf);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .chips{background:var(--surf);padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;border:2px solid var(--bd2);background:var(--surf);color:var(--ink);cursor:pointer}
@@ -481,8 +498,10 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.d
   <div id="apercu"><span>👀 Aperçu : tu vois l’appli comme Marie</span><button type="button" data-quitmarie>Revenir à ma vue</button></div>
   <header class="top">
     <img id="logo" alt="Logo">
-    <div class="upd"><b id="who">Bordeaux Nord</b><span id="updated"></span></div>
+    <div class="hdd"><button type="button" id="cloche" class="cloche" aria-label="Nouveautés" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="cnb" hidden></span></button>
+    <div class="upd"><b id="who">Bordeaux Nord</b><span id="updated"></span></div></div>
   </header>
+  <div id="nvp" class="nvp" hidden><div class="nvfond" data-nvfermer></div><div class="nvsh" role="dialog" aria-label="Nouveautés"></div></div>
   <div id="view"></div>
   <nav class="tabs pl" aria-label="Navigation principale"><span class="tpill" aria-hidden="true"></span>
     <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
@@ -585,7 +604,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v116'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v117'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -638,7 +657,141 @@ function start() {
   render();
   goLive();
   setTimeout(() => loadCalls(), 2500); // badge « fiches complétées par Marie »
+  nvDemarrer();
   importTP(); window.addEventListener('hashchange', importTP); setTimeout(() => { if (!location.hash.includes('tp=')) loadSeo(true); }, 4000); // rappel Trustpilot à jour
+}
+
+// ---- Nouveautés : cloche, notifications push et pastille sur l'icône (patron uniquement) ----
+const NV = { l: [], n: 0, cle: null, abos: 0, st: 'idle', push: null, msg: null, busy: false };
+const nvPatron = () => !!(D && D.role !== 'assistant' && !VUE_PATRON && liveCfg());
+const nvB64 = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const nvDeB64 = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+const nvStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+async function nvEtatPush() { // on | off | denied | install | nosup
+  const ios = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { NV.push = ios && !nvStandalone() ? 'install' : 'nosup'; return NV.push; }
+  if (Notification.permission === 'denied') { NV.push = 'denied'; return NV.push; }
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); NV.push = sub && Notification.permission === 'granted' ? 'on' : 'off'; } catch (e) { NV.push = 'off'; }
+  return NV.push;
+}
+function nvBadge() {
+  const b = document.getElementById('cloche'); if (!b) return;
+  b.hidden = !nvPatron(); const c = b.querySelector('.cnb'); c.hidden = !NV.n; c.textContent = NV.n > 99 ? '99+' : NV.n;
+  b.setAttribute('aria-label', NV.n ? `Nouveautés : ${NV.n} non lue${NV.n > 1 ? 's' : ''}` : 'Nouveautés');
+  try { if (navigator.setAppBadge) NV.n ? navigator.setAppBadge(NV.n).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); } catch (e) {} // pastille sur l'icône de l'appli
+}
+async function nvCharger(extra) {
+  if (!nvPatron() || NV.busy) return null; NV.busy = true;
+  try {
+    const j = await (await fetch(callUrl('&nouv=' + (extra || 'liste')), { cache: 'no-store', redirect: 'follow' })).json();
+    if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
+    const avant = NV.n; Object.assign(NV, { l: j.l || [], n: j.nonLus || 0, cle: j.cle, abos: j.abos || 0, st: 'ok' });
+    if (NV.n > avant && avant !== null && NV.st === 'ok') { const b = document.getElementById('cloche'); if (b) { b.classList.remove('sonne'); void b.offsetWidth; b.classList.add('sonne'); } }
+    return j;
+  } catch (e) { NV.st = 'err'; return null; }
+  finally { NV.busy = false; nvBadge(); nvPanneau(); if (state.tab === 'set' && state.setPage === 'notif') render(); }
+}
+function nvQuand(iso) {
+  const d = new Date(iso); if (isNaN(d)) return ''; const min = Math.round((Date.now() - d) / 60000);
+  if (min < 1) return 'à l’instant'; if (min < 60) return `il y a ${min} min`;
+  const auj = new Date(); auj.setHours(0, 0, 0, 0); const h = `${d.getHours()}h${pad2(d.getMinutes())}`;
+  if (d >= auj) return `aujourd’hui à ${h}`; if (d >= new Date(auj - 864e5)) return `hier à ${h}`; return fdate(iso);
+}
+function nvActHtml() {
+  const p = NV.push;
+  if (p === 'on' || p === null) return NV.msg ? `<div class="nvact"><span class="msg ${NV.msg.c}" role="status">${esc(NV.msg.t)}</span></div>` : '';
+  const txt = { off: 'Active les notifications pour être prévenu sur cet appareil, avec le nombre de nouveautés en pastille sur l’icône de l’appli.', denied: 'Les notifications sont refusées pour cette appli. Pour les autoriser : Réglages de l’iPhone › Notifications › Tableau de bord.', install: 'Sur iPhone, les notifications ne marchent que dans l’appli ouverte depuis l’écran d’accueil, pas dans Safari.', nosup: 'Cet appareil ou ce navigateur ne reçoit pas les notifications. Elles restent visibles ici, dans la cloche.' }[p];
+  return `<div class="nvact"><span class="sub">${txt}</span>${p === 'off' ? '<button class="btn" data-nvactiver>🔔 Activer les notifications</button>' : ''}${NV.msg ? `<span class="msg ${NV.msg.c}" role="status">${esc(NV.msg.t)}</span>` : ''}</div>`;
+}
+function nvPanneau() {
+  const pn = document.getElementById('nvp'); if (!pn || pn.hidden) return;
+  const sh = pn.querySelector('.nvsh');
+  const items = NV.l.length ? NV.l.map((x) => `<button class="nvi${x.lu ? '' : ' nl'}" data-nvi="${esc(x.id)}"><span class="pt" aria-hidden="true"></span><span><span class="nt">${esc(x.t)}</span><span class="nb">${esc(x.b || '')}</span><span class="nq">${nvQuand(x.at)}</span></span></button>`).join('')
+    : `<span class="sub" style="text-align:center;padding:14px 0">${NV.st === 'err' ? 'Script injoignable pour le moment.' : NV.st === 'ok' ? 'Aucune nouveauté pour l’instant.' : 'Lecture…'}</span>`;
+  sh.innerHTML = `<div class="nvh"><b>Nouveautés</b>${NV.n ? '<button data-nvtout>Tout marquer comme lu</button>' : '<button data-nvfermer>Fermer</button>'}</div>${nvActHtml()}${items}`;
+  nvBrancher(sh);
+}
+function nvOuvrir() { const pn = document.getElementById('nvp'); pn.hidden = false; nvPanneau(); nvEtatPush().then(nvPanneau); nvCharger(); }
+function nvFermer() { const pn = document.getElementById('nvp'); if (pn) pn.hidden = true; NV.msg = null; }
+function nvLu(id) {
+  const x = NV.l.find((y) => y.id === id || id === 'tout'); if (!x) return;
+  NV.l.forEach((y) => { if (id === 'tout' || y.id === id) y.lu = 1; }); NV.n = NV.l.filter((y) => !y.lu).length; nvBadge(); nvPanneau();
+  fetch(callUrl('&nouv=lu&id=' + encodeURIComponent(id)), { cache: 'no-store', redirect: 'follow' }).catch(() => {});
+}
+function nvAller(x) { // ouvre l'écran qui correspond à la nouveauté
+  nvLu(x.id); nvFermer();
+  if (x.k === 'rdv' && x.d) { state.tab = 'cal'; state.calMonth = x.d.slice(0, 7); state.calDay = String(+x.d.slice(8)); }
+  else if (x.k === 'avis') { state.tab = 'seo'; SEO.vue = 'avis'; }
+  else if (x.k === 'relance') { state.tab = 'calls'; CALLS.rqOuv = true; }
+  else if (x.k === 'marie') { state.tab = 'calls'; const r = (CALLS.rows || []).find((y) => y.r === x.r); if (r) { CALLS.f = 'all'; CALLS.open = r.r; CALLS.draft = Object.assign({}, r); } }
+  else return;
+  render(); window.scrollTo(0, 0);
+  if (x.k === 'marie' && CALLS.open) setTimeout(() => { const el = document.querySelector('.call.open, [data-open="' + x.r + '"]'); if (el) el.scrollIntoView({ block: 'center' }); }, 80);
+}
+async function nvActiver() {
+  NV.msg = null;
+  try {
+    const perm = await Notification.requestPermission(); // en premier : l'iPhone exige que la demande suive directement le toucher
+    if (perm !== 'granted') { NV.msg = { c: 'ko', t: 'Notifications non autorisées.' }; await nvEtatPush(); return nvMajVues(); }
+    NV.msg = { c: 'wait', t: 'Activation…' }; nvMajVues();
+    if (!NV.cle) await nvCharger();
+    if (!NV.cle) throw new Error('script injoignable');
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nvDeB64(NV.cle) });
+    const j = await nvCharger('abo&ap=' + encodeURIComponent(appareil()) + '&sub=' + nvB64(new TextEncoder().encode(JSON.stringify(sub))));
+    if (!j) throw new Error('enregistrement impossible');
+    await nvCharger('test');
+    NV.msg = { c: 'ok', t: 'C’est activé : une notification de test vient de partir.' };
+  } catch (e) { NV.msg = { c: 'ko', t: 'Activation impossible : ' + (e.message || e) }; }
+  await nvEtatPush(); nvMajVues();
+}
+async function nvDesactiver() {
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { const ep = sub.endpoint; await sub.unsubscribe(); await nvCharger('desabo&ep=' + encodeURIComponent(ep)); } } catch (e) {}
+  NV.msg = { c: 'ok', t: 'Notifications désactivées sur cet appareil.' }; await nvEtatPush(); nvMajVues();
+}
+function nvMajVues() { nvPanneau(); if (state.tab === 'set' && state.setPage === 'notif') render(); }
+function nvReglage() {
+  if (NV.push === null) nvEtatPush().then(nvMajVues);
+  const etat = { on: '✅ Activées sur cet appareil', off: 'Pas encore activées sur cet appareil', denied: '⛔ Refusées dans les réglages', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Vérification…';
+  return `<section class="card" style="gap:10px">
+      <b style="font-size:15px">${etat}</b>
+      <span class="sub">Tu es prévenu à chaque nouveauté, avec leur nombre en pastille rouge sur l’icône de l’appli. La pastille baisse à mesure que tu les lis dans la cloche 🔔, en haut de l’écran.</span>
+      ${NV.push === 'off' ? '<button class="btn" data-nvactiver>🔔 Activer les notifications</button>' : ''}
+      ${NV.push === 'on' ? '<button class="btn" data-nvtest>Envoyer une notification de test</button>' : ''}
+      ${NV.push && NV.push !== 'on' && NV.push !== 'off' ? `<span class="sub">${{ denied: 'Pour les autoriser : Réglages de l’iPhone › Notifications › Tableau de bord.', install: 'Sur iPhone, les notifications ne marchent que dans l’appli ajoutée à l’écran d’accueil.', nosup: 'Les nouveautés restent visibles dans la cloche.' }[NV.push]}</span>` : ''}
+      ${NV.msg ? `<span class="msg ${NV.msg.c}" role="status">${esc(NV.msg.t)}</span>` : ''}
+    </section>
+    <section class="card" style="gap:8px">
+      <b style="font-size:15px">Ce qui te prévient</b>
+      <span class="sub">📅 Un nouveau rendez-vous dans ton agenda<br>⭐ Un nouvel avis Google<br>📞 Une fiche d’appel câlin complétée par Marie, ou 💬 un commentaire<br>📨 Le matin à 8 h, les clients à relancer du jour</span>
+      ${NV.abos ? `<span class="sub">${plur(NV.abos, 'appareil')} reçoi${NV.abos > 1 ? 'vent' : 't'} les notifications.</span>` : ''}
+      ${NV.push === 'on' ? '<button class="nvlien" data-nvoff style="align-self:flex-start">Désactiver sur cet appareil</button>' : ''}
+    </section>`;
+}
+function nvBrancher(el) {
+  el.querySelectorAll('[data-nvactiver]').forEach((b) => b.onclick = () => nvActiver());
+  el.querySelectorAll('[data-nvoff]').forEach((b) => b.onclick = () => nvDesactiver());
+  el.querySelectorAll('[data-nvtest]').forEach((b) => b.onclick = async () => { NV.msg = { c: 'wait', t: 'Envoi…' }; nvMajVues(); const j = await nvCharger('test'); NV.msg = j && j.envoi && j.envoi.some((c) => c === 201 || c === 200) ? { c: 'ok', t: 'Notification envoyée.' } : { c: 'ko', t: 'L’envoi n’a pas abouti, réactive les notifications.' }; nvMajVues(); });
+  el.querySelectorAll('[data-nvtout]').forEach((b) => b.onclick = () => nvLu('tout'));
+  el.querySelectorAll('[data-nvi]').forEach((b) => b.onclick = () => { const x = NV.l.find((y) => y.id === b.dataset.nvi); if (x) nvAller(x); });
+  el.querySelectorAll('[data-nvfermer]').forEach((b) => b.onclick = () => nvFermer());
+}
+async function nvOuvrirId(id) { // notification touchée : on marque lue et on ouvre l'écran correspondant
+  if (!NV.l.some((x) => x.id === id)) await nvCharger();
+  const x = NV.l.find((y) => y.id === id); if (x) nvAller(x); else nvOuvrir();
+}
+function nvDemarrer() {
+  if (!nvPatron()) return;
+  const b = document.getElementById('cloche'); b.hidden = false; b.onclick = () => nvOuvrir();
+  document.getElementById('nvp').querySelector('.nvfond').onclick = () => nvFermer();
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nvFermer(); });
+  const id = new URLSearchParams(location.search).get('nv');
+  if (id !== null) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
+  nvEtatPush(); nvCharger().then(() => { if (id) nvOuvrirId(id); else if (id === '') nvOuvrir(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nvCharger(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { const d = e.data || {}; if (d.nv !== undefined) { d.nv ? nvOuvrirId(d.nv) : nvCharger().then(nvOuvrir); } else if (d.nvMaj) nvCharger(); });
+  setInterval(() => { if (document.visibilityState === 'visible') nvCharger(); }, 5 * 60 * 1000);
 }
 
 // ---- lecture en direct de l'agenda (script Google) ----
@@ -2502,6 +2655,7 @@ const SETPAGES = [
   { g: 'Webmaster', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
   { k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
   { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
+  { k: 'notif', t: 'Notifications', bg: 'var(--or)', ic: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
 ];
@@ -2515,6 +2669,7 @@ function setSub(k) {
   if (k === 'off') { const c = ((REG && REG.conges) || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1); return c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return '3 modèles : CA, visibilité, ou les deux';
+  if (k === 'notif') return { on: 'Activées sur cet appareil', off: 'À activer sur cet appareil', denied: 'Refusées dans les réglages de l’iPhone', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Nouveautés et pastille sur l’icône';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
   if (k === 'dev') { if (JRNV.state === 'idle') loadJournal(); const c = (JRNV.l || []).find((x) => x[1] === 'Connexion'); return c ? 'Dernière connexion : ' + jrnQuand(c[0]) : JRNV.state === 'ok' ? 'Aucune connexion de Marie enregistrée' : 'Connexions et actions de Marie'; }
   if (k === 'google') {
@@ -2570,6 +2725,7 @@ function setPage(k) {
       ${corps}
     </section>`;
   }
+  if (k === 'notif') return nvReglage();
   if (k === 'marie') return `<section class="card" style="gap:10px">
       <b style="font-size:15px">Voir l’appli comme Marie</b>
       <span class="sub">Tu vois exactement l’écran de Marie : uniquement les appels câlins, sans ton chiffre d’affaires ni l’onglet Visibilité. Ce sont les vraies données du fichier « Appels calin » : ce que tu modifies dans l’aperçu est bien enregistré (sans t’envoyer d’alerte « Marie a complété des fiches »).</span>
@@ -2660,6 +2816,7 @@ function vSet() {
 }
 function bindSet(v) {
   v.querySelectorAll('[data-voirmarie]').forEach((b) => b.onclick = () => voirMarie());
+  nvBrancher(v);
   v.querySelectorAll('[data-sgrp]').forEach((b) => b.onclick = () => sgBasculer(b.dataset.sgrp));
   v.querySelectorAll('[data-jrnf]').forEach((b) => b.onclick = () => { JRNV.f = b.dataset.jrnf; render(); });
   v.querySelectorAll('[data-jrnmaj]').forEach((b) => b.onclick = () => loadJournal());
