@@ -1,5 +1,5 @@
-// TB_WIDGET v4 — Tableau de bord : widget Scriptable (code public, sans clé).
-// Trois widgets selon CONF.type : « ca » (chiffre d'affaires), « vis » (avis, mots clés, fiche Google), « mix » (les deux).
+// TB_WIDGET v5 — Tableau de bord : widget Scriptable (code public, sans clé).
+// Quatre widgets selon CONF.type : « ca » (chiffre d'affaires), « vis » (avis, mots clés, fiche Google), « mix » (les deux), « avis » (objectif d'avis du mois).
 // Chargé par le petit script installé dans Scriptable, qui fournit CONF (adresse, clé, objectifs de secours, saisonnalité).
 const BLANC = Color.white(), ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), FONCE = new Color("#5C2104");
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -434,10 +434,117 @@ function mixGrand(w, c, v, frais, xl) {
   w.addSpacer();
 }
 
+// ---- objectif d'avis : 120 par an, répartis selon la saisonnalité du CA (même calcul que l'appli), toutes plateformes ----
+const SAISON_DEF = { "01": 0.8792, "02": 0.9487, "03": 1.1141, "04": 1.058, "05": 1.0416, "06": 1.1067, "07": 1.0408, "08": 0.7938, "09": 1.0452, "10": 1.1103, "11": 0.9749, "12": 0.8867 };
+function cibles() {
+  const co = CONF.saison && Object.keys(CONF.saison).length === 12 ? CONF.saison : SAISON_DEF, an = +CONF.avisAn || 120;
+  const w = [...Array(12).keys()].map((i) => +co[p2(i + 1)] || 1), sw = w.reduce((t, x) => t + x, 0), brut = w.map((x) => an * x / sw), v = brut.map(Math.floor);
+  brut.map((x, i) => [x - v[i], i]).sort((a, b) => b[0] - a[0]).slice(0, an - v.reduce((t, x) => t + x, 0)).forEach(([, i]) => v[i]++);
+  return { v, an };
+}
+function calcObj(s) {
+  const n = new Date(), y = n.getFullYear(), mo = n.getMonth() + 1, cle = y + "-" + p2(mo), c = cibles();
+  const src = [["Google", s.avis], ["Avis Vérif.", s.avisAV], ["Trustpilot", s.avisTP]].filter((p) => p[1] && p[1].l);
+  const nb = (pre) => src.map(([nom, d]) => [nom, d.l.filter((x) => String(x[0]).startsWith(pre)).length]), som = (l) => l.reduce((t, z) => t + z[1], 0);
+  const par = nb(cle), fait = som(par), obj = c.v[mo - 1], nbJ = new Date(y, mo, 0).getDate(), jour = n.getDate();
+  const pm = []; for (let i = 11; i >= 0; i--) { const d = new Date(y, mo - 1 - i, 1), k = d.getFullYear() + "-" + p2(d.getMonth() + 1); pm.push({ k, m: d.getMonth(), v: som(nb(k)), obj: c.v[d.getMonth()] }); }
+  return { mois: MOIS[mo - 1], fait, obj, par, jour, nbJ, att: Math.floor(obj * jour / nbJ), an: y, faitAn: som(nb(y + "-")), cible: c.an, pm, prec: pm[10] };
+}
+const etatObj = (o, long) => o.fait >= o.obj ? "🎉 Objectif atteint" + (o.fait > o.obj ? " (+" + (o.fait - o.obj) + ")" : "") : "Encore " + (o.obj - o.fait) + (long ? " avis d’ici le " + o.nbJ : "") + " · " + (o.fait >= o.att ? "dans le rythme" : "en retard");
+function jauge(o, W, H) { // demi-cercle : piste translucide, progression blanche, repère (rond foncé) du rythme attendu aujourd'hui
+  const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
+  const t = Math.max(8, Math.round(W * 0.09)), R = Math.min(W / 2 - t / 2 - 1, H - t - 2), cx = W / 2, cy = t / 2 + 1 + R, N = Math.ceil(Math.PI * R / 1.2);
+  const pt = (f) => { const a = Math.PI * (1 - f); return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; };
+  const rond = (f, r, col) => { const [x, y] = pt(f); rr(dc, x - r, y - r, 2 * r, 2 * r, r, col); };
+  const p = Math.min(1, o.fait / o.obj);
+  const piste = new Color("#EB9055"); for (let i = 0; i <= N; i++) rond(i / N, t / 2, piste); // couleur pleine : des points translucides se superposeraient
+  if (o.fait) for (let i = 0; i <= N && i / N <= p + 1e-9; i++) rond(i / N, t / 2, BLANC);
+  if (o.fait < o.obj) { rond(Math.min(1, o.jour / o.nbJ), t * 0.36, FONCE); rond(Math.min(1, o.jour / o.nbJ), t * 0.17, BLANC); }
+  const fs = Math.round(R * 0.44); dc.setFont(Font.boldSystemFont(fs)); dc.setTextColor(BLANC); dc.setTextAlignedCenter();
+  dc.drawTextInRect(o.fait + " / " + o.obj, new Rect(t, cy - fs * 1.15, W - 2 * t, fs * 1.25));
+  return dc.getImage();
+}
+function histoObj(pm, W, H) { // avis reçus par mois (12 mois) et objectif de chaque mois (trait foncé)
+  const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
+  const lab = 12, ch = H - lab - 12, cw = W / pm.length, bw = Math.min(cw * 0.6, 16), max = Math.max(1, ...pm.map((x) => Math.max(x.v, x.obj)));
+  dc.setFont(Font.semiboldSystemFont(9)); dc.setTextAlignedCenter();
+  pm.forEach((x, i) => {
+    const bx = i * cw + (cw - bw) / 2, bas = 12 + ch, h = x.v ? Math.max(3, ch * x.v / max) : 0, der = i === pm.length - 1;
+    rr(dc, bx, 12, bw, ch, 3, blanc(0.1)); if (h) rr(dc, bx, bas - h, bw, h, 3, x.v >= x.obj ? BLANC : blanc(der ? 0.85 : 0.55));
+    rr(dc, bx - 2, bas - ch * x.obj / max - 1, bw + 4, 2.5, 1, FONCE);
+    if (x.v) { dc.setTextColor(blanc(0.9)); dc.drawTextInRect(String(x.v), new Rect(i * cw, Math.min(bas - h, bas - ch * x.obj / max) - 12, cw, 11)); }
+    dc.setTextColor(der ? BLANC : blanc(0.65)); dc.drawTextInRect("JFMAMJJASOND"[x.m], new Rect(i * cw, H - lab, cw, lab));
+  });
+  return dc.getImage();
+}
+const capi = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function centre(w, img, sz) { const l = w.addStack(); l.addSpacer(); l.addImage(img).imageSize = sz; l.addSpacer(); }
+function objPetit(w, o, frais) {
+  w.setPadding(12, 12, 10, 12);
+  const h = w.addStack(); txt(h, "AVIS · " + o.mois.toUpperCase(), 10, true, 0.85); h.addSpacer();
+  w.addSpacer(4); centre(w, jauge(o, 132, 74), new Size(132, 74)); w.addSpacer(4);
+  const l = w.addStack(); l.addSpacer(); txt(l, etatObj(o), 11, true); l.addSpacer();
+  const l2 = w.addStack(); l2.addSpacer(); txt(l2, o.an + " : " + o.faitAn + " / " + o.cible, 10, false, 0.8); l2.addSpacer();
+  if (!frais) { const l3 = w.addStack(); l3.addSpacer(); txt(l3, "Hors connexion", 9, false, 0.7); l3.addSpacer(); }
+  w.addSpacer();
+}
+function objMoyen(w, o, frais) {
+  const W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const ligne = w.addStack(); ligne.centerAlignContent();
+  const g1 = ligne.addStack(); g1.layoutVertically(); g1.size = new Size(140, 0);
+  g1.addImage(jauge(o, 140, 80)).imageSize = new Size(140, 80); g1.addSpacer(2);
+  const m = g1.addStack(); m.addSpacer(); txt(m, "avis en " + o.mois, 10, false, 0.85); m.addSpacer();
+  ligne.addSpacer(14);
+  const g2 = ligne.addStack(); g2.layoutVertically();
+  txt(g2, "OBJECTIF D’AVIS", 11, true, 0.85); g2.addSpacer(2);
+  txt(g2, etatObj(o), 13, true); g2.addSpacer(5);
+  o.par.forEach(([nom, n]) => { const l = g2.addStack(); txt(l, nom, 10, false, 0.8); l.addSpacer(); txt(l, String(n), 10, true); });
+  g2.addSpacer(4);
+  txt(g2, o.an + " : " + o.faitAn + " / " + o.cible + " avis" + (frais ? "" : " · hors connexion"), 10, true, 0.9);
+  w.addSpacer();
+}
+function objGrand(w, o, frais, xl) {
+  const W = largeur() - 32; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (!logo(h, 17)) txt(h, "OBJECTIF D’AVIS", 12, true, 0.85); h.addSpacer(); txt(h, frais ? capi(o.mois) + " " + o.an : "Hors connexion", 10, false, 0.75);
+  w.addSpacer(xl ? 12 : 6);
+  const gw = xl ? 250 : 190, gh = Math.round(gw * 0.56); centre(w, jauge(o, gw, gh), new Size(gw, gh));
+  w.addSpacer(2);
+  const l = w.addStack(); l.addSpacer(); txt(l, etatObj(o, true), 13, true); l.addSpacer();
+  w.addSpacer(8);
+  const n = o.par.length, tw = (W - 8 * (n - 1)) / n, ts = w.addStack();
+  o.par.forEach(([nom, v], i) => { if (i) ts.addSpacer(8); tuileV(ts, nom, String(v), tw, "en " + o.mois, true); });
+  w.addSpacer(8);
+  titre(w, "Avis reçus par mois", "trait foncé : objectif"); w.addSpacer(2);
+  const hh = xl ? 150 : 62; w.addImage(histoObj(o.pm, W, hh)).imageSize = new Size(W, hh);
+  w.addSpacer(6);
+  titre(w, "Année " + o.an, o.faitAn + " / " + o.cible + " avis"); w.addSpacer(3);
+  w.addImage(barre(o.faitAn / o.cible, W, 8, 0)).imageSize = new Size(W, 14);
+  if (xl && o.prec) { w.addSpacer(8); const q = w.addStack(); txt(q, capi(MOIS[o.prec.m]) + " : " + o.prec.v + " avis pour un objectif de " + o.prec.obj + (o.prec.v >= o.prec.obj ? " ✓" : ""), 11, true, 0.9); q.addSpacer(); }
+  w.addSpacer();
+}
+async function mainObj(fam, xl) {
+  const rv = await lireVis(), w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 60 * 60 * 1000);
+  const o = rv ? calcObj(rv.s) : null;
+  if (fam.startsWith("accessory")) {
+    if (!o) { w.addText("Avis indisponibles"); return w; }
+    if (fam === "accessoryInline") { w.addText("★ Avis " + o.mois.slice(0, 4) + ". " + o.fait + "/" + o.obj); return w; }
+    const a = w.addText("Avis " + o.mois); a.font = Font.semiboldSystemFont(12);
+    const b = w.addText(o.fait + " / " + o.obj); b.font = Font.boldSystemFont(20); b.minimumScaleFactor = 0.6;
+    if (fam !== "accessoryCircular") { const d = w.addText(etatObj(o)); d.font = Font.systemFont(11); d.minimumScaleFactor = 0.7; }
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  if (!o) { w.setPadding(14, 14, 14, 14); txt(w, "Objectif d’avis", 13, true); w.addSpacer(6); txt(w, "Script injoignable", 12, false, 0.8); return w; }
+  if (fam === "small") objPetit(w, o, rv.frais); else if (fam === "medium") objMoyen(w, o, rv.frais); else objGrand(w, o, rv.frais, xl);
+  return w;
+}
+
 async function main() {
   const fam = config.widgetFamily || CONF.apercu || "large", type = CONF.type || "ca";
   const xl0 = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
   if (type === "vis") return mainVis(fam, xl0);
+  if (type === "avis") return mainObj(fam, xl0);
   const res = await lire();
   const w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   if (fam.startsWith("accessory")) {

@@ -606,7 +606,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v126'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v127'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2952,6 +2952,7 @@ const WIDGETS = [
   { k: 'ca', t: 'Chiffre d’affaires', nom: 'Tableau de bord', d: 'CA du mois, objectif, atterrissage, année en cours. C’est le widget que tu as déjà.' },
   { k: 'vis', t: 'Visibilité', nom: 'Visibilité', d: 'Avis Google, Avis Vérifiés et Trustpilot (notes, nouveaux, à répondre, dernier avis), mots clés Google et fiche Google du mois.' },
   { k: 'mix', t: 'CA + Visibilité', nom: 'CA et visibilité', d: 'Les deux réunis : en petit, le CA et la note des avis ; en grand, le CA, les avis par plateforme, le dernier avis et les mots clés.' },
+  { k: 'avis', t: 'Objectif d’avis', nom: 'Objectif d’avis', d: 'La jauge de l’objectif d’avis du mois (Google, Avis Vérifiés et Trustpilot) avec le rythme à tenir ; en grand, le détail par plateforme, les avis par mois face à l’objectif et l’année.' },
 ];
 function widgetScript(logo, type) {
   const c = liveCfg() || {}, app = location.origin + location.pathname.replace(/index\.html$/, '');
