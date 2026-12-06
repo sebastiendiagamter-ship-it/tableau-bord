@@ -671,7 +671,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v160'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v161'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -693,7 +693,7 @@ function startAssist() {
   if (D.logo) document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
   document.body.classList.add('assist');
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab === 'seo' ? 'seo' : 'calls'; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab === 'seo' ? 'seo' : 'calls'; if (state.tab === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } render(); window.scrollTo(0, 0); });
   state.tab = 'calls';
   splash();
   render();
@@ -719,7 +719,8 @@ function start() {
   const keys = Object.keys(D.months);
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'set') state.setPage = null; state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+  // un onglet s'ouvre toujours sur son 1er sous-onglet
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { const t = b.dataset.tab; if (t === 'set') state.setPage = null; if (t === 'curves') { state.caVue = 'courbes'; try { localStorage.setItem('tb-cavue', 'courbes'); } catch (e) {} } if (t === 'seo') SEO.vue = 'avis'; if (t === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } state.tab = t; render(); window.scrollTo(0, 0); });
   splash();
   render();
   goLive();
