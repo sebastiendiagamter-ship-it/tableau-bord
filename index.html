@@ -494,6 +494,7 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.d
     <div class="field"><label for="code">Code d'accès</label><input id="code" name="code" type="password" autocomplete="current-password" required></div>
     <label class="check"><input type="checkbox" id="remember" checked> Rester connecté sur cet appareil</label>
     <button class="btn" id="go" type="submit">Se connecter</button>
+    <button class="btn2" id="fidgo" type="button" hidden style="width:100%">Se connecter avec Face ID</button>
     <p class="err" id="err" role="alert"></p>
   </form>
   <p style="font-size:11px">Sans le bon code, aucune donnée n'est lisible.</p>
@@ -578,6 +579,56 @@ async function decrypt(key, vault) {
 function saveKey(jwk, salt, file) { try { localStorage.setItem(KEY_STORE, JSON.stringify({ jwk, salt, file: file || 'vault.json' })); } catch (e) {} }
 function loadKey() { try { return JSON.parse(localStorage.getItem(KEY_STORE) || 'null'); } catch (e) { return null; } }
 
+// ---- Face ID : la clé de déchiffrement est rangée dans un passkey du trousseau iCloud (extension largeBlob), synchronisé sur les appareils Apple ----
+const FID_STORE = 'tb-fid', FIDM = { busy: false, msg: null };
+const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fidRand = (n) => crypto.getRandomValues(new Uint8Array(n));
+function fidLocal() { try { return JSON.parse(localStorage.getItem(FID_STORE) || 'null'); } catch (e) { return null; } }
+function fidDispo() { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
+function fidErreur(e) {
+  if (e && e.name === 'NotAllowedError') return 'Face ID annulé ou refusé.';
+  if (e && e.name === 'InvalidStateError') return 'Un accès Face ID existe déjà pour cet appareil.';
+  if (e && e.name === 'SecurityError') return 'Face ID n’est pas autorisé sur cette adresse.';
+  return (e && e.message) || 'Erreur Face ID';
+}
+async function fidActiver() {
+  const s = loadKey(); if (!s) throw new Error('Reconnecte-toi d’abord avec ton code en cochant « Rester connecté ».');
+  if (!fidDispo()) throw new Error('Face ID n’est pas disponible sur cet appareil.');
+  const nom = D && D.role === 'assistant' ? 'Marie · Tableau de bord' : 'Sébastien · Tableau de bord';
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { id: location.hostname, name: 'Tableau de bord Diagamter' }, user: { id: fidRand(16), name: nom, displayName: nom }, challenge: fidRand(32),
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
+    extensions: { largeBlob: { support: 'required' } }, timeout: 120000 } });
+  const ex = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {};
+  if (!ex.largeBlob || !ex.largeBlob.supported) throw new Error('Ce trousseau ne sait pas garder la clé : il faut le trousseau iCloud (iPhone ou Mac à jour).');
+  const charge = new TextEncoder().encode(JSON.stringify({ v: 1, jwk: s.jwk, salt: s.salt, file: s.file }));
+  const as = await navigator.credentials.get({ publicKey: { challenge: fidRand(32), rpId: location.hostname, allowCredentials: [{ type: 'public-key', id: cred.rawId }], userVerification: 'required', extensions: { largeBlob: { write: charge } }, timeout: 120000 } });
+  const ex2 = as.getClientExtensionResults ? as.getClientExtensionResults() : {};
+  if (!ex2.largeBlob || !ex2.largeBlob.written) throw new Error('La clé n’a pas pu être enregistrée dans le trousseau.');
+  try { localStorage.setItem(FID_STORE, JSON.stringify({ id: b64u(cred.rawId), at: new Date().toISOString() })); } catch (e) {}
+}
+async function fidConnexion() {
+  const as = await navigator.credentials.get({ publicKey: { challenge: fidRand(32), rpId: location.hostname, userVerification: 'required', extensions: { largeBlob: { read: true } }, timeout: 120000 } });
+  const ex = as.getClientExtensionResults ? as.getClientExtensionResults() : {};
+  if (!ex.largeBlob || !ex.largeBlob.blob) throw new Error('Aucune clé trouvée dans ce passkey : connecte-toi avec ton code, puis réactive Face ID dans Réglages.');
+  const c = JSON.parse(new TextDecoder().decode(ex.largeBlob.blob));
+  const vault = await fetchVault(c.file);
+  if (c.salt !== vault.salt) throw new Error('Ton code d’accès a changé : connecte-toi avec le nouveau code, puis réactive Face ID dans Réglages.');
+  const key = await crypto.subtle.importKey('jwk', c.jwk, { name: 'AES-GCM' }, true, ['decrypt']);
+  D = await decrypt(key, vault); saveKey(c.jwk, c.salt, c.file);
+  try { localStorage.setItem(FID_STORE, JSON.stringify({ id: b64u(as.rawId), at: new Date().toISOString() })); } catch (e) {}
+  start();
+}
+(() => {
+  const b = document.getElementById('fidgo'); if (!b || !fidDispo()) return;
+  b.hidden = false;
+  b.onclick = async () => {
+    const err = document.getElementById('err'); err.textContent = ''; b.disabled = true; b.textContent = 'Face ID…';
+    try { await fidConnexion(); } catch (e) { err.textContent = fidErreur(e); } finally { b.disabled = false; b.textContent = 'Se connecter avec Face ID'; }
+  };
+})();
+
 function sansAuto() { document.documentElement.classList.remove('auto'); const sp = document.getElementById('splash'); if (sp && !sp.dataset.pris) sp.remove(); }
 async function tryStored() {
   const s = loadKey(); if (!s) { sansAuto(); return false; }
@@ -609,7 +660,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v131'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v132'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2789,6 +2840,7 @@ const SETPAGES = [
   { k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
   { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'notif', t: 'Notifications', bg: 'var(--or)', ic: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>' },
+  { k: 'faceid', t: 'Face ID', bg: 'var(--or)', ic: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 16c1.5 1 3.5 1 5 0"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
 ];
@@ -2802,6 +2854,7 @@ function setSub(k) {
   if (k === 'off') { const c = ((REG && REG.conges) || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1); return c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu'; }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return '3 modèles : CA, objectif d’avis, fiche Google';
+  if (k === 'faceid') { const f = fidLocal(); return !fidDispo() ? 'Non disponible sur cet appareil' : f ? 'Activé · connexion sans code' : 'Se connecter sans retaper le code'; }
   if (k === 'notif') return { on: 'Activées sur cet appareil', off: 'À activer sur cet appareil', denied: 'Refusées dans les réglages de l’iPhone', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Nouveautés et pastille sur l’icône';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
   if (k === 'dev') { if (JRNV.state === 'idle') loadJournal(); const c = (JRNV.l || []).find((x) => x[1] === 'Connexion'); return c ? 'Dernière connexion : ' + jrnQuand(c[0]) : JRNV.state === 'ok' ? 'Aucune connexion de Marie enregistrée' : 'Connexions et actions de Marie'; }
@@ -2859,6 +2912,17 @@ function setPage(k) {
     </section>`;
   }
   if (k === 'notif') return nvReglage();
+  if (k === 'faceid') {
+    const f = fidLocal(), m = FIDM.msg ? `<span class="msg ${FIDM.msg.c}" role="status">${esc(FIDM.msg.t)}</span>` : '';
+    if (!fidDispo()) return `<section class="card" style="gap:8px"><b style="font-size:15px">Face ID indisponible</b><span class="sub">Ce navigateur ne gère pas les passkeys. Sur iPhone, ouvre l’appli depuis l’écran d’accueil (iOS 17 ou plus récent).</span></section>`;
+    return `<section class="card" style="gap:10px">
+      <b style="font-size:15px">${f ? '✅ Face ID activé' : 'Se connecter avec Face ID'}</b>
+      <span class="sub">${f ? `Activé le ${fdate(f.at.slice(0, 10), false).replace(/^le /, '')}. Sur un nouvel iPhone, iPad ou Mac connecté à ton compte iCloud, touche « Se connecter avec Face ID » sur l’écran de connexion : plus besoin de l’e-mail ni du code.` : 'Ta clé d’accès est rangée dans ton trousseau iCloud, protégée par Face ID. Sur un nouvel iPhone, iPad ou Mac connecté à ton compte iCloud, tu te connectes d’un regard, sans retaper l’e-mail ni le code.'}</span>
+      <button class="btn" data-fidon ${FIDM.busy ? 'disabled' : ''}>${FIDM.busy ? 'Face ID…' : f ? 'Réactiver Face ID' : 'Activer Face ID'}</button>
+      ${m}
+      <span class="hint" style="padding:0">Face ID te sera demandé deux fois : pour créer la clé, puis pour y ranger l’accès. Rien n’est envoyé sur Internet : tout reste dans ton trousseau iCloud. Pour supprimer cette clé : Réglages de l’iPhone › Mots de passe › « ${esc(location.hostname)} ».${f ? ' Si tu changes ton code d’accès, réactive Face ID ensuite.' : ''}</span>
+    </section>`;
+  }
   if (k === 'marie') return `<section class="card" style="gap:10px">
       <b style="font-size:15px">Voir l’appli comme Marie</b>
       <span class="sub">Tu vois exactement l’écran de Marie : uniquement les appels câlins, sans ton chiffre d’affaires ni l’onglet Visibilité. Ce sont les vraies données du fichier « Appels calin » : ce que tu modifies dans l’aperçu est bien enregistré (sans t’envoyer d’alerte « Marie a complété des fiches »).</span>
@@ -2949,6 +3013,7 @@ function vSet() {
 }
 function bindSet(v) {
   v.querySelectorAll('[data-voirmarie]').forEach((b) => b.onclick = () => voirMarie());
+  const fo = v.querySelector('[data-fidon]'); if (fo) fo.onclick = async () => { FIDM.busy = true; FIDM.msg = null; render(); try { await fidActiver(); FIDM.msg = { c: 'ok', t: '✓ Face ID activé. Tu peux te connecter d’un regard sur tes autres appareils Apple.' }; } catch (e) { FIDM.msg = { c: 'ko', t: fidErreur(e) }; } FIDM.busy = false; render(); };
   nvBrancher(v);
   v.querySelectorAll('[data-sgrp]').forEach((b) => b.onclick = () => sgBasculer(b.dataset.sgrp));
   v.querySelectorAll('[data-jrnf]').forEach((b) => b.onclick = () => { JRNV.f = b.dataset.jrnf; render(); });
