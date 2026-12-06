@@ -121,7 +121,8 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .sim .simh{display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}.sim .simh b{font-size:15px}.sim .simr{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px}.sim .simr b{color:var(--ord);font-variant-numeric:tabular-nums}.sim input[type=range]{width:100%;accent-color:var(--or);margin:0;height:28px}
 .simt{display:flex;flex-direction:column}.simt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.simt .r{text-align:right;white-space:nowrap}.simt .r b{font-size:16px;font-variant-numeric:tabular-nums}.simt .r small{font-size:12.5px}
 .sauts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.sauts button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;border-radius:14px;background:var(--card);color:var(--ord);font:inherit;font-size:11.5px;font-weight:700;padding:8px 4px 7px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}.sauts button:active{transform:scale(.96)}.sauts button.on{background:var(--ord);color:#fff;box-shadow:0 2px 8px rgba(224,98,20,.28)}#s-courbes,#s-carte,#s-appo,#s-vel{scroll-margin-top:calc(env(safe-area-inset-top) + 86px)}.vel .vbars{display:flex;align-items:flex-end;gap:3px;height:104px;padding-top:4px}.vel .vb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.vel .vb i{display:block;width:100%;max-width:22px;background:var(--or);border-radius:4px 4px 1px 1px}.vel .vb small{font-size:9px;color:var(--mut);font-weight:700;white-space:nowrap}.vel .vb span{font-size:10px;color:var(--mut);font-weight:700}
-.appo .prmois{display:grid;grid-template-columns:1fr 1fr;gap:8px}.appo .prmois label{display:flex;align-items:center;gap:6px;min-width:0}.appo .prmois select{flex:1;min-width:0;min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:0 8px}
+.appo .prpre{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.appo .prpre::-webkit-scrollbar{display:none}.appo .prpre button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--bd);border-radius:17px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.appo .prpre button.on{background:var(--ord);border-color:var(--ord);color:#fff}.appo .prfr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.appo .prfr::-webkit-scrollbar{display:none}.appo .prfa{display:flex;flex-direction:column;gap:3px}.appo .prfy{font-size:11px;font-weight:700;color:var(--mut)}.appo .prfm{display:flex;gap:2px}.appo .prc{width:26px;flex:1 0 26px;height:58px;border:none;border-radius:8px;background:var(--dayb);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:4px 3px 3px;cursor:pointer;font:inherit}.appo .prc i{display:block;width:100%;max-width:14px;border-radius:3px;background:var(--bd2)}.appo .prc span{font-size:11px;font-weight:700;color:var(--mut);line-height:1}.appo .prc.in{background:var(--soft)}.appo .prc.in i{background:var(--or)}.appo .prc.in span{color:var(--ord)}.appo .prc.bt{background:var(--ord)}.appo .prc.bt i{background:#fff}.appo .prc.bt span{color:#fff}.appo .prc.pk{box-shadow:0 0 0 2px var(--ord) inset;background:var(--soft)}.appo .prc.pk i{background:var(--or)}.appo .prc.pk span{color:var(--ord)}.appo .prc.fut{opacity:.45}.appo .prsum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--dayb);border-radius:12px;padding:10px 12px}.appo .prsum>div{display:flex;flex-direction:column;min-width:0}.appo .prsum>div>b{font-size:15px}.appo .prst{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.appo .prst small{font-size:12px;color:var(--mut);font-weight:700}
+.eff .effi{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:18px}.eff .effg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.eff .effb{border-radius:14px;background:var(--dayb);padding:14px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;color:var(--ink)}.eff .effb b{font-size:30px;font-weight:800;color:var(--mut)}.eff .effb span{font-size:13px;line-height:1.35}.eff .effb.on{background:var(--soft)}.eff .effb.on b{color:var(--ord)}
 .appo .prl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.appo .prr{font-size:12px;font-weight:800;color:var(--mut);text-align:center}.appo .prl b{font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.appo .prl i{display:block;height:5px;border-radius:3px;background:var(--line);margin:4px 0 3px;overflow:hidden}.appo .prl i u{display:block;height:100%;background:var(--or);border-radius:3px}.appo .prl .sub{font-size:11.5px}.appo .prv{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.appo .prz{display:flex;flex-direction:column;gap:4px;background:var(--kobg);border-radius:12px;padding:10px 12px}.appo .prz>b{color:var(--bad);font-size:14px}.appo .prze{display:flex;flex-direction:column;padding-top:4px;font-size:13.5px;font-weight:600}
 .pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pace span{color:var(--mut);font-size:12px}
@@ -519,8 +520,8 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.d
   <div id="view"></div>
   <nav class="tabs pl" aria-label="Navigation principale"><span class="tpill" aria-hidden="true"></span>
     <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
-    <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="curves"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>CA</button>
+    <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
     <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.6 9.1l5.8-.8z"/></svg>Visibilité<span class="nbadge" id="seoBadge" hidden>!</span></button>
     <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels<span class="nbadge" id="callsBadge" hidden></span></button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
@@ -668,14 +669,14 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v142'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v144'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
   VUE_PATRON = { D, tab: state.tab };
   D = Object.assign({}, D, { role: 'assistant', live: liveCfg() }); // même affichage et mêmes droits que Marie ; ses saisies ne déclenchent pas d'alerte « Marie a complété »
   document.body.classList.add('assist', 'apercu'); CALLS.open = null; CALLS.f = 'todo';
-  state.tab = 'calls'; hdr(); render(); window.scrollTo(0, 0);
+  state.tab = 'seo'; hdr(); render(); window.scrollTo(0, 0);
 }
 function quitterMarie() {
   if (!VUE_PATRON) return;
@@ -2096,16 +2097,26 @@ async function importPR() {
   } catch (e) { PR.msg = { c: 'ko', t: 'Apporteurs non enregistrés : ' + e.message }; }
   render();
 }
+// période des apporteurs : raccourcis (dernier mois, 3 mois, 12 mois, année…) ou mois touchés dans la frise
+function prDernier() { // dernier mois où DiagPilot a des commandes (le mois en cours est publié avec 15 jours de retard)
+  const P = SEO.prescr; let d = 0; P.l.forEach((x) => x[1].forEach((v, i) => { if (v > 0 && i > d) d = i; })); return d;
+}
+function prPresets() {
+  const P = SEO.prescr, d = prDernier(), y = +P.mois[d].slice(0, 4), iy = (yy) => P.mois.findIndex((k) => k.startsWith(yy + '-'));
+  const L = [['m1', 'Dernier mois', d, d], ['m3', '3 mois', Math.max(0, d - 2), d], ['12', '12 mois', Math.max(0, d - 11), d], ['an', String(y), Math.max(0, iy(y)), d]];
+  if (iy(y - 1) >= 0) L.push(['an1', String(y - 1), iy(y - 1), P.mois.map((k, i) => k.startsWith(y - 1 + '-') ? i : -1).filter((i) => i >= 0).pop()]);
+  L.push(['tout', 'Tout', 0, d]);
+  return L;
+}
+function prPreset(k) {
+  const P = SEO.prescr, x = prPresets().find((z) => z[0] === k) || prPresets()[2];
+  PR.per = x[0]; PR.du = P.mois[x[2]]; PR.au = P.mois[x[3]]; PR.pick = null;
+}
 function prCalc() {
   const P = SEO.prescr; if (!P || !P.mois || !P.l) return null;
   const n = P.mois.length, cur = nowParts().key, fin = P.mois[n - 1] === cur ? n - 1 : n; // le mois en cours est incomplet (données à J-15)
-  let deb = PR.per === 'tout' ? 0 : PR.per === 'an' ? Math.max(0, P.mois.findIndex((k) => k.startsWith(nowParts().y + '-'))) : Math.max(0, n - 12), end = n; // 12 derniers mois, mois en cours compris
-  if (PR.per === 'mois') { // mois choisis : du … au … (bornes comprises)
-    const der = P.mois[fin - 1] || P.mois[n - 1];
-    if (!P.mois.includes(PR.du)) PR.du = der; if (!P.mois.includes(PR.au)) PR.au = der;
-    let a = P.mois.indexOf(PR.du), b = P.mois.indexOf(PR.au); if (a > b) [a, b] = [b, a];
-    deb = a; end = b + 1;
-  }
+  if (!P.mois.includes(PR.du) || !P.mois.includes(PR.au)) prPreset(PR.per && PR.per !== 'mois' ? PR.per : '12');
+  let deb = P.mois.indexOf(PR.du), end = P.mois.indexOf(PR.au); if (deb > end) [deb, end] = [end, deb]; end++; // mois choisis, bornes comprises
   const som = (a, i0, i1) => a.slice(i0, i1).reduce((s, v) => s + (+v || 0), 0);
   const l = P.l.map(([nom, vol, val]) => {
     let der = -1; vol.forEach((v, i) => { if (v > 0) der = i; });
@@ -2124,16 +2135,24 @@ function apporteursCarte() {
   const favori = prBouton();
   const aide = `<span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome. <b>Pour mettre à jour</b> (chaque semaine, DiagPilot se met à jour le dimanche) : ouvre <a href="https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs" target="_blank" rel="noopener">DiagPilot › Prescripteurs</a>, puis clique sur le favori. Ton mot de passe n’est enregistré nulle part.</span>`;
   if (!c) return `<section class="card" id="s-appo" style="gap:10px"><b style="font-size:15px">🤝 Tes apporteurs</b><span class="sub">Le classement de tes apporteurs (commandes et chiffre d’affaires TTC par prescripteur) vient de DiagPilot.</span>${favori}${aide}${msg}</section>`;
-  const P = SEO.prescr, opt = (sel) => P.mois.slice().reverse().map((k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${cap(MOIS[+k.slice(5, 7) - 1])} ${k.slice(0, 4)}</option>`).join('');
-  const choix = PR.per === 'mois' ? `<div class="prmois"><label><span class="sub">Du</span><select data-prdu aria-label="Premier mois">${opt(PR.du)}</select></label><label><span class="sub">au</span><select data-prau aria-label="Dernier mois">${opt(PR.au)}</select></label></div>` : '';
-  const per = `<div class="seg" role="radiogroup" aria-label="Période">${[['12', '12 mois'], ['an', String(nowParts().y)], ['tout', 'Tout'], ['mois', 'Mois…']].map(([k, l]) => `<button role="radio" aria-checked="${PR.per === k}" class="${PR.per === k ? 'on' : ''}" data-prper="${k}">${l}</button>`).join('')}</div>`;
+  const P = SEO.prescr, d = prDernier(), i0 = P.mois.indexOf(c.deb), i1 = P.mois.indexOf(c.fin);
+  const per = `<div class="prpre" role="radiogroup" aria-label="Période">${prPresets().map(([k, l]) => `<button role="radio" aria-checked="${PR.per === k}" class="${PR.per === k ? 'on' : ''}" data-prper="${k}">${l}</button>`).join('')}</div>`;
+  // frise des mois : barre = CA TTC du mois (tous apporteurs) ; touche un mois, puis un 2e pour une période
+  const totM = P.mois.map((k, i) => P.l.reduce((t, x) => t + (+x[2][i] || 0), 0) * TVA), hiM = Math.max(1, ...totM);
+  const ans = [...new Set(P.mois.map((k) => k.slice(0, 4)))];
+  const frise = `<div class="prfr">${ans.map((a) => `<div class="prfa" style="flex:${P.mois.filter((k) => k.startsWith(a)).length} 0 auto"><span class="prfy">${a}</span><div class="prfm">${P.mois.map((k, i) => [k, i]).filter(([k]) => k.startsWith(a)).map(([k, i]) => {
+      const dans = i >= i0 && i <= i1, bout = i === i0 || i === i1, pick = PR.pick === k;
+      return `<button class="prc${dans ? ' in' : ''}${bout ? ' bt' : ''}${pick ? ' pk' : ''}${i > d ? ' fut' : ''}" data-prm="${k}" aria-pressed="${dans}" aria-label="${cap(MOIS[+k.slice(5, 7) - 1])} ${a} : ${eur(totM[i], 0)}"><i style="height:${totM[i] ? Math.max(8, totM[i] / hiM * 100).toFixed(0) : 0}%"></i><span>${MCOURT[+k.slice(5, 7) - 1].slice(0, 1).toUpperCase()}</span></button>`;
+    }).join('')}</div></div>`).join('')}</div>
+      <span class="sub" style="font-size:12px">${PR.pick ? 'Touche le dernier mois de la période (ou le même mois pour lui seul).' : 'Touche un mois pour le voir seul, puis un 2e pour une période.'}</span>`;
+  const choix = frise;
   const lim = PR.all ? 200 : 10, max = Math.max(1, ...c.l.map((x) => x.ca));
   const ligne = (x, i) => `<div class="prl"><span class="prr">${i + 1}</span><div><b>${esc(x.nom)}</b><i><u style="width:${(x.ca / max * 100).toFixed(1)}%"></u></i><span class="sub">${plur(x.nb, 'commande')} · dernière : ${mk(x.derK)}</span></div><b class="prv">${eur(x.ca * TVA, 0)}</b></div>`;
   const endo = c.endormis.length ? `<div class="prz"><b>😴 ${c.endormis.length > 1 ? c.endormis.length + ' apporteurs endormis' : '1 apporteur endormi'}</b><span class="sub">${c.endormis.length > 1 ? 'Réguliers' : 'Régulier'} jusqu’ici, aucune commande depuis plus de 2 mois : un appel ou un passage s’impose.</span>${c.endormis.map((x) => `<div class="prze"><span>${esc(x.nom)}</span><span class="sub">${plur(x.vol12, 'commande')} en 12 mois · dernière : ${mk(x.derK)}</span></div>`).join('')}</div>` : '<span class="pace ok" style="padding:7px 11px"><b>✓ Aucun apporteur endormi</b></span>';
   return `<section class="card appo" id="s-appo" style="gap:10px">
       <div class="row"><b style="font-size:15px">🤝 Tes apporteurs</b><span class="sub">${plur(c.l.length, 'apporteur')}</span></div>
       ${per}${choix}
-      <div class="row" style="font-size:13px;gap:8px"><span class="sub">${plur(c.totNb, 'commande')} · ${nw(c.deb === c.fin ? cap(MOIS[+c.deb.slice(5, 7) - 1]) + ' ' + c.deb.slice(0, 4) : mc(c.deb) + ' – ' + mc(c.fin))}</span><b style="white-space:nowrap">${eur(c.tot * TVA, 0)} TTC</b></div>
+      <div class="prsum"><div><b>${c.deb === c.fin ? cap(MOIS[+c.deb.slice(5, 7) - 1]) + ' ' + c.deb.slice(0, 4) : mc(c.deb) + ' – ' + mc(c.fin)}</b><span class="sub">${plur(c.totNb, 'commande')} · ${plur(c.l.filter((x) => x.nb || x.ca).length, 'apporteur')}</span></div><b class="prst">${eur(c.tot * TVA, 0)}<small> TTC</small></b></div>
       ${c.l.slice(0, lim).map(ligne).join('')}
       ${c.l.length > lim ? `<button class="tlink" data-prall style="align-self:center">Voir les ${c.l.length} apporteurs</button>` : ''}
       ${endo}
@@ -2193,11 +2212,17 @@ function velCarte() {
     </section>`;
 }
 function bindPresc(v) {
-  v.querySelectorAll('[data-prper]').forEach((b) => b.onclick = () => { PR.per = b.dataset.prper; render(); });
+  v.querySelectorAll('[data-prper]').forEach((b) => b.onclick = () => { prPreset(b.dataset.prper); PR.all = false; render(); });
+  { const f = v.querySelector('.prfr'), bt = f && [...f.querySelectorAll('.prc.bt,.prc.pk')].pop(); // frise : la fin de la période reste visible (mois récents à droite)
+    if (f && bt) { const x = bt.offsetLeft - f.offsetLeft + bt.offsetWidth; if (x > f.scrollLeft + f.clientWidth || bt.offsetLeft - f.offsetLeft < f.scrollLeft) f.scrollLeft = Math.max(0, x - f.clientWidth + 8); } }
+  v.querySelectorAll('[data-prm]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.prm;
+    if (PR.pick) { const a = PR.pick < k ? PR.pick : k, z = PR.pick < k ? k : PR.pick; PR.du = a; PR.au = z; PR.pick = null; }
+    else { PR.du = PR.au = k; PR.pick = k; }
+    PR.per = 'mois'; PR.all = false; render();
+  });
   const a = v.querySelector('[data-prall]'); if (a) a.onclick = () => { PR.all = true; render(); };
-  const du = v.querySelector('[data-prdu]'), au = v.querySelector('[data-prau]');
-  if (du) du.onchange = () => { PR.du = du.value; if (PR.au < PR.du) PR.au = PR.du; render(); };
-  if (au) au.onchange = () => { PR.au = au.value; if (PR.du > PR.au) PR.du = PR.au; render(); };
+
 }
 async function importTP() {
   const m = /[#&]tp=([^&]+)/.exec(location.hash || ''); if (!m) return;
@@ -2297,7 +2322,7 @@ function seoAvisBloc() {
     { k: 'av', nom: 'Avis Vérifiés', d: av, lien: av && av.lien, coul: 'var(--blue)' },
     { k: 'tp', nom: 'Trustpilot', d: tp, lien: tp && tp.lien, coul: 'var(--ok)' },
   ].filter((p) => p.d && p.d.l).map((p) => { const ok = new Set(SEO.avisOk || []); return Object.assign({}, p, { d: Object.assign({}, p.d, { l: p.d.l.map((x) => !x[2] && ok.has(p.k + '|' + x[0] + '|' + x[3]) ? [x[0], x[1], 1, x[3], x[4]] : x) }) }); });
-  if (!P.length) return `<section class="card" style="gap:10px"><b style="font-size:15px">Tes avis</b><span class="sub">Pas encore d’avis relevés.</span>${btn}${msg}</section>`;
+  if (!P.length) return `${effetAppels()}<section class="card" style="gap:10px"><b style="font-size:15px">Tes avis</b><span class="sub">Pas encore d’avis relevés.</span>${btn}${msg}</section>`;
   const tous = P.flatMap((p) => p.d.l.map((x) => ({ x, p })) ).sort((a, b) => a.x[0] < b.x[0] ? 1 : -1);
   const sans = tous.filter((o) => !o.x[2]);
   const ms = []; { const d = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1, 1); for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); ms.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); } }
@@ -2362,7 +2387,7 @@ function seoAvisBloc() {
       <span class="sub">« Carte » : sur combien de recherches (parmi celles qui affichent une carte) la fiche fait partie des 3 affichées. Relevé chaque lundi depuis Bordeaux, avec tes mots clés.</span>
     </section>` : `<section class="card" style="gap:6px"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">Les fiches concurrentes (note, nombre d’avis, présence dans la carte) seront relevées lundi matin avec tes mots clés.</span></section>`;
   const nCe = P.reduce((s, p) => s + cnt(p, cur), 0), nPr = P.reduce((s, p) => s + cnt(p, prec), 0);
-  return `${tpRappel()}${objAvisCarte()}<section class="card" style="gap:10px">
+  return `${tpRappel()}${objAvisCarte()}${effetAppels()}<section class="card" style="gap:10px">
       <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
       <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span title="Sans réponse">À rép.</span></div>${P.map(ligneP).join('')}</div>
       ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
@@ -2377,6 +2402,24 @@ function seoAvisBloc() {
         : `${tous.slice(0, lim).map(ligne).join('')}${tous.length > lim ? `<button class="tlink" data-avall style="align-self:center">Voir les ${tous.length} avis</button>` : ''}`}</section>
     ${calls}
     ${conc}`;
+}
+// ---- « L'effet de tes appels » (vue de Marie, comme dans son récap du lundi) : part des clients ayant reçu le mail d'avis qui ont laissé un avis, joints ou non au téléphone ----
+function effetAppels() {
+  if (!D || D.role !== 'assistant') return '';
+  if (!CALLS.rows) { loadCalls(); return ''; }
+  const R = CALLS.rows, av = (x) => stars(x.com) !== null, M = R.filter((x) => up(x.avis) === 'OUI'), J = M.filter((x) => up(x.contact) === 'OUI'), NJ = M.filter((x) => up(x.contact) !== 'OUI');
+  if (!J.length) return '';
+  const pc = (a, b) => b ? Math.round(a / b * 100) : null, tJ = pc(J.filter(av).length, J.length), tNJ = pc(NJ.filter(av).length, NJ.length);
+  const grace = R.filter((x) => up(x.contact) === 'OUI' && av(x)).length, prem = M.map((x) => jourDe(x.date)).filter(Boolean).sort((a, b) => a - b)[0];
+  const depuis = prem ? `${prem.getDate()} ${MCOURT[prem.getMonth()]} ${prem.getFullYear()}` : '';
+  const big = (v, l, on) => `<div class="effb${on ? ' on' : ''}"><b>${v === null ? '—' : v + ' %'}</b><span>${l}</span></div>`;
+  return `<section class="card eff" style="gap:12px">
+      <div class="row" style="justify-content:flex-start;gap:10px"><span class="effi" aria-hidden="true">📈</span><b style="font-size:16px">L’effet de tes appels</b></div>
+      <span class="sub" style="font-size:14px">${depuis ? 'Depuis le ' + depuis + ', sur ' : 'Sur '}${plur(M.length, 'client')} ayant reçu le mail d’avis, part de ceux qui ont laissé un avis :</span>
+      <div class="effg">${big(tJ, 'quand tu as eu<br>le client au téléphone', true)}${big(tNJ, 'quand il n’a pas<br>été joint', false)}</div>
+      ${tJ !== null && tNJ ? `<span style="font-size:15px">Un client que tu as eu au téléphone laisse un avis <b>${String((tJ / tNJ).toFixed(1)).replace('.', ',')} fois plus souvent</b>.</span>` : ''}
+      <span class="sub" style="font-size:14px">${depuis ? 'Depuis le ' + depuis : 'Depuis le début'} : <b style="color:var(--ord)">${grace} avis</b> de clients que tu as eus au téléphone.</span>
+    </section>`;
 }
 function seoGscBloc() {
   const g = SEO.gsc;
@@ -2521,7 +2564,7 @@ async function loadCalls(force) {
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
     CALLS.rows = j.rows; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
-  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting()) || (state.tab === 'seo' && SEO.vue === 'avis')) render();
+  CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting()) || (state.tab === 'seo' && (SEO.vue === 'avis' || D.role === 'assistant'))) render();
 }
 function callsBadge() {
   const b = document.getElementById('callsBadge'); if (!b) return;
