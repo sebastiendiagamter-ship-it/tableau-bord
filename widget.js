@@ -1,5 +1,5 @@
-// TB_WIDGET v5 — Tableau de bord : widget Scriptable (code public, sans clé).
-// Quatre widgets selon CONF.type : « ca » (chiffre d'affaires), « vis » (avis, mots clés, fiche Google), « mix » (les deux), « avis » (objectif d'avis du mois).
+// TB_WIDGET v6 — Tableau de bord : widget Scriptable (code public, sans clé).
+// Widgets selon CONF.type : « ca » (chiffre d'affaires), « avis » (objectif d'avis du mois), « fiche » (fiche Google) ; « vis » et « mix » restent pour les widgets déjà installés.
 // Chargé par le petit script installé dans Scriptable, qui fournit CONF (adresse, clé, objectifs de secours, saisonnalité).
 const BLANC = Color.white(), ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), FONCE = new Color("#5C2104");
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -540,11 +540,106 @@ async function mainObj(fam, xl) {
   return w;
 }
 
+// ---- fiche Google (fiche d'établissement) : dernier mois terminé, comparé au précédent, et mois en cours ----
+function calcFiche(s) {
+  const g = s && s.gbp; if (!g || !g.mois || !Object.keys(g.mois).length) return null;
+  const n = new Date(), cur = n.getFullYear() + "-" + p2(n.getMonth() + 1), ks = Object.keys(g.mois).sort(), fini = ks.filter((k) => k < cur);
+  const k = fini[fini.length - 1] || ks[ks.length - 1], m = g.mois[k], p = fini.length > 1 ? g.mois[fini[fini.length - 2]] : null;
+  const tmM = ((g.termesMois && g.termesMois[k]) || []).filter((x) => x[1] > 0), tm6 = ((g.termes && g.termes.l) || []).filter((x) => x[1] > 0);
+  const tm = tmM.length >= 3 ? tmM : tm6.length ? tm6 : tmM, tmLib = tm === tmM ? "en " + MOIS[+k.slice(5, 7) - 1] : "sur 6 mois";
+  const pl = (g.platMois && g.platMois[k]) || null;
+  return { k, nom: MOIS[+k.slice(5, 7) - 1], an: k.slice(0, 4), m, p, enc: k < cur ? g.mois[cur] || null : null, nomEnc: MOIS[n.getMonth()],
+    pm: ks.slice(-12).map((x) => Object.assign({ k: x, mo: +x.slice(5, 7) - 1 }, g.mois[x])), termes: tm.slice().sort((a, b) => b[1] - a[1]), tmLib, pl, lu: g.lu };
+}
+const nbf = (v) => v == null ? "—" : String(v);
+function histoFiche(pm, W, H) { // interactions par mois : itinéraires (blanc), appels, clics site (plus clairs), total au-dessus
+  const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
+  const lab = 12, ch = H - lab - 12, cw = W / pm.length, bw = Math.min(cw * 0.6, 16), max = Math.max(1, ...pm.map((x) => (x.it || 0) + (x.a || 0) + (x.s || 0)));
+  dc.setFont(Font.semiboldSystemFont(9)); dc.setTextAlignedCenter();
+  pm.forEach((x, i) => {
+    const bx = i * cw + (cw - bw) / 2, bas = 12 + ch, der = i === pm.length - 1; let yb = bas;
+    rr(dc, bx, 12, bw, ch, 3, blanc(0.1));
+    [["it", BLANC], ["a", blanc(0.72)], ["s", blanc(0.45)]].forEach(([c, col]) => { const v = x[c] || 0; if (!v) return; const h = Math.max(2, ch * v / max); rr(dc, bx, yb - h, bw, h, 2, col); yb -= h; });
+    const t = (x.it || 0) + (x.a || 0) + (x.s || 0); if (t) { dc.setTextColor(blanc(0.9)); dc.drawTextInRect(String(t), new Rect(i * cw, yb - 12, cw, 11)); }
+    dc.setTextColor(der ? BLANC : blanc(0.65)); dc.drawTextInRect("JFMAMJJASOND"[x.mo], new Rect(i * cw, H - lab, cw, lab));
+  });
+  return dc.getImage();
+}
+function fichePetit(w, f, frais) {
+  w.setPadding(13, 14, 11, 14);
+  txt(w, "FICHE GOOGLE · " + f.nom.toUpperCase(), 10, true, 0.85); w.addSpacer(2);
+  txt(w, nbf(f.m.i), 30, true);
+  txt(w, "interactions" + evo(f.m.i, f.p && f.p.i), 11, true, 0.95);
+  w.addSpacer(5);
+  const l = (t, v, pv) => { const r = w.addStack(); txt(r, t, 10, false, 0.85); r.addSpacer(); txt(r, nbf(v) + evo(v, pv), 10, true); };
+  l("Appels", f.m.a, f.p && f.p.a); l("Itinéraires", f.m.it, f.p && f.p.it); l("Site web", f.m.s, f.p && f.p.s);
+  w.addSpacer();
+  if (f.enc) txt(w, capi(f.nomEnc) + " en cours : " + nbf(f.enc.i), 9, false, 0.8); else if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
+}
+function ficheMoyen(w, f, frais) {
+  const W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const ligne = w.addStack();
+  const g1 = ligne.addStack(); g1.layoutVertically(); g1.size = new Size(Math.round(W * 0.44), 0);
+  txt(g1, "FICHE GOOGLE", 11, true, 0.85); txt(g1, capi(f.nom) + " " + f.an, 10, false, 0.8); g1.addSpacer(3);
+  txt(g1, nbf(f.m.i), 30, true); txt(g1, "interactions" + evo(f.m.i, f.p && f.p.i), 10, true, 0.95);
+  g1.addSpacer(4);
+  txt(g1, nbf(f.m.v) + " impressions" + evo(f.m.v, f.p && f.p.v), 10, false, 0.9);
+  if (f.enc) txt(g1, capi(f.nomEnc) + " en cours : " + nbf(f.enc.i), 9, false, 0.75);
+  ligne.addSpacer(12);
+  const g2 = ligne.addStack(); g2.layoutVertically();
+  const info = (l, v, pv) => { const r = g2.addStack(); r.centerAlignContent(); txt(r, l, 11, false, 0.85); r.addSpacer(6); const c = r.addStack(); c.size = new Size(32, 0); c.addSpacer(); txt(c, nbf(v), 14, true); const e = r.addStack(); e.size = new Size(50, 0); e.addSpacer(); txt(e, evo(v, pv).trim() || " ", 10, true, 0.85); g2.addSpacer(5); };
+  g2.addSpacer(2);
+  info("Appels", f.m.a, f.p && f.p.a); info("Itinéraires", f.m.it, f.p && f.p.it); info("Site web", f.m.s, f.p && f.p.s); info("Recherches", f.m.r, f.p && f.p.r);
+  w.addSpacer();
+}
+function ficheGrand(w, f, frais, xl) {
+  const W = largeur() - 32; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (!logo(h, 17)) txt(h, "FICHE GOOGLE", 12, true, 0.85); h.addSpacer(); txt(h, frais ? capi(f.nom) + " " + f.an + " · vs mois précédent" : "Hors connexion", 10, false, 0.75);
+  w.addSpacer(8);
+  const tw = (W - 16) / 3, p = f.p || {};
+  const r1 = w.addStack(); tuileV(r1, "Interactions", nbf(f.m.i), tw, evo(f.m.i, p.i).trim() || " "); r1.addSpacer(8); tuileV(r1, "Impressions", nbf(f.m.v), tw, evo(f.m.v, p.v).trim() || " "); r1.addSpacer(8); tuileV(r1, "Recherches", nbf(f.m.r), tw, evo(f.m.r, p.r).trim() || " ");
+  w.addSpacer(8);
+  const r2 = w.addStack(); tuileV(r2, "Appels", nbf(f.m.a), tw, evo(f.m.a, p.a).trim() || " "); r2.addSpacer(8); tuileV(r2, "Itinéraires", nbf(f.m.it), tw, evo(f.m.it, p.it).trim() || " "); r2.addSpacer(8); tuileV(r2, "Site web", nbf(f.m.s), tw, evo(f.m.s, p.s).trim() || " ");
+  w.addSpacer(8);
+  titre(w, "Interactions par mois", "itinéraires · appels · site"); w.addSpacer(2);
+  const hh = xl ? 120 : 66; w.addImage(histoFiche(f.pm, W, hh)).imageSize = new Size(W, hh);
+  if (xl && f.pl) {
+    const P = [["rm", "Rech. mobile"], ["rd", "Rech. ordi."], ["mm", "Maps mobile"], ["md", "Maps ordi."]], tot = P.reduce((a, [c]) => a + (f.pl[c] || 0), 0);
+    if (tot) { w.addSpacer(8); titre(w, "D’où viennent les vues", "en " + f.nom); w.addSpacer(3); const tw2 = (W - 24) / 4, ts = w.addStack();
+      P.forEach(([c, l], i) => { if (i) ts.addSpacer(8); tuileV(ts, l, Math.round((f.pl[c] || 0) / tot * 100) + " %", tw2, (f.pl[c] || 0) + " vues", true); }); }
+  }
+  const nT = xl ? 5 : 3, T = f.termes.slice(0, nT);
+  if (T.length) {
+    w.addSpacer(6); titre(w, "Recherches qui mènent à ta fiche", f.tmLib); w.addSpacer(2);
+    T.forEach(([t, v]) => { const r = w.addStack(); txt(r, t, 11, false, 0.95); r.addSpacer(); txt(r, String(v), 11, true); });
+  }
+  if (f.enc) { w.addSpacer(6); const q = w.addStack(); txt(q, capi(f.nomEnc) + " en cours : " + nbf(f.enc.i) + " interactions · " + nbf(f.enc.v) + " impressions", 10, false, 0.8); q.addSpacer(); }
+  w.addSpacer();
+}
+async function mainFiche(fam, xl) {
+  const rv = await lireVis(), w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 3 * 60 * 60 * 1000);
+  const f = rv ? calcFiche(rv.s) : null;
+  if (fam.startsWith("accessory")) {
+    if (!f) { w.addText("Fiche Google indisponible"); return w; }
+    if (fam === "accessoryInline") { w.addText("Fiche " + f.nom.slice(0, 4) + ". " + nbf(f.m.i) + " interactions" + evo(f.m.i, f.p && f.p.i)); return w; }
+    const a = w.addText("Fiche · " + f.nom); a.font = Font.semiboldSystemFont(12);
+    const b = w.addText(nbf(f.m.i)); b.font = Font.boldSystemFont(20); b.minimumScaleFactor = 0.6;
+    if (fam !== "accessoryCircular") { const d = w.addText("interactions" + evo(f.m.i, f.p && f.p.i)); d.font = Font.systemFont(11); d.minimumScaleFactor = 0.7; }
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  if (!f) { w.setPadding(14, 14, 14, 14); txt(w, "Fiche Google", 13, true); w.addSpacer(6); txt(w, rv ? "Pas encore de chiffres importés" : "Script injoignable", 12, false, 0.8); return w; }
+  if (fam === "small") fichePetit(w, f, rv.frais); else if (fam === "medium") ficheMoyen(w, f, rv.frais); else ficheGrand(w, f, rv.frais, xl);
+  return w;
+}
+
 async function main() {
   const fam = config.widgetFamily || CONF.apercu || "large", type = CONF.type || "ca";
   const xl0 = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
   if (type === "vis") return mainVis(fam, xl0);
   if (type === "avis") return mainObj(fam, xl0);
+  if (type === "fiche") return mainFiche(fam, xl0);
   const res = await lire();
   const w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   if (fam.startsWith("accessory")) {
