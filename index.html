@@ -670,7 +670,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v149'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v150'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2467,18 +2467,18 @@ function effetAppels() { // aussi dans la vue patron (formulation à la 3e perso
 function effetRelances(M, av, sous, A) {
   const R = M.filter((x) => x.relanceLe), S = M.filter((x) => !x.relanceLe), pc = (a, b) => b ? Math.round(a / b * 100) : null;
   const aR = R.filter(av).length, tR = pc(aR, R.length), tS = pc(S.filter(av).length, S.length), nR = R.length + (R.length > 1 ? ' clients relancés' : ' client relancé');
-  if (R.length < 3) return `<section class="card eff"><div class="effh"><span class="effi" aria-hidden="true">🔁</span><b>L’effet des relances</b></div><span class="sub">${R.length ? nR + ' pour l’instant : l’effet' : 'L’effet'} ${A ? 'de tes' : 'des'} relances s’affichera ici dès 3 clients relancés après le mail d’avis.</span></section>`;
+  if (R.length < 3) return `<section class="card eff"><div class="effh"><span class="effi" aria-hidden="true">🔁</span><b>L’effet des relances</b></div><span class="sub">${R.length ? nR + ' pour l’instant : l’effet' : 'L’effet'} ${A ? 'de tes' : 'des'} relances s’affichera ici dès 3 clients relancés (clients qui n’avaient pas répondu au 1er mail d’avis).</span></section>`;
   return effCarte('🔁', 'L’effet des relances', sous, [tR, 'relancé'], [tS, 'sans relance'],
-    `${tR !== null && tS && tR !== tS ? `<b>${fois(tR, tS)}</b> d’avis après une relance · ` : ''}<b style="color:var(--ord)">${aR} avis</b> sur ${nR}`);
+    `${tR !== null && tS && tR !== tS ? `<b>${fois(tR, tS)}</b> d’avis après une relance · ` : ''}<b style="color:var(--ord)">${aR} avis</b> sur ${nR} qui n’avaient pas répondu au 1er mail`);
 }
 const fois = (a, b) => { const r = a / b; return r >= 1 ? '×' + String(r.toFixed(1)).replace('.', ',') : String((1 / r).toFixed(1)).replace('.', ',') + ' fois moins'; };
 // carte compacte : titre, deux taux côte à côte (part des clients ayant reçu le mail d'avis qui ont laissé un avis), une ligne de conclusion
-function effCarte(ic, titre, sous, a, b, ligne) {
+function effCarte(ic, titre, sous, a, b, ligne, note) {
   const box = ([v, l], on) => `<div class="effb${on ? ' on' : ''}"><b>${v === null ? '—' : v + '\u00a0%'}</b><span>${l}</span></div>`;
   return `<section class="card eff"><div class="effh"><span class="effi" aria-hidden="true">${ic}</span><b>${titre}</b></div>
       <div class="effg">${box(a, true)}${box(b, false)}</div>
       <span class="effl">${ligne}</span>
-      <span class="sub" style="font-size:11.5px">Part de clients qui ont laissé un avis, sur ${sous}.</span></section>`;
+      <span class="sub" style="font-size:11.5px">${note ? note + ' ' : ''}Part de clients qui ont laissé un avis, sur ${sous}.</span></section>`;
 }
 function seoGscBloc() {
   const g = SEO.gsc;
