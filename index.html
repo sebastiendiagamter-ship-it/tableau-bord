@@ -94,7 +94,7 @@ main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:f
 .sub{font-size:12px;color:var(--mut)}
 .bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
 .bar>div{height:10px;border-radius:5px;background:var(--or)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hdet{border:none;font:inherit;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column}.hdet.on{box-shadow:inset 0 0 0 2px var(--ord);background:var(--soft)}.hdet .sub{display:flex;justify-content:space-between;align-items:center}.hchev{font-style:normal;font-size:10px;color:var(--ord)}.grid2>.hdl{grid-column:1/-1}.hdj{border-top:1px solid var(--line);padding-top:8px}.hdd{display:block;font-size:13px;color:var(--ord);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hdet{border:none;font:inherit;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column}.hdet.on{box-shadow:inset 0 0 0 2px var(--ord);background:var(--soft)}.hdet .sub{display:flex;justify-content:space-between;align-items:center}.hchev{font-style:normal;font-size:10px;color:var(--ord)}.grid2>.hdl{grid-column:1/-1}.hdj{border-top:1px solid var(--line);padding-top:8px}.hdjd{display:block;font-size:13px;color:var(--ord);margin-bottom:4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .okline{background:var(--okbg);color:var(--okink);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;border:none;width:100%;text-align:left;cursor:pointer}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5}
@@ -270,7 +270,7 @@ nav.tabs .tpill{border-radius:18px}
 #splash .ft{height:4px;width:140px;border-radius:4px;background:var(--or);transform-origin:left;animation:fxFilet .7s 1.6s cubic-bezier(.7,0,.2,1) both}
 #splash .ss{font-size:15px;font-weight:700;color:var(--mut);animation:fxFondu .5s 1.8s both}
 #splash .ss::after{content:'\1F44B';display:inline-block;margin-left:.3em;transform-origin:70% 75%;animation:fxSalut 1.3s 2s ease-in-out both}
-html.auto #login{display:none}
+html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:none}html.fidlock #fidlock{display:flex;position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto}html.fidlock #fidlock{min-height:100dvh;flex-direction:column;justify-content:center;padding:24px;gap:28px}html.fidlock #fidlock>*:not(.lock){width:100%;max-width:440px;margin-left:auto;margin-right:auto}#fidlock h1{margin:0;text-align:center;font-size:26px;font-weight:800;letter-spacing:-.5px}#fidlock p{margin:0;text-align:center;color:var(--mut);font-size:14px}html.fidlock #splash{display:none}
 #splash.fin{animation:fxLeve .45s cubic-bezier(.4,0,.2,1) forwards}
 @media (prefers-reduced-motion:reduce){.entree *,.entree,.rv,#splash,#splash *{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.tick{overflow-x:auto}.tick .tr{animation:none}}
 
@@ -494,9 +494,15 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 <body>
 <script>/* connexion mémorisée : l'écran d'accueil animé s'affiche tout de suite, avant même le chargement des chiffres */
 try{var maj=sessionStorage.getItem('tb-maj');if(maj){sessionStorage.removeItem('tb-maj');window.__sansSplash=1;}}catch(x){}
-try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k){document.documentElement.classList.add('auto');if(!window.__sansSplash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var h=new Date().getHours(),e=document.createElement('div');e.id='splash';e.setAttribute('aria-hidden','true');e.dataset.t0=Date.now();e.innerHTML='<div class="sz"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>Tableau de bord</b></div><div class="ft"></div><div class="ss">'+(h>=18||h<5?'Bonsoir':'Bonjour')+' '+(k.file==='vault-a.json'?'Marie':'Sébastien')+'</div>';document.body.appendChild(e)}}}catch(x){}
+try{var fl=!!localStorage.getItem('tb-fid')&&!!window.PublicKeyCredential,pc=sessionStorage.getItem('tb-code');if(pc){sessionStorage.removeItem('tb-code');window.__code=1;}if(fl&&!pc)document.documentElement.classList.add('fidlock');}catch(x){}
+try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k&&!document.documentElement.classList.contains('fidlock')&&!pc){document.documentElement.classList.add('auto');if(!window.__sansSplash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){var h=new Date().getHours(),e=document.createElement('div');e.id='splash';e.setAttribute('aria-hidden','true');e.dataset.t0=Date.now();e.innerHTML='<div class="sz"><div class="coin"></div><div class="om"></div></div><div class="nm"><b>Tableau de bord</b></div><div class="ft"></div><div class="ss">'+(h>=18||h<5?'Bonsoir':'Bonjour')+' '+(k.file==='vault-a.json'?'Marie':'Sébastien')+'</div>';document.body.appendChild(e)}}}catch(x){}
 </script>
 
+<section id="fidlock" aria-label="Appli verrouillée">
+  <div class="lock" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+  <div style="display:flex;flex-direction:column;gap:8px"><h1>Tableau de bord</h1><p>Déverrouille avec Face ID pour voir tes chiffres.</p></div>
+  <div class="form"><button class="btn" id="fidunlock" type="button">Déverrouiller avec Face ID</button><button class="btn2" id="fidcode" type="button" style="width:100%">Utiliser mon e-mail et mon code</button><p class="err" id="fiderr" role="alert"></p></div>
+</section>
 <section id="login">
   <div class="lock" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
   <div style="display:flex;flex-direction:column;gap:8px">
@@ -643,6 +649,26 @@ async function fidConnexion() {
   };
 })();
 
+// ---- verrou Face ID : à chaque ouverture de l'appli (et au retour après 1 min en arrière-plan) quand Face ID est activé sur cet appareil ----
+const FIDL = { busy: false, cache: 0 };
+async function fidDeverrouiller(auto) { // auto : lancé tout seul à l'ouverture ; si l'iPhone exige un toucher, on attend le bouton sans afficher d'erreur
+  if (FIDL.busy) return; FIDL.busy = true;
+  const b = document.getElementById('fidunlock'), err = document.getElementById('fiderr'); err.textContent = ''; b.disabled = true; b.textContent = 'Face ID…';
+  try {
+    if (D) { // retour dans l'appli : les chiffres sont déjà là, Face ID confirme simplement que c'est toi
+      await navigator.credentials.get({ publicKey: { challenge: fidRand(32), rpId: location.hostname, userVerification: 'required', timeout: 120000 } });
+      document.documentElement.classList.remove('fidlock');
+    } else { await fidConnexion(); document.documentElement.classList.remove('fidlock'); }
+  } catch (e) { if (!auto || (e && e.name !== 'NotAllowedError')) err.textContent = fidErreur(e) + ' Touche le bouton pour réessayer.'; }
+  finally { FIDL.busy = false; b.disabled = false; b.textContent = 'Déverrouiller avec Face ID'; }
+}
+document.getElementById('fidunlock').onclick = () => fidDeverrouiller(false);
+document.getElementById('fidcode').onclick = () => { try { sessionStorage.setItem('tb-code', '1'); } catch (e) {} location.reload(); };
+document.addEventListener('visibilitychange', () => {
+  if (!fidLocal() || !fidDispo() || !D) return;
+  if (document.hidden) { FIDL.cache = Date.now(); return; }
+  if (FIDL.cache && Date.now() - FIDL.cache > 60000) { document.documentElement.classList.add('fidlock'); fidDeverrouiller(true); }
+});
 function sansAuto() { document.documentElement.classList.remove('auto'); const sp = document.getElementById('splash'); if (sp && !sp.dataset.pris) sp.remove(); }
 async function tryStored() {
   const s = loadKey(); if (!s) { sansAuto(); return false; }
@@ -674,7 +700,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v172'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v173'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1096,7 +1122,7 @@ function navHead(attr, list, cur, title, sub, fem, extra) {
 function hdetListe(k, m) {
   const R = state.hdet === 'real', today = nowParts().iso, [y, mo] = k.split('-').map(Number);
   const jours = Object.entries(m.days || {}).map(([d, e]) => [+d, e]).filter(([d, e]) => ((`${k}-${pad2(d)}` < today) === R) && ((e.m && e.m.length) || (e.v && e.v.length))).sort((a, b) => R ? b[0] - a[0] : a[0] - b[0]);
-  const corps = jours.length ? jours.map(([d, e]) => `<div class="hdj"><b class="hdd">${cap(new Date(y, mo - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${missionsHtml(e)}</div>`).join('') : `<span class="sub">${R ? 'Aucun dossier réalisé ce mois-ci pour l’instant.' : 'Aucun dossier à venir ce mois-ci.'}</span>`;
+  const corps = jours.length ? jours.map(([d, e]) => `<div class="hdj"><b class="hdjd">${cap(new Date(y, mo - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${missionsHtml(e)}</div>`).join('') : `<span class="sub">${R ? 'Aucun dossier réalisé ce mois-ci pour l’instant.' : 'Aucun dossier à venir ce mois-ci.'}</span>`;
   return `<section class="card hdl" style="gap:8px"><div class="row"><b style="font-size:15px">${R ? '✅ Dossiers réalisés' : '📅 Dossiers à venir'}</b><button class="tlink" data-hdet="${state.hdet}">Fermer</button></div>${corps}</section>`;
 }
 function vHome() {
@@ -3142,7 +3168,7 @@ function setSub(k) {
   if (k === 'off') { const pr = (l) => (l || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1), c = pr(REG && REG.conges), cm = pr(REG && REG.congesMarie); return (c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu') + (cm.length ? ' · Marie : ' + fper(cm[0]) : ''); }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return '3 modèles : CA, objectif d’avis, fiche Google';
-  if (k === 'faceid') { const f = fidLocal(); return !fidDispo() ? 'Non disponible sur cet appareil' : f ? 'Activé · connexion sans code' : 'Se connecter sans retaper le code'; }
+  if (k === 'faceid') { const f = fidLocal(); return !fidDispo() ? 'Non disponible sur cet appareil' : f ? 'Activé · demandé à chaque ouverture de l’appli' : 'Se connecter sans retaper le code'; }
   if (k === 'notif') return { on: 'Activées sur cet appareil', off: 'À activer sur cet appareil', denied: 'Refusées dans les réglages de l’iPhone', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Nouveautés et pastille sur l’icône';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
   if (k === 'clubs') { if (!SEO.prescr) { if (SEO.prescr === undefined && SEO.state !== 'err') loadSeo(); return 'BNI, BIG, Les Pros de l’Immo'; } const n = prARanger().length; return n ? plur(n, 'apporteur') + ' à ranger' : 'BNI, BIG, Les Pros de l’Immo · tout est rangé'; }
@@ -3459,7 +3485,7 @@ if ('serviceWorker' in navigator) {
     try { const t = await (await fetch('sw.js', { cache: 'no-store' })).text(); const m = /'(tb-v\d+)'/.exec(t); if (m && m[1] !== APP_V && +m[1].slice(4) > +APP_V.slice(4)) { reloaded = true; try { sessionStorage.setItem('tb-maj', '1'); } catch (e) {} location.reload(); } } catch (e) {}
   });
 }
-tryStored();
+if (document.documentElement.classList.contains('fidlock')) fidDeverrouiller(true); else if (window.__code) sansAuto(); else tryStored();
 </script>
 </body>
 </html>
