@@ -114,6 +114,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .wk.z{color:var(--mut);font-weight:600;font-size:12px}
 .wk small{font-size:9px;font-weight:600}
 .day.today{box-shadow:inset 0 0 0 2.5px var(--or)}
+.gauge{display:block;width:100%;max-width:250px;margin:0 auto}.gauge .gv{font-size:36px;font-weight:800;fill:var(--ink)}.gauge .gs{font-size:20px;font-weight:700;fill:var(--mut)}.gauge .gl{font-size:12.5px;fill:var(--mut)}
 .pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pace span{color:var(--mut);font-size:12px}
 .pace.ok{background:var(--okbg)}.pace.ok b{color:var(--okink)}
@@ -604,7 +605,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v121'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v122'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -913,7 +914,7 @@ function render() {
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
-  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
   v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; state.cm = null; render(); });
@@ -1571,6 +1572,8 @@ function tickerAccueil() {
   for (let i = -dow; i < 7 - dow; i++) { const d = new Date(n.y, n.m - 1, n.d + i), e = ((D.months[`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`] || {}).days || {})[d.getDate()]; if (e) sem += tot(e); }
   if (sem > 0) it.push(`<span data-go="cal">🗓️ Cette semaine : <b>${eur(sem, 0)}</b></span>`);
   if (m.obj) it.push(`<span>🎯 Objectif de ${MOIS[n.m - 1]} : <b>${Math.round(m.ca / m.obj * 100)} %</b></span>`);
+  const oav = SEO.avis ? objAvis() : null;
+  if (oav) it.push(`<span data-go="seo" data-avisgo>⭐ Avis Google de ${MOIS[n.m - 1]} : <b>${oav.fait} / ${oav.obj}</b>${oav.fait >= oav.obj ? ' 🎉' : ''}</span>`);
   // meilleur mois de l'année
   const ann = Object.keys(D.months).filter((k) => k.startsWith(n.y + '-') && k <= n.key && D.months[k].ca > 0).sort((a, b) => D.months[b].ca - D.months[a].ca)[0];
   if (ann && ann !== n.key) it.push(`<span data-go="curves">🏆 Meilleur mois ${n.y} : <b>${MOIS[+ann.slice(5) - 1]}</b> · ${eur(D.months[ann].ca, 0)}</span>`);
@@ -1950,6 +1953,41 @@ function repBox(o, x) {
     <span class="sub">Copie le texte, puis colle-le dans la réponse sur ${esc(o.p.nom)}. Tu peux le modifier ici avant.</span>
   </div>`;
 }
+// objectif d'avis Google du mois : moyenne mensuelle depuis le premier avis (au plus tôt sept. 2025) + 20 %, arrondi au-dessus
+const AVIS_DEB = '2025-09', AVIS_HAUSSE = 1.2;
+function objAvisCalc(g, cle) {
+  const l = (g && g.l) || [], nb = Math.max(g && g.nb != null ? +g.nb : 0, l.length);
+  let fait = 0, apres = 0, prem = null;
+  l.forEach((x) => { const m = String(x[0]).slice(0, 7); if (m === cle) fait++; if (m >= cle) apres++; if (!prem || m < prem) prem = m; });
+  let deb = l.length >= nb && prem ? prem : AVIS_DEB; if (deb < AVIS_DEB) deb = AVIS_DEB;
+  const nM = (+cle.slice(0, 4) - +deb.slice(0, 4)) * 12 + (+cle.slice(5, 7) - +deb.slice(5, 7)), avant = Math.max(0, nb - apres);
+  if (nM < 1 || !avant) return null;
+  const moy = avant / nM;
+  return { cle, fait, obj: Math.max(1, Math.ceil(Math.round(moy * AVIS_HAUSSE * 1000) / 1000)), moy, deb, nM, mois: MOIS[+cle.slice(5, 7) - 1] };
+}
+function objAvis() {
+  const n = nowParts(), o = objAvisCalc(SEO.avis, n.key); if (!o) return null;
+  return Object.assign(o, { jour: n.d, nbJ: new Date(n.y, n.m, 0).getDate(), prec: objAvisCalc(SEO.avis, n.m === 1 ? (n.y - 1) + '-12' : n.y + '-' + pad2(n.m - 1)) });
+}
+function objAvisCarte() {
+  const o = objAvis(); if (!o) return '';
+  const atteint = o.fait >= o.obj, reste = o.obj - o.fait, att = o.obj * o.jour / o.nbJ, R = 80, arc = `M20 100 A${R} ${R} 0 0 1 180 100`;
+  const a = Math.PI * (1 - Math.min(1, o.jour / o.nbJ)), mx = 100 + R * Math.cos(a), my = 100 - R * Math.sin(a);
+  const svg = `<svg class="gauge" viewBox="0 0 200 130" role="img" aria-label="${o.fait} avis sur un objectif de ${o.obj}">
+    <path d="${arc}" pathLength="100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
+    ${o.fait ? `<path d="${arc}" pathLength="100" fill="none" stroke="${atteint ? 'var(--ok)' : 'var(--or)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(Math.min(1, o.fait / o.obj) * 100).toFixed(1)} 300"/>` : ''}
+    ${atteint ? '' : `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`}
+    <text x="100" y="88" text-anchor="middle" class="gv">${o.fait}<tspan class="gs"> / ${o.obj}</tspan></text>
+    <text x="100" y="126" text-anchor="middle" class="gl">avis Google en ${o.mois}</text></svg>`;
+  const fin = `d’ici le ${o.nbJ} ${o.mois}`;
+  const pace = atteint ? `<div class="pace ok"><b>🎉 Objectif atteint${o.fait > o.obj ? ' · ' + (o.fait - o.obj) + ' de plus' : ''}</b><span>Bravo ! Chaque avis en plus renforce la fiche Google.</span></div>`
+    : o.fait >= Math.floor(att) ? `<div class="pace"><b>Dans le rythme · encore ${reste} avis</b><span>${fin}</span></div>`
+    : `<div class="pace ko"><b>En retard sur le rythme · encore ${reste} avis</b><span>${fin} · il en faudrait ${Math.floor(att)} à ce jour</span></div>`;
+  const p = o.prec;
+  return `<section class="card" style="gap:10px"><div class="row"><b style="font-size:15px">🎯 Objectif d’avis de ${o.mois}</b><span class="sub">${atteint ? '100 %' : Math.round(o.fait / o.obj * 100) + ' %'}</span></div>
+    ${svg}${pace}
+    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Objectif = la moyenne de ${f1(o.moy)} avis Google par mois depuis ${MOIS[+o.deb.slice(5, 7) - 1]} ${o.deb.slice(0, 4)}, plus 20 %, arrondi au-dessus.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`;
+}
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
   const msg = SEO.msgAvis ? `<span class="msg ${SEO.msgAvis.c}" role="status">${esc(SEO.msgAvis.t)}</span>` : '';
@@ -2021,7 +2059,7 @@ function seoAvisBloc() {
       <span class="sub">« Carte » : sur combien de recherches (parmi celles qui affichent une carte) la fiche fait partie des 3 affichées. Relevé chaque lundi depuis Bordeaux, avec tes mots clés.</span>
     </section>` : `<section class="card" style="gap:6px"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">Les fiches concurrentes (note, nombre d’avis, présence dans la carte) seront relevées lundi matin avec tes mots clés.</span></section>`;
   const nCe = P.reduce((s, p) => s + cnt(p, cur), 0), nPr = P.reduce((s, p) => s + cnt(p, prec), 0);
-  return `${tpRappel()}<section class="card" style="gap:10px">
+  return `${tpRappel()}${objAvisCarte()}<section class="card" style="gap:10px">
       <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
       <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span title="Sans réponse">À rép.</span></div>${P.map(ligneP).join('')}</div>
       ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
