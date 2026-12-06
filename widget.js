@@ -572,7 +572,7 @@ function fichePetit(w, f, frais) {
   txt(w, "interactions" + evo(f.m.i, f.p && f.p.i), 11, true, 0.95);
   w.addSpacer(5);
   const l = (t, v, pv) => { const r = w.addStack(); txt(r, t, 10, false, 0.85); r.addSpacer(); txt(r, nbf(v) + evo(v, pv), 10, true); };
-  l("Appels", f.m.a, f.p && f.p.a); l("Itinéraires", f.m.it, f.p && f.p.it); l("Site web", f.m.s, f.p && f.p.s);
+  l("Site web", f.m.s, f.p && f.p.s); l("Appels", f.m.a, f.p && f.p.a); l("Itinéraires", f.m.it, f.p && f.p.it);
   w.addSpacer();
   if (f.enc) txt(w, capi(f.nomEnc) + " en cours : " + nbf(f.enc.i), 9, false, 0.8); else if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
 }
@@ -589,7 +589,7 @@ function ficheMoyen(w, f, frais) {
   const g2 = ligne.addStack(); g2.layoutVertically();
   const info = (l, v, pv) => { const r = g2.addStack(); r.centerAlignContent(); txt(r, l, 11, false, 0.85); r.addSpacer(6); const c = r.addStack(); c.size = new Size(32, 0); c.addSpacer(); txt(c, nbf(v), 14, true); const e = r.addStack(); e.size = new Size(50, 0); e.addSpacer(); txt(e, evo(v, pv).trim() || " ", 10, true, 0.85); g2.addSpacer(5); };
   g2.addSpacer(2);
-  info("Appels", f.m.a, f.p && f.p.a); info("Itinéraires", f.m.it, f.p && f.p.it); info("Site web", f.m.s, f.p && f.p.s); info("Recherches", f.m.r, f.p && f.p.r);
+  info("Recherches", f.m.r, f.p && f.p.r); info("Site web", f.m.s, f.p && f.p.s); info("Appels", f.m.a, f.p && f.p.a); info("Itinéraires", f.m.it, f.p && f.p.it);
   w.addSpacer();
 }
 function ficheGrand(w, f, frais, xl) {
@@ -598,9 +598,9 @@ function ficheGrand(w, f, frais, xl) {
   if (!logo(h, 17)) txt(h, "FICHE GOOGLE", 12, true, 0.85); h.addSpacer(); txt(h, frais ? capi(f.nom) + " " + f.an + " · vs mois précédent" : "Hors connexion", 10, false, 0.75);
   w.addSpacer(8);
   const tw = (W - 16) / 3, p = f.p || {};
-  const r1 = w.addStack(); tuileV(r1, "Interactions", nbf(f.m.i), tw, evo(f.m.i, p.i).trim() || " "); r1.addSpacer(8); tuileV(r1, "Impressions", nbf(f.m.v), tw, evo(f.m.v, p.v).trim() || " "); r1.addSpacer(8); tuileV(r1, "Recherches", nbf(f.m.r), tw, evo(f.m.r, p.r).trim() || " ");
+  const r1 = w.addStack(); tuileV(r1, "Impressions", nbf(f.m.v), tw, evo(f.m.v, p.v).trim() || " "); r1.addSpacer(8); tuileV(r1, "Interactions", nbf(f.m.i), tw, evo(f.m.i, p.i).trim() || " "); r1.addSpacer(8); tuileV(r1, "Recherches", nbf(f.m.r), tw, evo(f.m.r, p.r).trim() || " ");
   w.addSpacer(8);
-  const r2 = w.addStack(); tuileV(r2, "Appels", nbf(f.m.a), tw, evo(f.m.a, p.a).trim() || " "); r2.addSpacer(8); tuileV(r2, "Itinéraires", nbf(f.m.it), tw, evo(f.m.it, p.it).trim() || " "); r2.addSpacer(8); tuileV(r2, "Site web", nbf(f.m.s), tw, evo(f.m.s, p.s).trim() || " ");
+  const r2 = w.addStack(); tuileV(r2, "Site web", nbf(f.m.s), tw, evo(f.m.s, p.s).trim() || " "); r2.addSpacer(8); tuileV(r2, "Appels", nbf(f.m.a), tw, evo(f.m.a, p.a).trim() || " "); r2.addSpacer(8); tuileV(r2, "Itinéraires", nbf(f.m.it), tw, evo(f.m.it, p.it).trim() || " ");
   w.addSpacer(8);
   titre(w, "Interactions par mois", "itinéraires · appels · site"); w.addSpacer(2);
   const hh = xl ? 120 : 66; w.addImage(histoFiche(f.pm, W, hh)).imageSize = new Size(W, hh);
