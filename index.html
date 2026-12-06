@@ -387,8 +387,8 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 .relck input{position:absolute;opacity:0;width:1px;height:1px}.relck .bx{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transition:background .15s,border-color .15s}
 .relck.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);color:var(--blue)}.relck.on .bx{background:var(--blue);border-color:var(--blue)}.relck:has(input:focus-visible){outline:2px solid var(--or);outline-offset:2px}
 .relok{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:8px;padding:4px 9px;margin:2px 0 4px}
-.tx{gap:10px}.fun{display:flex;align-items:stretch;gap:4px}.fst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.fst .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fst b{font-size:20px;font-weight:800}.fst small{font-size:12px;font-weight:700;color:var(--ord)}
-.far{align-self:flex-start;margin-top:22px;color:var(--mut);font-size:18px}.fbar{display:block;height:5px;border-radius:3px;background:var(--dayb);margin-top:4px;overflow:hidden}.fbar>i{display:block;height:100%;background:var(--or);border-radius:3px}
+.tx{gap:7px}.fun{display:flex;align-items:stretch;gap:4px}.fst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.fst .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fst .fv{display:flex;align-items:baseline;gap:6px;white-space:nowrap}.fst b{font-size:19px;font-weight:800}.fst small{font-size:12px;font-weight:700;color:var(--ord)}
+.far{align-self:flex-start;margin-top:17px;color:var(--mut);font-size:18px}.fbar{display:block;height:5px;border-radius:3px;background:var(--dayb);margin-top:4px;overflow:hidden}.fbar>i{display:block;height:100%;background:var(--or);border-radius:3px}
 .rbox{gap:8px;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent)}.rq{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}.rqh{display:flex;flex-direction:column}.rqa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .carte .tuile-sombre{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}.carte{height:360px;border-radius:12px;overflow:hidden;background:var(--dayb);z-index:0}.carte .leaflet-popup-content{font:14px/1.4 inherit;margin:10px 12px}
 .avrep{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px;border-radius:12px;background:var(--soft)}.avrep textarea{min-height:190px;font:400 14.5px/1.45 inherit;font-family:inherit;text-align:left;padding:10px 12px}.avrep .inp{text-align:left}
@@ -670,7 +670,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v152'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v153'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2925,11 +2925,10 @@ function vCalls() {
     </section>` : '';
   const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
   const T = A ? null : tauxAppels(CALLS.rows, LIENS);
-  const tauxBox = T && T.N ? `<section class="card tx"><div class="row"><b>📈 Taux de transformation</b><span class="sub">${plur(T.N, 'fiche')}</span></div>
-      <div class="fun">${[['Fiches', T.N, null], ['Mails d’avis', T.M, pc(T.M, T.N)], ['Avis reçus', T.A, pc(T.A, T.M)]].map(([l, n, p], i) => `<div class="fst"><span class="lab">${l}</span><b>${n}</b>${p !== null ? `<small>${p} %</small>` : '<small>&nbsp;</small>'}<i class="fbar"><i style="width:${pc(n, T.N)}%"></i></i></div>`).join('<span class="far" aria-hidden="true">›</span>')}</div>
-      <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` · <b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail` : ''}.${T.med !== null ? ` L’avis arrive en général <b>${plur(T.med, 'jour')}</b> après l’intervention.` : ''}</span>
-      ${T.J && T.nJ ? `<span class="sub">Clients joints au téléphone : <b>${pc(T.J, T.N)} %</b>. Parmi eux, <b>${pc(T.avJ, T.J)} %</b> laissent un avis, contre ${pc(T.avNJ, T.nJ)} % quand on tombe sur le répondeur ou qu’ils ne répondent pas.</span>` : ''}
-      ${T.R >= 3 ? `<span class="sub">Après relance : <b>${T.avR} avis sur ${T.R}</b> (${pc(T.avR, T.R)} %) · sans relance : ${T.avS} sur ${T.S} (${pc(T.avS, T.S)} %).</span>` : T.R ? `<span class="sub">Effet des relances : visible dès 3 clients relancés (${T.R} pour l’instant).</span>` : ''}
+  const tauxBox = T && T.N ? `<section class="card tx"><div class="row"><b>📈 Taux de transformation</b></div>
+      <div class="fun">${[['Fiches', T.N, null], ['Mails d’avis', T.M, pc(T.M, T.N)], ['Avis reçus', T.A, pc(T.A, T.M)]].map(([l, n, p], i) => `<div class="fst"><span class="lab">${l}</span><div class="fv"><b>${n}</b>${p !== null ? `<small>${p} %</small>` : ''}</div><i class="fbar"><i style="width:${pc(n, T.N)}%"></i></i></div>`).join('<span class="far" aria-hidden="true">›</span>')}</div>
+      <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` (<b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail)` : ''}${T.med !== null ? `, en général <b>${plur(T.med, 'jour')}</b> après l’intervention` : ''}.</span>
+      ${(T.J && T.nJ) || T.R ? `<span class="sub">${T.J && T.nJ ? `Joints au téléphone (${pc(T.J, T.N)} %) : <b>${pc(T.avJ, T.J)} %</b> d’avis, contre ${pc(T.avNJ, T.nJ)} % sinon` : ''}${T.J && T.nJ && T.R ? ' · ' : ''}${T.R >= 3 ? `après relance : <b>${T.avR} avis sur ${T.R}</b> (${pc(T.avR, T.R)} %), contre ${pc(T.avS, T.S)} % sans` : T.R ? `relances : visible dès 3 (${T.R} pour l’instant)` : ''}.</span>` : ''}
     </section>` : '';
   const RQ = A ? [] : aRelancer(CALLS.rows);
   const relBox = RQ.length ? `<section class="card rbox"><div class="row"><b>📨 À relancer aujourd’hui · ${RQ.length}</b><button class="tlink" data-rqtog>${CALLS.rqOuv ? 'Réduire' : 'Voir'}</button></div>
