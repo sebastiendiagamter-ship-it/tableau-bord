@@ -571,7 +571,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v103'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v104'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1870,6 +1870,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('a[href^="tel:"]')) jrn('Action', 'Appelle ' + nom);
   else if (e.target.closest('a[href^="mailto:"]')) jrn('Action', 'Écrit un e-mail à ' + nom);
   else if (e.target.closest('[data-mavis]')) jrn('Action', 'Prépare le mail de demande d’avis pour ' + nom);
+  else if (e.target.closest('[data-mrel]')) jrn('Action', 'Prépare le mail de relance pour ' + nom);
 }, true);
 document.addEventListener('visibilitychange', () => {
   if (!estMarie()) return;
@@ -1938,6 +1939,21 @@ function mailAvis(x, civ) { // texte du mail : version avec lien cliquable (copi
   const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => t === '@@LIEN@@' ? `Cela ne prend qu’une minute : 👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a>` : h(t)).join('<br><br>') + '</div>';
   const texte = P.map((t) => t === '@@LIEN@@' ? 'Cela ne prend qu’une minute : 👉 Je donne mon avis : ' + AVIS_G : t).join('\r\n\r\n');
   const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Merci pour votre confiance – Diagamter Bordeaux-Nord');
+  return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
+}
+function mailRelance(x, civ) { // mail de relance pour l'avis Google (même principe : texte mis en forme copié + version simple)
+  const n = nomFamille(x.nom), sal = 'Bonjour ' + civ + (n ? ' ' + n : '') + ',';
+  const P = [sal, 'Je me permets de vous écrire à la suite du courriel que Marie vous a adressé récemment. Je sais à quel point nos boîtes de réception peuvent être bien remplies !',
+    'Je tenais simplement à m’assurer que tout était clair pour vous suite à notre intervention. Comme vous le savez, la dimension humaine est au cœur de notre métier. Pour une équipe de proximité comme la nôtre, qui intervient sur Bordeaux et toute la Gironde, les retours de nos clients sont notre plus belle vitrine.',
+    'Si notre accompagnement vous a donné entière satisfaction, auriez-vous une toute petite minute pour nous laisser un mot sur Google ?\n@@LIEN@@',
+    'C’est un geste très rapide pour vous, mais qui fait une énorme différence pour nous aider à rassurer nos futurs clients.',
+    'Bien entendu, si vous avez la moindre question concernant votre dossier de diagnostic, nous restons à votre entière disposition.',
+    'Un grand merci par avance pour votre temps !', 'Bien à vous,'];
+  const h = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lienH = `👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a>`, lienT = '👉 Je donne mon avis : ' + AVIS_G;
+  const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => h(t).replace('\n@@LIEN@@', '<br>' + lienH)).join('<br><br>') + '</div>';
+  const texte = P.map((t) => t.replace('\n@@LIEN@@', '\r\n' + lienT)).join('\r\n\r\n');
+  const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Juste une petite minute pour nous ?');
   return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
 }
 function pill(label, v) {
@@ -2120,7 +2136,7 @@ function vCalls() {
     E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mail' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mavis="${esc(c)}" href="${esc(mailAvis(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>', choix('avis', d)));
     if (avisOuvert) E.push(etape(++i, st !== null, 'Le client a-t-il laissé un avis ?', st === null ? 'Choisis le site, puis touche le nombre d’étoiles' : '', `<div class="chs">${PLATS.map((p) => `<button type="button" class="cho sm${pf === p && (st !== null || d.plat) ? ' on mid' : ''}" data-plat="${p}">${p}</button>`).join('')}</div>
       <div class="strs" role="radiogroup" aria-label="Nombre d’étoiles">${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" aria-checked="${st === k}" aria-label="${k} étoile${k > 1 ? 's' : ''}" class="${st !== null && k <= st ? 'on' : ''}" data-star="${st === k ? 0 : k}">★</button>`).join('')}${st !== null ? `<span class="sub">${st}/5 sur ${pf}</span>` : ''}</div>${st !== null && stars(x.com) !== null ? blocAvisLie(x, LIENS) : ''}`));
-    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', '', choix('relance', d)));
+    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', up(d.relance) === 'OUI' ? (x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mrel' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail de relance pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mrel="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>') : '', choix('relance', d)));
     E.push(etape(++i, !!note, 'Une remarque ?', 'Facultatif', `<textarea class="inp txt" id="ccom" rows="2" maxlength="300" placeholder="Ce que le client a dit, quand le rappeler…">${esc(note)}</textarea>`));
     const nx = CALLS.next;
     return `${E.join('')}
@@ -2202,6 +2218,15 @@ function bindCalls(v) {
   v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); CALLS.msg = null; render(); });
   v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); CALLS.msg = null; render(); });
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
+  v.querySelectorAll('[data-mrel]').forEach((a) => a.addEventListener('click', (ev) => { // mail de relance : même fonctionnement que la demande d'avis
+    const x = CALLS.rows.find((y) => y.r === CALLS.open); if (!x) return;
+    const m = mailRelance(x, a.dataset.mrel), ouvre = (u) => { location.href = u; };
+    if (navigator.clipboard && window.ClipboardItem) {
+      ev.preventDefault();
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([m.html], { type: 'text/html' }), 'text/plain': new Blob([m.texte], { type: 'text/plain' }) })])
+        .then(() => { CALLS.msg = { c: 'mrel', t: '📋 Relance copiée avec le lien « Je donne mon avis » : dans le mail, appuie dans le corps du message puis sur « Coller ».' }; render(); ouvre(m.vide); }, () => ouvre(m.complet));
+    }
+  }));
   v.querySelectorAll('[data-mavis]').forEach((a) => a.addEventListener('click', (ev) => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft; if (!x) return;
     const m = mailAvis(x, a.dataset.mavis), ouvre = (u) => { location.href = u; };
