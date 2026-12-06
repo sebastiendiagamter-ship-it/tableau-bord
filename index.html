@@ -603,6 +603,8 @@ function loadKey() { try { return JSON.parse(localStorage.getItem(KEY_STORE) || 
 const FID_STORE = 'tb-fid', FIDM = { busy: false, msg: null };
 const b64u = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fidRand = (n) => crypto.getRandomValues(new Uint8Array(n));
+const fidId = () => { const f = fidLocal(); if (!f || !f.id) return null; try { const b = atob(f.id.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((f.id.length + 3) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); } catch (e) { return null; } };
+const fidCible = () => { const id = fidId(); return id ? { allowCredentials: [{ type: 'public-key', id, transports: ['internal', 'hybrid'] }] } : {}; }; // la clé de cet appareil : iOS passe directement à Face ID, sans liste de comptes
 function fidLocal() { try { return JSON.parse(localStorage.getItem(FID_STORE) || 'null'); } catch (e) { return null; } }
 function fidDispo() { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
 function fidErreur(e) {
@@ -629,7 +631,7 @@ async function fidActiver() {
   try { localStorage.setItem(FID_STORE, JSON.stringify({ id: b64u(cred.rawId), at: new Date().toISOString() })); } catch (e) {}
 }
 async function fidConnexion() {
-  const as = await navigator.credentials.get({ publicKey: { challenge: fidRand(32), rpId: location.hostname, userVerification: 'required', extensions: { largeBlob: { read: true } }, timeout: 120000 } });
+  const as = await navigator.credentials.get({ publicKey: Object.assign({ challenge: fidRand(32), rpId: location.hostname, userVerification: 'required', extensions: { largeBlob: { read: true } }, timeout: 120000 }, fidCible()) });
   const ex = as.getClientExtensionResults ? as.getClientExtensionResults() : {};
   if (!ex.largeBlob || !ex.largeBlob.blob) throw new Error('Aucune clé trouvée dans ce passkey : connecte-toi avec ton code, puis réactive Face ID dans Réglages.');
   const c = JSON.parse(new TextDecoder().decode(ex.largeBlob.blob));
@@ -656,7 +658,7 @@ async function fidDeverrouiller(auto) { // auto : lancé tout seul à l'ouvertur
   const b = document.getElementById('fidunlock'), err = document.getElementById('fiderr'); err.textContent = ''; b.disabled = true; b.textContent = 'Face ID…';
   try {
     if (D) { // retour dans l'appli : les chiffres sont déjà là, Face ID confirme simplement que c'est toi
-      await navigator.credentials.get({ publicKey: { challenge: fidRand(32), rpId: location.hostname, userVerification: 'required', timeout: 120000 } });
+      await navigator.credentials.get({ publicKey: Object.assign({ challenge: fidRand(32), rpId: location.hostname, userVerification: 'required', timeout: 120000 }, fidCible()) });
       document.documentElement.classList.remove('fidlock');
     } else { await fidConnexion(); document.documentElement.classList.remove('fidlock'); }
   } catch (e) { if (!auto || (e && e.name !== 'NotAllowedError')) err.textContent = fidErreur(e) + ' Touche le bouton pour réessayer.'; }
@@ -700,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v173'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v174'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
