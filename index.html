@@ -85,7 +85,7 @@ header.top img{height:30px;width:auto;max-width:52%;object-fit:contain;object-po
 main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}
 .hero{border-radius:20px;padding:18px;gap:12px;border-top:6px solid var(--or)}
-.hero.cmp{padding:14px 16px;gap:8px}.hero.cmp .big{font-size:36px}.hero.cmp .pace{padding:7px 11px}.hland{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:var(--mut);padding-top:2px}.hland b{color:var(--ink);font-size:15px;white-space:nowrap}.hland small{font-size:12.5px;font-weight:700}
+.hero.cmp{padding:12px 16px;gap:7px}.grid2.cmp{gap:10px}.grid2.cmp .card{padding:10px 13px;gap:1px}.grid2.cmp .val{font-size:19px}.grid2.cmp .sub{font-size:12px;line-height:1.3}.hero.cmp .big{font-size:36px}.hero.cmp .pace{padding:7px 11px}.hland{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:var(--mut);padding-top:2px}.hland b{color:var(--ink);font-size:15px;white-space:nowrap}.hland small{font-size:12.5px;font-weight:700}
 .mhead.cmp .nav-btn{width:36px;height:36px}.mhead.cmp .mtitle b{font-size:18px}.mhead.cmp .mtitle .sub{font-size:12px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .big{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--or)}
@@ -665,7 +665,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v136'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v137'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1067,7 +1067,7 @@ function compare(k) {
   const td = nowParts().d - 1; // jours terminés
   if (td >= 1 && hasDays(p)) {
     const cur = daySum(m, td), pr = daySum(p, td);
-    return { evol: pr ? Math.round((cur / pr - 1) * 100) : null, sub: `${eur(cur, 0)} vs ${eur(pr, 0)} au ${td === 1 ? '1er' : td} ${MOIS[mo - 1]}`, note: 'à date égale' };
+    return { cur, pr, evol: pr ? Math.round((cur / pr - 1) * 100) : null, sub: `${eur(cur, 0)} vs ${eur(pr, 0)} au ${td === 1 ? '1er' : td} ${MOIS[mo - 1]}`, note: 'à date égale' };
   }
   return { evol: null, sub: prevFull ? 'tout ' + MOIS[mo - 1] + ' ' + (y - 1) + '\u00a0: ' + eur(prevFull, 0) : 'pas de donnée', note: 'mois en cours' };
 }
@@ -1100,7 +1100,7 @@ function vHome() {
     const rest = m.obj - m.ca;
     if (st === 'current') {
       const wd = workDaysAfter(y, mo, nowParts().d);
-      pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à trouver</b><span>${nw(`${wd} jour${wd > 1 ? 's' : ''} ouvré${wd > 1 ? 's' : ''} après aujourd’hui`)}${wd ? ' · ' + nw(`≈ ${eur(rest / wd, 0)} par jour`) : ''}</span></div>`
+      pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à trouver</b><span>${nw(`${wd} jour${wd > 1 ? 's' : ''} ouvré${wd > 1 ? 's' : ''} restant${wd > 1 ? 's' : ''}`)}${wd ? ' · ' + nw(`≈ ${eur(rest / wd, 0)}/jour`) : ''}</span></div>`
         : `<div class="pace ok"><b>Objectif atteint</b><span>+ ${eur(-rest, 0)} au-dessus</span></div>`;
     } else if (st === 'future') pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à planifier</b><span>${m.nb ? plur(m.nb, 'dossier') + ' déjà au planning' : 'Aucun dossier au planning'}</span></div>` : `<div class="pace ok"><b>Objectif déjà couvert</b><span>par le planning</span></div>`;
     else pace = `<div class="pace ${rest <= 0 ? 'ok' : 'ko'}"><b>${rest <= 0 ? 'Objectif dépassé' : 'Objectif manqué'}</b><span>${rest <= 0 ? '+' : '−'} ${eur(Math.abs(rest), 0)}</span></div>`;
@@ -1118,11 +1118,11 @@ function vHome() {
       ${m.obj ? `<div class="bar"><div style="width:${Math.min(pct, 100).toFixed(1)}%"></div></div>
       <div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}${st === 'current' ? heroLand() : ''}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
     </section>
-    <div class="grid2">
+    <div class="grid2${st === 'current' ? ' cmp' : ''}">
       <section class="card"><span class="lab">Réalisé</span><span class="val">${eur(m.real)}</span><span class="sub">${plur(m.realNb, 'dossier')}</span></section>
       <section class="card"><span class="lab">À venir</span><span class="val">${eur(m.ca - m.real)}</span><span class="sub">${plur(m.nb - m.realNb, 'dossier')}</span></section>
       <section class="card"><span class="lab">Prix moyen</span><span class="val">${m.nb ? eur(m.ca / m.nb) : '—'}</span><span class="sub">${plur(m.nb, 'dossier')}</span></section>
-      <section class="card"><span class="lab">vs année précédente</span><span class="val" style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</span><span class="sub">${cmp.note ? cmp.note.replace(/^./, (c) => c.toUpperCase()) + '<br>' : ''}${cmp.sub}</span></section>
+      <section class="card"><span class="lab">vs année précédente</span><span class="val" style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</span><span class="sub">${st === 'current' && cmp.cur != null ? `${nw(eur(cmp.cur, 0) + ' vs ' + eur(cmp.pr, 0))} ${nw('à date égale')}` : (cmp.note ? cmp.note.replace(/^./, (c) => c.toUpperCase()) + '<br>' : '') + cmp.sub}</span></section>
     </div>
     ${st === 'current' ? landCard() + simCarte() : ''}
     ${yearCard(k)}
