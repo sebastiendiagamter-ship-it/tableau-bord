@@ -115,6 +115,9 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .wk small{font-size:9px;font-weight:600}
 .day.today{box-shadow:inset 0 0 0 2.5px var(--or)}
 .gauge{display:block;width:100%;max-width:250px;margin:0 auto}.gauge .gv{font-size:36px;font-weight:800;fill:var(--ink)}.gauge .gs{font-size:20px;font-weight:700;fill:var(--mut)}.gauge .gl{font-size:12.5px;fill:var(--mut)}
+.meteo{gap:10px}.meteo .mt{display:flex;align-items:center;gap:12px}.meteo .mi{font-size:40px;line-height:1}.meteo .mt b{display:block;font-size:16px}.meteo .mf{display:flex;flex-wrap:wrap;gap:6px}.meteo .mc{font-size:12.5px;line-height:1.3;padding:5px 10px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:600}.meteo .mc.ok{background:var(--okbg);color:var(--okink)}.meteo .mc.ko{background:var(--kobg);color:var(--bad)}.meteo .mc[data-go]{cursor:pointer}
+.sim .simh{display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}.sim .simh b{font-size:15px}.sim .simr{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px}.sim .simr b{color:var(--ord);font-variant-numeric:tabular-nums}.sim input[type=range]{width:100%;accent-color:var(--or);margin:0;height:28px}
+.simt{display:flex;flex-direction:column}.simt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.simt .r{text-align:right;white-space:nowrap}.simt .r b{font-size:16px;font-variant-numeric:tabular-nums}.simt .r small{font-size:12.5px}
 .pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pace span{color:var(--mut);font-size:12px}
 .pace.ok{background:var(--okbg)}.pace.ok b{color:var(--okink)}
@@ -606,7 +609,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v130'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v131'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -915,7 +918,7 @@ function render() {
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
-  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; if (b.dataset.sv2) SEO.vue = b.dataset.sv2; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
   v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; state.cm = null; render(); });
@@ -932,6 +935,7 @@ function render() {
   if (state.tab === 'calls') bindCalls(v);
   if (state.tab === 'curves') carteInit(v);
   if (state.tab === 'seo') bindSeo(v);
+  if (state.tab === 'home') bindSim(v);
   if (fid) { const n = document.getElementById(fid); if (n && document.activeElement !== n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(fpos[0], fpos[1]); } catch (e) {} } }
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   v.querySelectorAll('[data-tpgo]').forEach((b) => b.onclick = () => { state.tab = 'set'; state.setPage = 'google'; render(); window.scrollTo(0, 0); });
@@ -1043,6 +1047,7 @@ function vHome() {
   const sub = k === cur ? '<span class="sub">Mois en cours</span>' : keys.includes(cur) ? `<button class="tlink" data-month="${cur}">Revenir à ${MOIS[+cur.slice(5) - 1]}</button>` : '';
   return `<main data-swipe="home">
     ${navHead('data-month', keys, k, label(k), sub)}
+    ${k === cur ? meteoCarte() : ''}
     ${tickerAccueil()}
     ${tpRappel()}
     <section class="card hero">
@@ -1052,7 +1057,7 @@ function vHome() {
       ${m.obj ? `<div class="bar"><div style="width:${Math.min(pct, 100).toFixed(1)}%"></div></div>
       <div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
     </section>
-    ${st === 'current' ? landCard() : ''}
+    ${st === 'current' ? landCard() + simCarte() : ''}
     <div class="grid2">
       <section class="card"><span class="lab">Réalisé</span><span class="val">${eur(m.real)}</span><span class="sub">${plur(m.realNb, 'dossier')}</span></section>
       <section class="card"><span class="lab">À venir</span><span class="val">${eur(m.ca - m.real)}</span><span class="sub">${plur(m.nb - m.realNb, 'dossier')}</span></section>
@@ -1085,6 +1090,85 @@ function landing() {
     else if (mo > n.m) year += Math.max(x ? x.ca : 0, base * c(mo) * workDaysAfter(n.y, mo, 0));
   }
   return { month, year, real: m.real, planned, flow, left, used, objM: m.obj, objY };
+}
+// ---- Météo de l'activité (accueil) : CA projeté vs objectif, objectif d'avis, avis sans réponse, mots clés en 1re page ----
+function meteo() {
+  const f = []; let sc = 0;
+  const L = landing();
+  if (L && L.objM) {
+    const r = L.month / L.objM, p = Math.round(r * 100);
+    if (r >= 1) { sc += 2; f.push({ ok: 1, t: `CA en route pour ${p} % de l’objectif` }); }
+    else if (r >= 0.9) { sc += 1; f.push({ ok: 1, t: `CA proche de l’objectif (${p} %)` }); }
+    else if (r >= 0.75) f.push({ ok: 0, t: `CA à ${p} % de l’objectif à ce rythme` });
+    else { sc -= 2; f.push({ ok: -1, t: `CA à ${p} % de l’objectif à ce rythme` }); }
+  }
+  const oa = objAvis();
+  if (oa) {
+    if (oa.fait >= oa.obj) { sc += 2; f.push({ ok: 1, t: `objectif d’avis atteint (${oa.fait}/${oa.obj})`, go: 'avis' }); }
+    else if (oa.fait >= Math.floor(oa.obj * oa.jour / oa.nbJ)) { sc += 1; f.push({ ok: 1, t: `avis dans le rythme (${oa.fait}/${oa.obj})`, go: 'avis' }); }
+    else { sc -= 1; f.push({ ok: -1, t: `avis en retard (${oa.fait}/${oa.obj})`, go: 'avis' }); }
+  }
+  const okR = new Set(SEO.avisOk || []); let sr = 0;
+  [['g', SEO.avis], ['av', SEO.avisAV], ['tp', SEO.avisTP]].forEach(([k, d]) => ((d && d.l) || []).forEach((x) => { if (!x[2] && !okR.has(k + '|' + x[0] + '|' + x[3])) sr++; }));
+  if (sr) { sc -= 1; f.push({ ok: -1, t: `${sr} avis sans réponse`, go: 'avis' }); }
+  if (SEO.mots && SEO.hist) {
+    let a = 0, b = 0, n = 0; const p1 = (p) => p > 0 && p <= 10;
+    SEO.mots.forEach((k) => { const h = SEO.hist[k.id] || []; if (h.length < 2) return; n++; if (p1(h[h.length - 1][1])) a++; if (p1(h[h.length - 2][1])) b++; });
+    if (n && a > b) { sc += 1; f.push({ ok: 1, t: `${plur(a - b, 'mot clé')} de plus en 1re page`.replace('mot clés', 'mots clés'), go: 'mots' }); }
+    else if (n && a < b) { sc -= 1; f.push({ ok: -1, t: `${plur(b - a, 'mot clé')} sorti${b - a > 1 ? 's' : ''} de la 1re page`.replace('mot clés', 'mots clés'), go: 'mots' }); }
+  }
+  if (!f.length) return null;
+  const W = sc >= 4 ? ['☀️', 'Grand soleil'] : sc >= 2 ? ['🌤️', 'Beau temps'] : sc >= 0 ? ['⛅', 'Éclaircies'] : sc >= -2 ? ['🌧️', 'Averses'] : ['⛈️', 'Orage'];
+  return { ic: W[0], t: W[1], f: f.sort((x, y) => y.ok - x.ok), sc };
+}
+function meteoCarte() {
+  if (!D || D.role === 'assistant') return '';
+  const m = meteo(); if (!m) return '';
+  const n = nowParts();
+  return `<section class="card meteo"><div class="mt"><span class="mi" aria-hidden="true">${m.ic}</span><div><b>${m.t} sur ton activité</b><span class="sub">Ta météo du ${n.d === 1 ? '1er' : n.d} ${MOIS[n.m - 1]}</span></div></div>
+    <div class="mf">${m.f.map((x) => `<span class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}"${x.go ? ` data-go="seo" data-sv2="${x.go}"` : ''}>${x.ok > 0 ? '✓' : x.ok < 0 ? '!' : '•'} ${x.t}</span>`).join('')}</div></section>`;
+}
+// ---- Simulateur « et si… » : missions en plus par semaine et prix moyen, effet sur le mois, l'année et 12 mois ----
+const SIM = { open: false, plus: 0, prix: 0 };
+function simBase() {
+  const n = nowParts(), L = landing(); if (!L) return null;
+  let ca12 = 0, nb12 = 0, j12 = 0, mois = 0;
+  for (let i = 1; i <= 12; i++) { const d = new Date(n.y, n.m - 1 - i, 1), y = d.getFullYear(), mo = d.getMonth() + 1, m = D.months[`${y}-${pad2(mo)}`]; if (m && m.ca > 0 && m.nb) { ca12 += m.ca; nb12 += m.nb; j12 += workDaysAfter(y, mo, 0); mois++; } }
+  if (!nb12 || !j12) return null;
+  let joursAn = L.left, realAn = L.real; for (let mo = n.m + 1; mo <= 12; mo++) joursAn += workDaysAfter(n.y, mo, 0);
+  for (let mo = 1; mo < n.m; mo++) { const x = D.months[`${n.y}-${pad2(mo)}`]; realAn += x ? x.ca : 0; }
+  return { L, prix: ca12 / nb12, parJour: nb12 / j12, an12: ca12 * 12 / mois, nb12: nb12 * 12 / mois, j12: j12 * 12 / mois, joursAn, realAn, mois };
+}
+function simOut() {
+  const b = simBase(); if (!b) return '<span class="sub">Pas assez d’historique pour simuler (il faut au moins un mois terminé).</span>';
+  const n = nowParts(), L = b.L, sem = SIM.plus / 5, P = b.prix + SIM.prix;
+  const proj = (realise, total, jours) => { const nRest = Math.max(0, total - realise) / b.prix; return realise + Math.max(0, nRest + sem * jours) * P; };
+  const lignes = [
+    { l: `Fin ${MOIS[n.m - 1]}`, base: L.month, val: proj(L.real, L.month, L.left), obj: L.objM },
+    { l: `Fin ${n.y}`, base: L.year, val: proj(b.realAn, L.year, b.joursAn), obj: L.objY },
+    { l: 'Sur 12 mois', base: b.an12, val: Math.max(0, b.nb12 + sem * b.j12) * P, obj: L.objY, s: 'à ce rythme' },
+  ];
+  const d = (v, bs) => { const x = Math.round(v - bs); return x ? `<span style="color:${x > 0 ? 'var(--ok)' : 'var(--bad)'};font-weight:700">${x > 0 ? '+' : '−'}${eur(Math.abs(x), 0)}</span>` : '<span class="sub">=</span>'; };
+  const semBase = b.parJour * 5, besoin = L.objY ? L.objY / P / (b.j12 / 5) : null;
+  return `<div class="simt">${lignes.map((x) => `<div><span>${x.l}${x.s ? ' <small class="sub">' + x.s + '</small>' : ''}${x.obj ? `<small class="sub" style="display:block">${Math.round(x.val / x.obj * 100)} % de l’objectif${x.l === 'Sur 12 mois' ? ' annuel' : ''}</small>` : ''}</span><span class="r"><b>≈ ${eur(x.val, 0)}</b><small style="display:block">${d(x.val, x.base)}</small></span></div>`).join('')}</div>
+    <span class="sub">Aujourd’hui\u00a0: ${nw('≈ ' + fnum(semBase, 1) + ' missions par semaine')} à ${nw(eur(b.prix, 0) + ' en moyenne')} (${b.mois} dernier${b.mois > 1 ? 's' : ''} mois terminé${b.mois > 1 ? 's' : ''}).${SIM.plus || SIM.prix ? ` Simulation\u00a0: ${nw(fnum(Math.max(0, semBase + SIM.plus), 1) + ' missions par semaine')} à ${nw(eur(P, 0))}.` : ''}${besoin ? ` Pour ${nw(eur(L.objY, 0) + ' sur 12 mois')}, il faudrait ${nw('≈ ' + fnum(besoin, 1) + ' missions par semaine')} à ce prix.` : ''}</span>`;
+}
+function simCarte() {
+  if (!D || D.role === 'assistant' || !landing()) return '';
+  const sg = (v, u) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + u;
+  return `<section class="card sim noswipe" style="gap:10px"><button class="simh" data-simt aria-expanded="${SIM.open}"><b>🔮 Et si… ?</b><span class="sub">${SIM.open ? 'Fermer ▴' : 'Simuler ▾'}</span></button>
+    ${SIM.open ? `<label class="simr" for="sim1"><span>Missions en plus par semaine</span><b id="simv1">${sg(SIM.plus, '')}</b></label><input type="range" id="sim1" min="-3" max="5" step="1" value="${SIM.plus}" aria-label="Missions en plus par semaine">
+    <label class="simr" for="sim2"><span>Prix moyen par mission</span><b id="simv2">${sg(SIM.prix, ' €')}</b></label><input type="range" id="sim2" min="-50" max="100" step="5" value="${SIM.prix}" aria-label="Variation du prix moyen">
+    <div id="simout" style="display:flex;flex-direction:column;gap:8px">${simOut()}</div>
+    ${SIM.plus || SIM.prix ? '<button class="tlink" data-simz style="align-self:center">Remettre à zéro</button>' : ''}` : '<span class="sub">Bouge deux curseurs (missions par semaine, prix moyen) et vois l’effet sur ton mois, ton année et tes 12 prochains mois.</span>'}</section>`;
+}
+function bindSim(v) {
+  const t = v.querySelector('[data-simt]'); if (t) t.onclick = () => { SIM.open = !SIM.open; render(); };
+  const z = v.querySelector('[data-simz]'); if (z) z.onclick = () => { SIM.plus = 0; SIM.prix = 0; render(); };
+  const maj = () => { const sg = (x, u) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x) + u; const a = v.querySelector('#simv1'), b = v.querySelector('#simv2'), o = v.querySelector('#simout'); if (a) a.textContent = sg(SIM.plus, ''); if (b) b.textContent = sg(SIM.prix, ' €'); if (o) o.innerHTML = simOut(); };
+  const r1 = v.querySelector('#sim1'), r2 = v.querySelector('#sim2');
+  if (r1) { r1.oninput = () => { SIM.plus = +r1.value; maj(); }; r1.onchange = () => render(); }
+  if (r2) { r2.oninput = () => { SIM.prix = +r2.value; maj(); }; r2.onchange = () => render(); }
 }
 function landCard() {
   const L = landing(); if (!L) return '';
@@ -1345,7 +1429,7 @@ function calSwipe(v) {
   const el = v.querySelector('[data-swipe]'); if (!el) return;
   const mode = el.dataset.swipe;
   let sx = null, sy = null;
-  el.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchstart', (e) => { if (e.target.closest && e.target.closest('input[type=range],.noswipe')) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchend', (e) => {
     if (sx === null) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
