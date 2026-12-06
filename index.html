@@ -604,7 +604,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v120'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v121'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1843,7 +1843,7 @@ function bdBloc() {
     </section>`;
   return `<section class="card" style="gap:8px">
       <div class="row"><b style="font-size:15px">Classement complet (Bright Data)</b><span class="pl ok">Actif</span></div>
-      <span class="sub">Chaque lundi vers 7 h, pages 1 à 5, depuis Bordeaux, avec un e-mail récapitulatif. Ce mois-ci : ${a.bdN || 0} / 5 000 recherches gratuites. Les avis Google sont relus en même temps par SerpApi.</span>
+      <span class="sub">Chaque lundi vers 5 h, pages 1 à 5, depuis Bordeaux ; les résultats sont dans ton récap du lundi à 7 h. Ce mois-ci : ${a.bdN || 0} / 5 000 recherches gratuites. Les avis Google sont relus en même temps par SerpApi.</span>
       <div class="row" style="gap:8px;justify-content:flex-start"><button class="tlink" data-bd-edit>Changer la clé</button><button class="tlink" data-bd-off style="color:var(--bad)">Désactiver</button></div>
       ${msg}
     </section>`;
@@ -1873,7 +1873,7 @@ function seoAutoBlocSerp() {
   const dern = a.dernier ? fdate(a.dernier, false) + (a.nb ? ' · ' + plur(a.nb, 'mot') + ' clé' + (a.nb > 1 ? 's' : '') : '') : 'pas encore fait';
   return `<section class="card" style="gap:8px">
       <div class="row"><b style="font-size:15px">Relevé automatique</b><span class="pl ${a.actif ? 'ok' : 'ko'}">${a.actif ? 'Actif' : 'Arrêté'}</span></div>
-      <span class="sub">Chaque lundi vers 7 h, depuis Bordeaux, avec un e-mail récapitulatif. Dernier relevé : ${dern}. Ce mois-ci : ${a.n || 0} / 250 recherches gratuites.</span>
+      <span class="sub">Chaque lundi vers 5 h, depuis Bordeaux ; les résultats sont dans ton récap du lundi à 7 h. Dernier relevé : ${dern}. Ce mois-ci : ${a.n || 0} / 250 recherches gratuites.</span>
       ${a.err ? `<span class="msg ko">Dernier relevé incomplet : ${esc(a.err)}</span>` : ''}
       <div class="row" style="gap:8px;justify-content:flex-start"><button class="btn2 sm" data-serp-go ${SEO.serpBusy || (a.n || 0) > 200 ? 'disabled' : ''} style="width:auto;padding:0 16px">${SEO.serpBusy ? 'Relevé en cours… (1 min)' : 'Relever maintenant'}</button><button class="tlink" data-serp-edit>Changer la clé</button></div>
       ${msg}
@@ -2676,7 +2676,7 @@ function setSub(k) {
     if (tpDu()) return 'Trustpilot à mettre à jour';
     const a = SEO.auto; if (!a) { if (SEO.state !== 'err') loadSeo(); return 'Avis Google et positions des mots clés'; }
     if (!a.cle && !a.bd) return 'Relevé automatique à activer'; if (!a.actif) return 'Relevé automatique arrêté';
-    if (!a.lu) return a.bd ? 'Relevé chaque lundi vers 7 h' : 'Relevé chaque lundi';
+    if (!a.lu) return a.bd ? 'Relevé chaque lundi vers 5 h' : 'Relevé chaque lundi';
     const auj = a.lu.slice(0, 10) === nowParts().iso, h = a.lu.slice(11, 16).replace(':', ' h ');
     return (auj ? `Relevé aujourd’hui à ${h}` : 'Dernier relevé ' + fd(a.lu.slice(0, 10), false)) + (a.err ? ' · incomplet' : ' ✓');
   }
