@@ -120,7 +120,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .meteo{padding:7px 10px}.meteo .mi{font-size:18px;line-height:1}.meteo .mf{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.meteo .mf>b{font-size:13.5px;margin-right:3px}.meteo .mc{font-size:11.5px;line-height:1.3;padding:3px 8px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600}.meteo .mc.ok{background:var(--okbg);color:var(--okink)}.meteo .mc.ko{background:var(--kobg);color:var(--bad)}.meteo .mc[data-go]{cursor:pointer}
 .sim .simh{display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}.sim .simh b{font-size:15px}.sim .simr{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px}.sim .simr b{color:var(--ord);font-variant-numeric:tabular-nums}.sim input[type=range]{width:100%;accent-color:var(--or);margin:0;height:28px}
 .simt{display:flex;flex-direction:column}.simt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.simt .r{text-align:right;white-space:nowrap}.simt .r b{font-size:16px;font-variant-numeric:tabular-nums}.simt .r small{font-size:12.5px}
-.sauts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.sauts button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;border-radius:14px;background:var(--card);color:var(--ord);font:inherit;font-size:11.5px;font-weight:700;padding:8px 4px 7px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}.sauts button:active{transform:scale(.96)}#s-courbes,#s-carte,#s-appo,#s-vel{scroll-margin-top:calc(env(safe-area-inset-top) + 86px)}.vel .vbars{display:flex;align-items:flex-end;gap:3px;height:104px;padding-top:4px}.vel .vb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.vel .vb i{display:block;width:100%;max-width:22px;background:var(--or);border-radius:4px 4px 1px 1px}.vel .vb small{font-size:9px;color:var(--mut);font-weight:700;white-space:nowrap}.vel .vb span{font-size:10px;color:var(--mut);font-weight:700}
+.sauts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.sauts button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;border-radius:14px;background:var(--card);color:var(--ord);font:inherit;font-size:11.5px;font-weight:700;padding:8px 4px 7px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}.sauts button:active{transform:scale(.96)}.sauts button.on{background:var(--ord);color:#fff;box-shadow:0 2px 8px rgba(224,98,20,.28)}#s-courbes,#s-carte,#s-appo,#s-vel{scroll-margin-top:calc(env(safe-area-inset-top) + 86px)}.vel .vbars{display:flex;align-items:flex-end;gap:3px;height:104px;padding-top:4px}.vel .vb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.vel .vb i{display:block;width:100%;max-width:22px;background:var(--or);border-radius:4px 4px 1px 1px}.vel .vb small{font-size:9px;color:var(--mut);font-weight:700;white-space:nowrap}.vel .vb span{font-size:10px;color:var(--mut);font-weight:700}
 .appo .prl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.appo .prr{font-size:12px;font-weight:800;color:var(--mut);text-align:center}.appo .prl b{font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.appo .prl i{display:block;height:5px;border-radius:3px;background:var(--line);margin:4px 0 3px;overflow:hidden}.appo .prl i u{display:block;height:100%;background:var(--or);border-radius:3px}.appo .prl .sub{font-size:11.5px}.appo .prv{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.appo .prz{display:flex;flex-direction:column;gap:4px;background:var(--kobg);border-radius:12px;padding:10px 12px}.appo .prz>b{color:var(--bad);font-size:14px}.appo .prze{display:flex;flex-direction:column;padding-top:4px;font-size:13.5px;font-weight:600}
 .pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pace span{color:var(--mut);font-size:12px}
@@ -667,7 +667,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v140'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v141'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1630,19 +1630,20 @@ function vCurves() {
       <div class="ckpi"><span class="lab">Objectif ${y}</span><b>${tObj ? (future ? eur(tObj, 0) : pcY + '\u00a0%') : '—'}</b>${tObj && !future ? `<span class="sub">de ${eur(tObj, 0)}</span>` : ''}</div>
     </div>`;
   const ysub = y === n.y ? '<span class="sub">Année en cours</span>' : years.includes(n.y) ? `<button class="tlink" data-year="${n.y}">Revenir à ${n.y}</button>` : '';
-  return `<main class="curves" data-swipe="curves">
-    ${navHead('data-year', years, y, String(y), ysub, true)}
-    ${sautsCA()}
-    <section class="card ch1" id="s-courbes" style="padding:14px 10px 10px;gap:8px">
+  const vue = caVue(), parAn = vue === 'courbes' || vue === 'carte';
+  return `<main class="curves vue-${vue}"${parAn ? ' data-swipe="curves"' : ''}>
+    ${sautsCA(vue)}
+    ${parAn ? navHead('data-year', years, y, String(y), ysub, true) : ''}
+    ${vue === 'courbes' ? `<section class="card ch1" id="s-courbes" style="padding:14px 10px 10px;gap:8px">
       ${kpis}
       <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
       ${sers}${anyPlan ? '<span class="hint">Orange estompé : missions à venir</span>' : ''}
     </section>
-    ${det}
-    ${villesHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y)}
-    ${apporteursCarte()}
-    ${velCarte()}
+    ${det}` : ''}
+    ${vue === 'carte' ? villesHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y) : ''}
+    ${vue === 'appo' ? apporteursCarte() : ''}
+    ${vue === 'vel' ? velCarte() : ''}
   </main>`;
 }
 
@@ -1705,7 +1706,7 @@ function fxSuivre(v, entree) {
 // Joue l'entrée quand on change d'onglet, de mois ou quand les chiffres arrivent (pas à chaque clic)
 function fxApres(v) {
   placerPill();
-  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year : state.tab === 'set' ? spEff() : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : ''].join('|');
+  const key = [state.tab, state.tab === 'home' ? state.month : state.tab === 'cal' ? state.calMonth : state.tab === 'curves' ? state.year + (state.caVue || '') : state.tab === 'set' ? spEff() : state.tab === 'seo' ? (SEO.guide ? 'g' + SEO.guide.i : SEO.mots ? 'ok' + SEO.vue + (SEO.vue === 'fiche' ? SEO.gm || '' : '') : '') : CALLS.rows ? 'ok' : ''].join('|');
   if (state.tab === 'home' && waiting()) { FX.key = null; return; } // l'entrée se jouera à l'arrivée des chiffres
   const entree = key !== FX.key; FX.key = key;
   if (fxReduit()) return;
@@ -2084,7 +2085,7 @@ async function importPR() {
   history.replaceState(history.state, '', location.pathname + location.search);
   if (!D || D.role === 'assistant') return;
   let d; try { d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch (e) { return; }
-  state.tab = 'curves'; PR.msg = { c: 'wait', t: 'Enregistrement des données DiagPilot…' }; render();
+  state.tab = 'curves'; state.caVue = 'appo'; PR.msg = { c: 'wait', t: 'Enregistrement des données DiagPilot…' }; render();
   try {
     const c = liveCfg(); if (!c) throw new Error('lien avec l’agenda absent');
     const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ k: c.key, prescr: d }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
@@ -2092,7 +2093,7 @@ async function importPR() {
     SEO.prescr = j.prescr; try { const x = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (x) { x.prescr = j.prescr; localStorage.setItem('tb-seo', JSON.stringify(x)); } } catch (e) {}
     PR.msg = { c: 'ok', t: '✓ DiagPilot mis à jour : ' + plur(j.prescr.l.length, 'apporteur') + ', ' + plur(j.prescr.l.reduce((a, x) => a + x[1].reduce((s, v) => s + v, 0), 0), 'commande') + (j.prescr.vel ? ' et ta vente en ligne' : '') + '.' };
   } catch (e) { PR.msg = { c: 'ko', t: 'Apporteurs non enregistrés : ' + e.message }; }
-  render(); window.scrollTo(0, document.body.scrollHeight);
+  render();
 }
 function prCalc() {
   const P = SEO.prescr; if (!P || !P.mois || !P.l) return null;
@@ -2139,12 +2140,19 @@ const SAUTS = [
   ['s-appo', 'Apporteurs', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.7 3 5.7"/>'],
   ['s-vel', 'En ligne', '<path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>'],
 ];
-function sautsCA() {
+// pages dans la page : une seule partie affichée à la fois (choix mémorisé sur l'appareil)
+const VUES = { 's-courbes': 'courbes', 's-carte': 'carte', 's-appo': 'appo', 's-vel': 'vel' };
+function caVue() {
+  let v = state.caVue; if (!v) { try { v = localStorage.getItem('tb-cavue'); } catch (e) {} }
+  if (!Object.values(VUES).includes(v) || (D.role === 'assistant' && (v === 'appo' || v === 'vel'))) v = 'courbes';
+  return (state.caVue = v);
+}
+function sautsCA(vue) {
   const ok = (id) => id !== 's-appo' && id !== 's-vel' || D.role !== 'assistant';
-  return `<nav class="sauts" aria-label="Aller à">${SAUTS.filter(([id]) => ok(id)).map(([id, l, p]) => `<button data-saut="${id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>`).join('')}</nav>`;
+  return `<nav class="sauts" role="tablist" aria-label="Pages de l’onglet CA">${SAUTS.filter(([id]) => ok(id)).map(([id, l, p]) => `<button role="tab" aria-selected="${VUES[id] === vue}" class="${VUES[id] === vue ? 'on' : ''}" data-saut="${id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>`).join('')}</nav>`;
 }
 function bindSauts(v) {
-  v.querySelectorAll('[data-saut]').forEach((b) => b.onclick = () => { const e = document.getElementById(b.dataset.saut); if (e) e.scrollIntoView({ behavior: fxReduit() ? 'auto' : 'smooth', block: 'start' }); });
+  v.querySelectorAll('[data-saut]').forEach((b) => b.onclick = () => { const x = VUES[b.dataset.saut]; if (x === state.caVue) return; state.caVue = x; try { localStorage.setItem('tb-cavue', x); } catch (e) {} render(); window.scrollTo(0, 0); });
 }
 // ---- Vente en ligne (DiagPilot › Vente en ligne, lue par le même favori que les apporteurs ; montants HT convertis en TTC) ----
 // vel.m : [mois, HT, commandes, position, bureaux classés, taux de transformation] ; vel.an : les mêmes chiffres sur 12 mois complets
