@@ -121,6 +121,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .sim .simh{display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}.sim .simh b{font-size:15px}.sim .simr{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px}.sim .simr b{color:var(--ord);font-variant-numeric:tabular-nums}.sim input[type=range]{width:100%;accent-color:var(--or);margin:0;height:28px}
 .simt{display:flex;flex-direction:column}.simt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.simt .r{text-align:right;white-space:nowrap}.simt .r b{font-size:16px;font-variant-numeric:tabular-nums}.simt .r small{font-size:12.5px}
 .sauts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.sauts button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;border-radius:14px;background:var(--card);color:var(--ord);font:inherit;font-size:11.5px;font-weight:700;padding:8px 4px 7px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}.sauts button:active{transform:scale(.96)}.sauts button.on{background:var(--ord);color:#fff;box-shadow:0 2px 8px rgba(224,98,20,.28)}#s-courbes,#s-carte,#s-appo,#s-vel{scroll-margin-top:calc(env(safe-area-inset-top) + 86px)}.vel .vbars{display:flex;align-items:flex-end;gap:3px;height:104px;padding-top:4px}.vel .vb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.vel .vb i{display:block;width:100%;max-width:22px;background:var(--or);border-radius:4px 4px 1px 1px}.vel .vb small{font-size:9px;color:var(--mut);font-weight:700;white-space:nowrap}.vel .vb span{font-size:10px;color:var(--mut);font-weight:700}
+.appo .prmois{display:grid;grid-template-columns:1fr 1fr;gap:8px}.appo .prmois label{display:flex;align-items:center;gap:6px;min-width:0}.appo .prmois select{flex:1;min-width:0;min-height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:0 8px}
 .appo .prl{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.appo .prr{font-size:12px;font-weight:800;color:var(--mut);text-align:center}.appo .prl b{font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.appo .prl i{display:block;height:5px;border-radius:3px;background:var(--line);margin:4px 0 3px;overflow:hidden}.appo .prl i u{display:block;height:100%;background:var(--or);border-radius:3px}.appo .prl .sub{font-size:11.5px}.appo .prv{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.appo .prz{display:flex;flex-direction:column;gap:4px;background:var(--kobg);border-radius:12px;padding:10px 12px}.appo .prz>b{color:var(--bad);font-size:14px}.appo .prze{display:flex;flex-direction:column;padding-top:4px;font-size:13.5px;font-weight:600}
 .pace{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
 .pace span{color:var(--mut);font-size:12px}
@@ -667,7 +668,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v141'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v142'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2098,16 +2099,22 @@ async function importPR() {
 function prCalc() {
   const P = SEO.prescr; if (!P || !P.mois || !P.l) return null;
   const n = P.mois.length, cur = nowParts().key, fin = P.mois[n - 1] === cur ? n - 1 : n; // le mois en cours est incomplet (données à J-15)
-  const deb = PR.per === 'tout' ? 0 : PR.per === 'an' ? Math.max(0, P.mois.findIndex((k) => k.startsWith(nowParts().y + '-'))) : Math.max(0, n - 12); // 12 derniers mois, mois en cours compris
+  let deb = PR.per === 'tout' ? 0 : PR.per === 'an' ? Math.max(0, P.mois.findIndex((k) => k.startsWith(nowParts().y + '-'))) : Math.max(0, n - 12), end = n; // 12 derniers mois, mois en cours compris
+  if (PR.per === 'mois') { // mois choisis : du … au … (bornes comprises)
+    const der = P.mois[fin - 1] || P.mois[n - 1];
+    if (!P.mois.includes(PR.du)) PR.du = der; if (!P.mois.includes(PR.au)) PR.au = der;
+    let a = P.mois.indexOf(PR.du), b = P.mois.indexOf(PR.au); if (a > b) [a, b] = [b, a];
+    deb = a; end = b + 1;
+  }
   const som = (a, i0, i1) => a.slice(i0, i1).reduce((s, v) => s + (+v || 0), 0);
   const l = P.l.map(([nom, vol, val]) => {
     let der = -1; vol.forEach((v, i) => { if (v > 0) der = i; });
     const vol12 = som(vol, Math.max(0, fin - 12), fin), actifs = vol.slice(Math.max(0, fin - 12), fin).filter((v) => v > 0).length;
     // endormi : apporteur régulier (au moins 3 commandes sur 2 mois différents en 12 mois) sans commande sur les 2 derniers mois complets
     const endormi = vol12 >= 3 && actifs >= 2 && der < fin - 2;
-    return { nom, nb: som(vol, deb, n), ca: som(val, deb, n), der, derK: der >= 0 ? P.mois[der] : null, vol12, endormi };
+    return { nom, nb: som(vol, deb, end), ca: som(val, deb, end), der, derK: der >= 0 ? P.mois[der] : null, vol12, endormi };
   }).filter((x) => x.nb || x.ca || x.endormi).sort((a, b) => b.ca - a.ca || b.nb - a.nb);
-  return { l, endormis: P.l.length ? l.filter((x) => x.endormi).sort((a, b) => b.vol12 - a.vol12) : [], tot: l.reduce((s, x) => s + x.ca, 0), totNb: l.reduce((s, x) => s + x.nb, 0), lu: P.lu, deb: P.mois[deb], fin: P.mois[n - 1] };
+  return { l, endormis: P.l.length ? l.filter((x) => x.endormi).sort((a, b) => b.vol12 - a.vol12) : [], tot: l.reduce((s, x) => s + x.ca, 0), totNb: l.reduce((s, x) => s + x.nb, 0), lu: P.lu, deb: P.mois[deb], fin: P.mois[end - 1] };
 }
 function apporteursCarte() {
   if (!D || D.role === 'assistant') return '';
@@ -2117,14 +2124,16 @@ function apporteursCarte() {
   const favori = prBouton();
   const aide = `<span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome. <b>Pour mettre à jour</b> (chaque semaine, DiagPilot se met à jour le dimanche) : ouvre <a href="https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs" target="_blank" rel="noopener">DiagPilot › Prescripteurs</a>, puis clique sur le favori. Ton mot de passe n’est enregistré nulle part.</span>`;
   if (!c) return `<section class="card" id="s-appo" style="gap:10px"><b style="font-size:15px">🤝 Tes apporteurs</b><span class="sub">Le classement de tes apporteurs (commandes et chiffre d’affaires TTC par prescripteur) vient de DiagPilot.</span>${favori}${aide}${msg}</section>`;
-  const per = `<div class="seg" role="radiogroup" aria-label="Période">${[['12', '12 mois'], ['an', String(nowParts().y)], ['tout', 'Tout']].map(([k, l]) => `<button role="radio" aria-checked="${PR.per === k}" class="${PR.per === k ? 'on' : ''}" data-prper="${k}">${l}</button>`).join('')}</div>`;
+  const P = SEO.prescr, opt = (sel) => P.mois.slice().reverse().map((k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${cap(MOIS[+k.slice(5, 7) - 1])} ${k.slice(0, 4)}</option>`).join('');
+  const choix = PR.per === 'mois' ? `<div class="prmois"><label><span class="sub">Du</span><select data-prdu aria-label="Premier mois">${opt(PR.du)}</select></label><label><span class="sub">au</span><select data-prau aria-label="Dernier mois">${opt(PR.au)}</select></label></div>` : '';
+  const per = `<div class="seg" role="radiogroup" aria-label="Période">${[['12', '12 mois'], ['an', String(nowParts().y)], ['tout', 'Tout'], ['mois', 'Mois…']].map(([k, l]) => `<button role="radio" aria-checked="${PR.per === k}" class="${PR.per === k ? 'on' : ''}" data-prper="${k}">${l}</button>`).join('')}</div>`;
   const lim = PR.all ? 200 : 10, max = Math.max(1, ...c.l.map((x) => x.ca));
   const ligne = (x, i) => `<div class="prl"><span class="prr">${i + 1}</span><div><b>${esc(x.nom)}</b><i><u style="width:${(x.ca / max * 100).toFixed(1)}%"></u></i><span class="sub">${plur(x.nb, 'commande')} · dernière : ${mk(x.derK)}</span></div><b class="prv">${eur(x.ca * TVA, 0)}</b></div>`;
   const endo = c.endormis.length ? `<div class="prz"><b>😴 ${c.endormis.length > 1 ? c.endormis.length + ' apporteurs endormis' : '1 apporteur endormi'}</b><span class="sub">${c.endormis.length > 1 ? 'Réguliers' : 'Régulier'} jusqu’ici, aucune commande depuis plus de 2 mois : un appel ou un passage s’impose.</span>${c.endormis.map((x) => `<div class="prze"><span>${esc(x.nom)}</span><span class="sub">${plur(x.vol12, 'commande')} en 12 mois · dernière : ${mk(x.derK)}</span></div>`).join('')}</div>` : '<span class="pace ok" style="padding:7px 11px"><b>✓ Aucun apporteur endormi</b></span>';
   return `<section class="card appo" id="s-appo" style="gap:10px">
       <div class="row"><b style="font-size:15px">🤝 Tes apporteurs</b><span class="sub">${plur(c.l.length, 'apporteur')}</span></div>
-      ${per}
-      <div class="row" style="font-size:13px;gap:8px"><span class="sub">${plur(c.totNb, 'commande')} · ${nw(mc(c.deb) + ' – ' + mc(c.fin))}</span><b style="white-space:nowrap">${eur(c.tot * TVA, 0)} TTC</b></div>
+      ${per}${choix}
+      <div class="row" style="font-size:13px;gap:8px"><span class="sub">${plur(c.totNb, 'commande')} · ${nw(c.deb === c.fin ? cap(MOIS[+c.deb.slice(5, 7) - 1]) + ' ' + c.deb.slice(0, 4) : mc(c.deb) + ' – ' + mc(c.fin))}</span><b style="white-space:nowrap">${eur(c.tot * TVA, 0)} TTC</b></div>
       ${c.l.slice(0, lim).map(ligne).join('')}
       ${c.l.length > lim ? `<button class="tlink" data-prall style="align-self:center">Voir les ${c.l.length} apporteurs</button>` : ''}
       ${endo}
@@ -2186,6 +2195,9 @@ function velCarte() {
 function bindPresc(v) {
   v.querySelectorAll('[data-prper]').forEach((b) => b.onclick = () => { PR.per = b.dataset.prper; render(); });
   const a = v.querySelector('[data-prall]'); if (a) a.onclick = () => { PR.all = true; render(); };
+  const du = v.querySelector('[data-prdu]'), au = v.querySelector('[data-prau]');
+  if (du) du.onchange = () => { PR.du = du.value; if (PR.au < PR.du) PR.au = PR.du; render(); };
+  if (au) au.onchange = () => { PR.au = au.value; if (PR.du > PR.au) PR.du = PR.au; render(); };
 }
 async function importTP() {
   const m = /[#&]tp=([^&]+)/.exec(location.hash || ''); if (!m) return;
