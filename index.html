@@ -671,7 +671,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v157'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v158'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2670,7 +2670,7 @@ function callKind(x) {
 }
 // libellés parlants des réponses du fichier (OUI / NON / REP…)
 const LIBC = { contact: { OUI: ['Joint', '✓', 'ok'], NON: ['Pas joint', '✕', 'ko'], REP: ['Répondeur', '☎', 'mid'] }, satisf: { OUI: ['Satisfait', '🙂', 'ok'], NON: ['Pas satisfait', '🙁', 'ko'] }, avis: { OUI: ['Envoyé', '✓', 'ok'], NON: ['Pas envoyé', '✕', 'ko'] }, relance: { OUI: ['À relancer', '↻', 'mid'], NON: ['Pas besoin', '✓', 'ok'] } };
-const libC = (k, v) => { const u = up(v), m = LIBC[k] && LIBC[k][u]; return m ? m[0] : String(v || ''); };
+const libC = (k, v) => { const u = up(v), m = k === 'relance' && u === 'X' ? ['Relance effectuée'] : LIBC[k] && LIBC[k][u]; return m ? m[0] : String(v || ''); };
 // mail de demande d'avis prérempli (civilité choisie d'un geste, nom de famille tiré de la fiche)
 const AVIS_G = 'https://g.page/r/Cewhfp1sybXiEAE/review';
 function nomFamille(nom) {
@@ -2887,7 +2887,8 @@ function vCalls() {
     E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mail' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mavis="${esc(c)}" href="${esc(mailAvis(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>', choix('avis', d)));
     if (avisOuvert) E.push(etape(++i, st !== null, 'Le client a-t-il laissé un avis ?', st === null ? 'Choisis le site, puis touche le nombre d’étoiles' : '', `<div class="chs">${PLATS.map((p) => `<button type="button" class="cho sm${pf === p && (st !== null || d.plat) ? ' on mid' : ''}" data-plat="${p}">${p}</button>`).join('')}</div>
       <div class="strs" role="radiogroup" aria-label="Nombre d’étoiles">${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" aria-checked="${st === k}" aria-label="${k} étoile${k > 1 ? 's' : ''}" class="${st !== null && k <= st ? 'on' : ''}" data-star="${st === k ? 0 : k}">★</button>`).join('')}${st !== null ? `<span class="sub">${st}/5 sur ${pf}</span>` : ''}</div>${st !== null && stars(x.com) !== null ? blocAvisLie(x, LIENS) : ''}`));
-    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', up(d.relance) === 'OUI' ? `<label class="relck${relDate(d) ? ' on' : ''}"><input type="checkbox" data-relck ${relDate(d) ? 'checked' : ''}><span class="bx" aria-hidden="true">${relDate(d) ? '✓' : ''}</span><span>📨 Relancé${relDate(d) ? ' le ' + esc(d.relanceLe) : ' : coche quand c’est fait'}</span></label>` + (x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mrel' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail de relance pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mrel="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>') : '', choix('relance', d)));
+    const relX = up(d.relance) === 'X', fait = relDate(d) || relX; // « X » noté par Marie dans le fichier = relance effectuée (sans date)
+    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', up(d.relance) === 'OUI' || relX ? `<label class="relck${fait ? ' on' : ''}"><input type="checkbox" data-relck ${fait ? 'checked' : ''}><span class="bx" aria-hidden="true">${fait ? '✓' : ''}</span><span>📨 ${relDate(d) ? 'Relancé le ' + esc(d.relanceLe) : relX ? 'Relance effectuée' : 'Relancé : coche quand c’est fait'}</span></label>` + (x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mrel' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail de relance pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mrel="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>') : '', choix('relance', relX ? Object.assign({}, d, { relance: 'OUI' }) : d)));
     E.push(etape(++i, !!(note || remRel(d)), 'Remarques', 'Facultatif', `${remRel(d) ? `<span class="remrel">📝 ${esc(remRel(d))}</span>` : ''}<textarea class="inp txt" id="ccom" rows="2" maxlength="300" placeholder="Ce que le client a dit, quand le rappeler…">${esc(note)}</textarea>`));
     const nx = CALLS.next;
     return `${E.join('')}
@@ -3002,6 +3003,7 @@ function bindCalls(v) {
   v.querySelectorAll('[data-relck]').forEach((c) => c.addEventListener('change', () => { // case « Relancé » : date du jour, ou effacée si on décoche
     const d = CALLS.draft; if (!d) return; const n = new Date();
     if (remRel(d)) d.com = (String(d.com || '').trim() + ' ' + remRel(d)).trim(); // le commentaire noté dans « Relancé le » rejoint les remarques
+    if (!c.checked && up(d.relance) === 'X') d.relance = 'OUI'; // décocher une relance notée « X » : redevient « à relancer »
     d.relanceLe = c.checked ? `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}` : ''; render();
   }));
   v.querySelectorAll('[data-mrel]').forEach((a) => a.addEventListener('click', (ev) => { // mail de relance : même fonctionnement que la demande d'avis
