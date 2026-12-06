@@ -94,7 +94,7 @@ main{flex:1;padding:12px 16px calc(env(safe-area-inset-bottom) + 96px);display:f
 .sub{font-size:12px;color:var(--mut)}
 .bar{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
 .bar>div{height:10px;border-radius:5px;background:var(--or)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hdet{border:none;font:inherit;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column}.hdet.on{box-shadow:inset 0 0 0 2px var(--ord);background:var(--soft)}.hdet .sub{display:flex;justify-content:space-between;align-items:center}.hchev{font-style:normal;font-size:10px;color:var(--ord)}.grid2>.hdl{grid-column:1/-1}.hdj{border-top:1px solid var(--line);padding-top:8px}.hdd{display:block;font-size:13px;color:var(--ord);margin-bottom:4px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .okline{background:var(--okbg);color:var(--okink);border-radius:16px;padding:14px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;border:none;width:100%;text-align:left;cursor:pointer}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--bd);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5}
@@ -448,6 +448,7 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
   main>*{grid-column:1/-1}
   main>.hero{grid-column:1;align-self:stretch;padding:24px;gap:16px}
   main>.grid2{grid-column:2;align-self:stretch;grid-auto-rows:1fr;gap:18px}
+  main>.grid2:has(>.hdl){grid-auto-rows:auto}
   main>.calcard{grid-column:1}
   main>.daydet{grid-column:2}
   main>.ch1{grid-column:1;grid-row:span 2}
@@ -673,7 +674,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v170'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v172'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1002,6 +1003,7 @@ function render() {
   if (state.tab === 'seo') bindSeo(v);
   if (state.tab === 'home') bindSim(v);
   if (fid) { const n = document.getElementById(fid); if (n && document.activeElement !== n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(fpos[0], fpos[1]); } catch (e) {} } }
+  v.querySelectorAll('[data-hdet]').forEach((b) => b.onclick = () => { state.hdet = state.hdet === b.dataset.hdet ? null : b.dataset.hdet; render(); });
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   v.querySelectorAll('[data-tpgo]').forEach((b) => b.onclick = () => { state.tab = 'set'; state.setPage = 'google'; render(); window.scrollTo(0, 0); });
   seoBadge();
@@ -1090,6 +1092,13 @@ function navHead(attr, list, cur, title, sub, fem, extra) {
       <button class="nav-btn" aria-label="${w[1]}" ${i >= 0 && i < list.length - 1 ? `${attr}="${list[i + 1]}"` : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>`;
 }
+// ---- Réalisé / À venir : liste des dossiers du mois, jour par jour, sous les deux cases ----
+function hdetListe(k, m) {
+  const R = state.hdet === 'real', today = nowParts().iso, [y, mo] = k.split('-').map(Number);
+  const jours = Object.entries(m.days || {}).map(([d, e]) => [+d, e]).filter(([d, e]) => ((`${k}-${pad2(d)}` < today) === R) && ((e.m && e.m.length) || (e.v && e.v.length))).sort((a, b) => R ? b[0] - a[0] : a[0] - b[0]);
+  const corps = jours.length ? jours.map(([d, e]) => `<div class="hdj"><b class="hdd">${cap(new Date(y, mo - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${missionsHtml(e)}</div>`).join('') : `<span class="sub">${R ? 'Aucun dossier réalisé ce mois-ci pour l’instant.' : 'Aucun dossier à venir ce mois-ci.'}</span>`;
+  return `<section class="card hdl" style="gap:8px"><div class="row"><b style="font-size:15px">${R ? '✅ Dossiers réalisés' : '📅 Dossiers à venir'}</b><button class="tlink" data-hdet="${state.hdet}">Fermer</button></div>${corps}</section>`;
+}
 function vHome() {
   const keys = Object.keys(D.months), k = state.month, m = D.months[k];
   if (waiting()) {
@@ -1128,8 +1137,9 @@ function vHome() {
       <div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}${st === 'current' ? heroLand() : ''}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
     </section>
     <div class="grid2${st === 'current' ? ' cmp' : ''}">
-      <section class="card"><span class="lab">Réalisé</span><span class="val">${eur(m.real)}</span><span class="sub">${plur(m.realNb, 'dossier')}</span></section>
-      <section class="card"><span class="lab">À venir</span><span class="val">${eur(m.ca - m.real)}</span><span class="sub">${plur(m.nb - m.realNb, 'dossier')}</span></section>
+      <button class="card hdet${state.hdet === 'real' ? ' on' : ''}" data-hdet="real" aria-expanded="${state.hdet === 'real'}"><span class="lab">Réalisé</span><span class="val">${eur(m.real)}</span><span class="sub">${plur(m.realNb, 'dossier')}<i class="hchev" aria-hidden="true">${state.hdet === 'real' ? '▲' : '▼'}</i></span></button>
+      <button class="card hdet${state.hdet === 'avenir' ? ' on' : ''}" data-hdet="avenir" aria-expanded="${state.hdet === 'avenir'}"><span class="lab">À venir</span><span class="val">${eur(m.ca - m.real)}</span><span class="sub">${plur(m.nb - m.realNb, 'dossier')}<i class="hchev" aria-hidden="true">${state.hdet === 'avenir' ? '▲' : '▼'}</i></span></button>
+      ${state.hdet ? hdetListe(k, m) : ''}
       <section class="card"><span class="lab">Prix moyen</span><span class="val">${m.nb ? eur(m.ca / m.nb) : '—'}</span><span class="sub">${plur(m.nb, 'dossier')}</span></section>
       <section class="card"><span class="lab">vs année précédente</span><span class="val" style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</span><span class="sub">${st === 'current' && cmp.cur != null ? `${nw(eur(cmp.cur, 0) + ' vs ' + eur(cmp.pr, 0))} ${nw('à date égale')}` : (cmp.note ? cmp.note.replace(/^./, (c) => c.toUpperCase()) + '<br>' : '') + cmp.sub}</span></section>
     </div>
@@ -2232,11 +2242,11 @@ function prParClub(c) {
       ${G.filter((g) => g.k || g.l.length).map(bloc).join('')}
       <button class="tlink" data-prvue="ranger" style="align-self:flex-start">Ranger mes apporteurs par club</button>`;
 }
-function prRanger() {
+function prRanger(inSet) {
   const P = SEO.prescr, m = prClubs(), som = (a) => a.reduce((t, v) => t + (+v || 0), 0);
   const l = P.l.filter((x) => x[1].some((v) => v > 0) || x[2].some((v) => v > 0)).map((x) => ({ nom: x[0], ca: som(x[2]) })).sort((a, b) => (m[b.nom] === undefined) - (m[a.nom] === undefined) || b.ca - a.ca); // à ranger d'abord, puis par CA
   const ch = (x) => CLUBS.concat([['', 'Aucun']]).map(([k, nom]) => `<button class="${m[x.nom] === k ? 'on' : ''}" data-prset="${esc(x.nom)}" data-club="${k}">${k === 'PROS' ? 'Pros de l’Immo' : nom}</button>`).join('');
-  return `<div class="row"><span class="sub">Touche le club de chaque apporteur. C’est enregistré tout de suite.</span><button class="btn2 sm" data-prvue="club">Terminé</button></div>
+  return `<div class="row"><span class="sub">Touche le club de chaque apporteur. C’est enregistré tout de suite.</span>${inSet ? '' : '<button class="btn2 sm" data-prvue="club">Terminé</button>'}</div>
       ${PR.cMsg ? `<span class="msg ${PR.cMsg.c}" role="status" id="prcmsg">${esc(PR.cMsg.t)}</span>` : '<span id="prcmsg" hidden></span>'}
       ${l.map((x) => `<div class="prrl${m[x.nom] === undefined ? ' nv' : ''}"><div class="row"><b>${esc(x.nom)}</b><span class="sub nw">${eur(x.ca * TVA, 0)}</span></div><div class="prrc">${ch(x)}</div></div>`).join('')}`;
 }
@@ -3110,9 +3120,11 @@ function distribute(total, rep) {
 }
 const SETPAGES = [
   { g: 'Mon activité', k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
-  { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
-  { g: 'Google', k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
-  { g: 'Webmaster', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+  { k: 'off', t: 'Congés (toi et Marie)', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
+  { k: 'clubs', t: 'Clubs d’apporteurs', bg: 'var(--or)', ic: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.7 3 5.7"/>' },
+  { g: 'Sources de données', k: 'google', t: 'Google et avis', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { k: 'diag', t: 'DiagPilot', bg: 'var(--or)', ic: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>' },
+  { g: 'Marie', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
   { k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
   { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'notif', t: 'Notifications', bg: 'var(--or)', ic: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>' },
@@ -3133,6 +3145,8 @@ function setSub(k) {
   if (k === 'faceid') { const f = fidLocal(); return !fidDispo() ? 'Non disponible sur cet appareil' : f ? 'Activé · connexion sans code' : 'Se connecter sans retaper le code'; }
   if (k === 'notif') return { on: 'Activées sur cet appareil', off: 'À activer sur cet appareil', denied: 'Refusées dans les réglages de l’iPhone', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Nouveautés et pastille sur l’icône';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
+  if (k === 'clubs') { if (!SEO.prescr) { if (SEO.prescr === undefined && SEO.state !== 'err') loadSeo(); return 'BNI, BIG, Les Pros de l’Immo'; } const n = prARanger().length; return n ? plur(n, 'apporteur') + ' à ranger' : 'BNI, BIG, Les Pros de l’Immo · tout est rangé'; }
+  if (k === 'diag') { const a = prAge(); return a === null ? 'Apporteurs et vente en ligne : à importer' : a > PR_JOURS ? 'À mettre à jour (dernière il y a ' + plur(a, 'jour') + ')' : 'Apporteurs et vente en ligne · mis à jour ' + (a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + plur(a, 'jour')); }
   if (k === 'dev') { if (JRNV.state === 'idle') loadJournal(); const c = (JRNV.l || []).find((x) => x[1] === 'Connexion'); return c ? 'Dernière connexion : ' + jrnQuand(c[0]) : JRNV.state === 'ok' ? 'Aucune connexion de Marie enregistrée' : 'Connexions et actions de Marie'; }
   if (k === 'google') {
     if (tpDu()) return 'Trustpilot à mettre à jour';
@@ -3146,17 +3160,17 @@ function setSub(k) {
 }
 const GICO = { // icône de chaque groupe de réglages (les rubriques n'en ont plus)
   'Mon activité': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>',
-  Google: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
-  Webmaster: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>',
+  'Sources de données': '<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/>',
+  Marie: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   Appli: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'
 };
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
 const SG = { juste: null }; // groupes de réglages ouverts (mémorisés sur l'appareil)
-function sgLire() { try { const v = JSON.parse(localStorage.getItem('tb-sg') || 'null'); return Array.isArray(v) ? new Set(v.map((g) => g === 'Développeur' ? 'Webmaster' : g)) : null; } catch (e) { return null; } }
+function sgLire() { try { const v = JSON.parse(localStorage.getItem('tb-sg') || 'null'); return Array.isArray(v) ? new Set(v.map((g) => ({ 'Développeur': 'Marie', Webmaster: 'Marie', Google: 'Sources de données' })[g] || g)) : null; } catch (e) { return null; } }
 function sgBasculer(g) { const o = sgLire() || new Set(SG.defaut || []); if (o.has(g)) { o.delete(g); SG.juste = null; } else { o.add(g); SG.juste = g; } try { localStorage.setItem('tb-sg', JSON.stringify([...o])); } catch (e) {} render(); setTimeout(() => { SG.juste = null; }, 400); }
 function setList(cur) {
   const o = objAn(nowParts().y), bar = (k) => k === 'obj' && o.obj ? `<i class="pbar"><i style="width:${Math.min(100, Math.round(o.pct))}%"></i></i>` : '';
-  const grp = []; SETPAGES.filter((p) => !['google', 'marie', 'dev'].includes(p.k) || D.role !== 'assistant').forEach((p) => { if (p.g || !grp.length) grp.push({ g: p.g || '', l: [] }); grp[grp.length - 1].l.push(p); });
+  const grp = []; SETPAGES.filter((p) => !['google', 'diag', 'clubs', 'marie', 'dev'].includes(p.k) || D.role !== 'assistant').forEach((p) => { if (p.g || !grp.length) grp.push({ g: p.g || '', l: [] }); grp[grp.length - 1].l.push(p); });
   const gc = (grp.find((G) => G.l.some((p) => p.k === cur)) || {}).g;
   SG.defaut = [gc || (grp[0] && grp[0].g)].filter(Boolean);
   const ouv = sgLire() || new Set(SG.defaut); // au départ : seul le groupe de la page affichée est ouvert
@@ -3206,6 +3220,19 @@ function setPage(k) {
       <button class="btn" data-voirmarie>👀 Voir comme Marie</button>
       <span class="sub">Un bandeau en haut de l’écran te permet de revenir à ta vue à tout moment. Pas besoin de son code, et tu restes connecté.</span>
     </section>`;
+  if (k === 'clubs') {
+    if (!SEO.prescr) { if (SEO.prescr === undefined && SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.prescr === null ? 'Pas encore d’apporteurs : importe-les depuis DiagPilot (Réglages › DiagPilot).' : 'Lecture…'}</span></section>`; }
+    return `<section class="card appo" style="gap:10px">${prRanger(true)}</section><span class="hint" style="padding:0">Le CA par club s’affiche dans l’onglet CA › Apporteurs › Par club.</span>`;
+  }
+  if (k === 'diag') {
+    const a = prAge(), P = SEO.prescr, V = P && P.vel;
+    return `<section class="card" style="gap:10px"><b style="font-size:15px">🤝 Import depuis DiagPilot</b>
+      <span class="sub">${P && P.lu ? `Dernier import : ${a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + plur(a, 'jour')} · ${plur(P.l.length, 'apporteur')}${V ? ' et ta vente en ligne' : ''}.${a > PR_JOURS ? ' <b style="color:var(--bad)">À mettre à jour.</b>' : ''}` : 'Aucun import pour l’instant.'}</span>
+      <span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome (remplace l’ancien s’il y en a un).</span>
+      ${prBouton()}
+      <span class="sub"><b>Chaque semaine :</b> ouvre <a href="https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs" target="_blank" rel="noopener">DiagPilot › Prescripteurs</a> puis clique sur le favori. DiagPilot publie ses chiffres le dimanche, avec 15 jours de décalage. Ton mot de passe n’est enregistré nulle part ; seuls tes propres chiffres sont repris.</span></section>
+      <span class="hint" style="padding:0">Les données apparaissent dans l’onglet CA › Apporteurs et CA › En ligne.</span>`;
+  }
   if (k === 'google') {
     if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.state === 'err' ? 'Script injoignable : ' + esc(SEO.err || '') : 'Lecture…'}</span></section>`; }
     const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), aFaire = (SEO.mots || []).filter((x) => { const r = seoDer(x.id); return !r || r[0] < il7; }).length;
@@ -3290,6 +3317,7 @@ function vSet() {
   return `<main class="narrow"><button class="sback" data-spback><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Réglages</button><h2 style="margin-top:0">${p.t}</h2>${setPage(k)}</main>`;
 }
 function bindSet(v) {
+  if (state.setPage === 'clubs') bindPresc(v);
   v.querySelectorAll('[data-voirmarie]').forEach((b) => b.onclick = () => voirMarie());
   const fo = v.querySelector('[data-fidon]'); if (fo) fo.onclick = async () => { FIDM.busy = true; FIDM.msg = null; render(); try { await fidActiver(); FIDM.msg = { c: 'ok', t: '✓ Face ID activé. Tu peux te connecter d’un regard sur tes autres appareils Apple.' }; } catch (e) { FIDM.msg = { c: 'ko', t: fidErreur(e) }; } FIDM.busy = false; render(); };
   nvBrancher(v);
