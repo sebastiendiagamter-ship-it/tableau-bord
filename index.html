@@ -585,7 +585,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v112'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v113'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1149,7 +1149,9 @@ async function carteInit(v) {
     L.circleMarker(pos, { radius: 6 + 22 * Math.sqrt(r.ca / hi), color: '#E2600C', weight: 2, fillColor: '#E2600C', fillOpacity: 0.35 }).addTo(m)
       .bindPopup(`<b>${esc(r.k)}</b><br>${eur(r.ca, 0)} · ${plur(r.n, 'dossier')}`);
   }
-  if (pts.length > 1) m.fitBounds(pts, { padding: [24, 24], maxZoom: 11 }); else if (pts.length) m.setView(pts[0], 11);
+  const proches = pts.filter((q) => Math.abs(q[0] - 44.84) < 0.65 && Math.abs(q[1] + 0.58) < 0.9); // cadrage sur la Gironde ; les missions lointaines restent sur la carte
+  const cadre = proches.length > 1 ? proches : pts;
+  if (cadre.length > 1) m.fitBounds(cadre, { padding: [24, 24], maxZoom: 11 }); else if (cadre.length) m.setView(cadre[0], 11);
 }
 // ---- CA par ville ----
 function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
