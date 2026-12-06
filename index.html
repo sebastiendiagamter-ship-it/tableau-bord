@@ -353,7 +353,11 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 .srow2.on{background:var(--soft)}
 .sico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.stx b{font-size:15px;font-weight:400}.stx>span{font-size:12px;color:var(--mut);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sgh{font-size:13px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;padding:12px 16px 4px;border-bottom:1px solid var(--line)}
+.sgh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:13px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;padding:13px 16px 9px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sgh>span{flex:1}.sgh small{font-size:11.5px;font-weight:700;color:var(--mut);background:var(--dayb);border-radius:999px;padding:1px 8px;letter-spacing:0}
+.sgc{flex:none;color:var(--mut);transition:transform .25s ease;transform:rotate(-90deg)}.sgh.ouv .sgc{transform:none}
+.srow2.sapp{animation:sgIn .3s cubic-bezier(.2,.8,.2,1) both}.srow2.sapp+.srow2.sapp{animation-delay:.05s}.srow2.sapp+.srow2.sapp+.srow2.sapp{animation-delay:.1s}
+@keyframes sgIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .pbar{display:block;height:5px;flex:none;border-radius:3px;background:var(--dayb);margin-top:5px;overflow:hidden}.pbar>i{display:block;height:100%;border-radius:3px;background:var(--or)}
 .ogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media (max-width:359px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ocell{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:7px 8px 6px}.ocell .inp{height:36px;font-size:15px;padding:0 20px 0 6px}.ocell .inpw::after{right:7px;font-size:12px}
@@ -567,7 +571,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v102'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v103'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2318,9 +2322,16 @@ function setSub(k) {
   return 'Actualisé ' + fdate(LIVE.at || D.generatedAt);
 }
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
+const SG = { juste: null }; // groupes de réglages ouverts (mémorisés sur l'appareil)
+function sgLire() { try { const v = JSON.parse(localStorage.getItem('tb-sg') || 'null'); return Array.isArray(v) ? new Set(v) : null; } catch (e) { return null; } }
+function sgBasculer(g) { const o = sgLire() || new Set(SG.defaut || []); if (o.has(g)) { o.delete(g); SG.juste = null; } else { o.add(g); SG.juste = g; } try { localStorage.setItem('tb-sg', JSON.stringify([...o])); } catch (e) {} render(); setTimeout(() => { SG.juste = null; }, 400); }
 function setList(cur) {
   const o = objAn(nowParts().y), bar = (k) => k === 'obj' && o.obj ? `<i class="pbar"><i style="width:${Math.min(100, Math.round(o.pct))}%"></i></i>` : '';
-  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => !['google', 'marie'].includes(p.k) || D.role !== 'assistant').map((p) => `${p.g && !(D.role === 'assistant' && ['Google', 'Développeur'].includes(p.g)) ? `<span class="sgh">${p.g}</span>` : ''}<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span>${bar(p.k)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
+  const grp = []; SETPAGES.filter((p) => !['google', 'marie', 'dev'].includes(p.k) || D.role !== 'assistant').forEach((p) => { if (p.g || !grp.length) grp.push({ g: p.g || '', l: [] }); grp[grp.length - 1].l.push(p); });
+  const gc = (grp.find((G) => G.l.some((p) => p.k === cur)) || {}).g;
+  SG.defaut = [gc || (grp[0] && grp[0].g)].filter(Boolean);
+  const ouv = sgLire() || new Set(SG.defaut); // au départ : seul le groupe de la page affichée est ouvert
+  return `<nav class="slist" aria-label="Catégories de réglages">${grp.map((G) => { const op = !G.g || ouv.has(G.g); return `${G.g ? `<button class="sgh${op ? ' ouv' : ''}" data-sgrp="${esc(G.g)}" aria-expanded="${op}"><span>${G.g}</span>${op ? '' : `<small>${G.l.length}</small>`}<svg class="sgc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}${op ? G.l.map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}${G.g && G.g === SG.juste ? ' sapp' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span>${bar(p.k)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('') : ''}`; }).join('')}</nav>`;
 }
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
 const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
@@ -2437,6 +2448,7 @@ function vSet() {
 }
 function bindSet(v) {
   v.querySelectorAll('[data-voirmarie]').forEach((b) => b.onclick = () => voirMarie());
+  v.querySelectorAll('[data-sgrp]').forEach((b) => b.onclick = () => sgBasculer(b.dataset.sgrp));
   v.querySelectorAll('[data-jrnf]').forEach((b) => b.onclick = () => { JRNV.f = b.dataset.jrnf; render(); });
   v.querySelectorAll('[data-jrnmaj]').forEach((b) => b.onclick = () => loadJournal());
   bindAuto(v);
