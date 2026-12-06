@@ -670,7 +670,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v148'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v149'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2460,15 +2460,15 @@ function effetAppels() { // aussi dans la vue patron (formulation à la 3e perso
   const grace = R.filter((x) => up(x.contact) === 'OUI' && av(x)).length, prem = M.map((x) => jourDe(x.date)).filter(Boolean).sort((a, b) => a - b)[0];
   const depuis = prem ? `${prem.getDate()} ${MCOURT[prem.getMonth()]} ${prem.getFullYear()}` : '';
   const sous = `${M.length} clients ayant reçu le mail d’avis${depuis ? ' depuis le ' + depuis : ''}`;
-  return effCarte('📈', A ? 'L’effet de tes appels' : 'L’effet des appels de Marie', sous, [tJ, 'joint'], [tNJ, 'non joint'],
+  return effCarte('📈', 'L’effet des appels', sous, [tJ, 'joint'], [tNJ, 'non joint'],
     `${tJ !== null && tNJ ? `<b>${fois(tJ, tNJ)}</b> d’avis quand ${A ? 'tu as eu le client' : 'le client a été joint'} · ` : ''}<b style="color:var(--ord)">${grace} avis</b> grâce ${A ? 'à tes appels' : 'aux appels'}`) + effetRelances(M, av, sous, A);
 }
 // ---- « L'effet de tes relances » (vue de Marie) : parmi les clients ayant reçu le mail d'avis, part de ceux qui ont laissé un avis, relancés ou non ----
 function effetRelances(M, av, sous, A) {
   const R = M.filter((x) => x.relanceLe), S = M.filter((x) => !x.relanceLe), pc = (a, b) => b ? Math.round(a / b * 100) : null;
   const aR = R.filter(av).length, tR = pc(aR, R.length), tS = pc(S.filter(av).length, S.length), nR = R.length + (R.length > 1 ? ' clients relancés' : ' client relancé');
-  if (R.length < 3) return `<section class="card eff"><div class="effh"><span class="effi" aria-hidden="true">🔁</span><b>L’effet ${A ? 'de tes' : 'des'} relances</b></div><span class="sub">${R.length ? nR + ' pour l’instant : l’effet' : 'L’effet'} ${A ? 'de tes' : 'des'} relances s’affichera ici dès 3 clients relancés après le mail d’avis.</span></section>`;
-  return effCarte('🔁', A ? 'L’effet de tes relances' : 'L’effet des relances', sous, [tR, 'relancé'], [tS, 'sans relance'],
+  if (R.length < 3) return `<section class="card eff"><div class="effh"><span class="effi" aria-hidden="true">🔁</span><b>L’effet des relances</b></div><span class="sub">${R.length ? nR + ' pour l’instant : l’effet' : 'L’effet'} ${A ? 'de tes' : 'des'} relances s’affichera ici dès 3 clients relancés après le mail d’avis.</span></section>`;
+  return effCarte('🔁', 'L’effet des relances', sous, [tR, 'relancé'], [tS, 'sans relance'],
     `${tR !== null && tS && tR !== tS ? `<b>${fois(tR, tS)}</b> d’avis après une relance · ` : ''}<b style="color:var(--ord)">${aR} avis</b> sur ${nR}`);
 }
 const fois = (a, b) => { const r = a / b; return r >= 1 ? '×' + String(r.toFixed(1)).replace('.', ',') : String((1 / r).toFixed(1)).replace('.', ',') + ' fois moins'; };
