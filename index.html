@@ -137,6 +137,8 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .day.todo{background:var(--todo);color:var(--todoink)}
 .day.hol{background:var(--hol);color:#fff}
 .day.off{background:var(--offbg);color:var(--offink)}
+.day{position:relative}.day.mo::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--mar)}
+:root{--mar:#8A5CD0}:root[data-theme=dark]{--mar:#B596F0}
 .day.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .day.empty{background:transparent;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
@@ -662,7 +664,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v134'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v135'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1040,6 +1042,12 @@ function congeSet() {
   return OFF.set;
 }
 const isConge = (y, mo, d) => congeSet().has(`${y}-${pad2(mo)}-${pad2(d)}`);
+let OFFM = { src: null, map: new Map() };
+function congeMarie(y, mo, d) { // période de congé de Marie couvrant ce jour (pour information seulement)
+  const c = (REG && REG.congesMarie) || [];
+  if (OFFM.src !== c) { const mp = new Map(); c.forEach((p) => { for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) mp.set(`${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`, p); }); OFFM = { src: c, map: mp }; }
+  return OFFM.map.get(`${y}-${pad2(mo)}-${pad2(d)}`) || null;
+}
 function isWorkDay(y, mo, d) { const wd = new Date(y, mo - 1, d).getDay(); return wd !== 0 && wd !== 6 && !holidays(y).has(`${mo}-${d}`) && !isConge(y, mo, d); }
 function workDaysAfter(y, mo, d) { const nd = new Date(y, mo, 0).getDate(); let n = 0; for (let x = d + 1; x <= nd; x++) if (isWorkDay(y, mo, x)) n++; return n; }
 function nice(v) { const st = [500, 1000, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 30000, 40000, 50000]; const q = v / 4; return (st.find((x) => x >= q) || Math.ceil(q / 10000) * 10000) * 4; }
@@ -1287,21 +1295,23 @@ function vCal() {
     const off = !amt && !hn && isConge(y, mo, d);
     if (hol) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo'); else if (off) cls = 'day off';
     if (iso === today) cls += ' today';
+    const cm = congeMarie(y, mo, d); if (cm && wd < 5) cls += ' mo';
     if (String(d) === state.calDay) cls += ' sel';
-    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${hn ? ', férié : ' + esc(hn) : ''}${amt ? ', ' + eur(amt) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (hol ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
+    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${hn ? ', férié : ' + esc(hn) : ''}${cm && wd < 5 ? ', Marie en congé' : ''}${amt ? ', ' + eur(amt) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (hol ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
     col++; if (col === 7) flush();
   }
   if (col) { for (; col < 7;) { cells += '<span class="day empty"></span>'; col++; } flush(); }
   const sd = state.calDay, se = sd ? (m.days[sd] || {}) : null;
   const det = sd ? `<section class="card daydet" style="gap:6px"><b style="font-size:14px">${JLONG[new Date(y, mo - 1, +sd).getDay()]} ${sd === '1' ? '1er' : sd} ${MOIS[mo - 1]}</b>
       ${missionsHtml(se)}
+      ${(() => { const c = congeMarie(y, mo, +sd); return c ? `<span class="sub" style="color:var(--mar);font-weight:700">👤 Marie en congé${c.l ? ' · ' + esc(c.l) : ''} (${esc(fper(c))})</span>` : ''; })()}
       ${holName(y, mo, +sd) ? `<span class="sub" style="color:var(--hol);font-weight:700">Jour férié : ${esc(holName(y, mo, +sd))}</span>` : se.n ? `<span class="sub">${esc(se.n)}</span>` : ''}</section>` : `<p class="hint daydet">Touchez un jour pour voir le détail · glissez pour changer de mois.</p>`;
   return `<main id="calmain" data-swipe="cal">
     ${navHead('data-cal', keys, k, label(k), `<span class="sub">${eur(m.ca)} · ${plur(m.nb, 'dossier')}</span>`)}
     ${m.fromRecap ? '<p class="hint">Détail jour par jour non disponible pour ce mois (total seulement).</p>' : ''}
     <section class="card calcard" style="padding:12px 8px 12px 12px"><div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span class="dow">${x}</span>`).join('')}<span class="dow">Sem.</span>${cells}</div></section>
     ${det}
-    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--offbg)"></i>Congé</span><span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--offbg)"></i>Congé</span>${(REG && REG.congesMarie || []).length ? '<span><i class="sw" style="background:var(--mar);border-radius:50%;width:8px;height:8px"></i>Marie en congé</span>' : ''}<span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
   </main>`;
 }
 // Réduit la police des montants pour qu'ils tiennent sur une ligne ; même taille pour tous les jours, et pour toutes les semaines
@@ -2855,7 +2865,7 @@ function objAn(y) { // objectif annuel et réalisé (missions passées) d'une an
 }
 function setSub(k) {
   if (k === 'obj') { const y = nowParts().y, o = objAn(y); return o.obj ? `${y} : ${fnum(o.pct, 0)} % de ${eur(o.obj, 0)} réalisé` : `Objectif ${y} à définir`; }
-  if (k === 'off') { const c = ((REG && REG.conges) || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1); return c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu'; }
+  if (k === 'off') { const pr = (l) => (l || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1), c = pr(REG && REG.conges), cm = pr(REG && REG.congesMarie); return (c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu') + (cm.length ? ' · Marie : ' + fper(cm[0]) : ''); }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return '3 modèles : CA, objectif d’avis, fiche Google';
   if (k === 'faceid') { const f = fidLocal(); return !fidDispo() ? 'Non disponible sur cet appareil' : f ? 'Activé · connexion sans code' : 'Se connecter sans retaper le code'; }
@@ -2893,7 +2903,8 @@ function setList(cur) {
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
 const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
 function ouvresPer(p) { let n = 0; for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) { const wd = t.getDay(); if (wd && wd !== 6 && !holidays(t.getFullYear()).has(`${t.getMonth() + 1}-${t.getDate()}`)) n++; } return n; }
-let OFFD = { d: '', f: '', l: '', msg: null, saving: false };
+let OFFD = { d: '', f: '', l: '', msg: null, saving: false, qui: 'moi' };
+function ouvresM(p) { let n = 0; for (let t = new Date(p.d + 'T12:00:00'), f = new Date(p.f + 'T12:00:00'); t <= f; t.setDate(t.getDate() + 1)) { const wd = t.getDay(); if (wd && wd !== 6 && !holidays(t.getFullYear()).has(`${t.getMonth() + 1}-${t.getDate()}`)) n++; } return n; }
 function totObj() { // contrôle : somme des 12 mois face à l'objectif annuel
   const tot = SETD.vals.reduce((a, v) => a + (num(v) || 0), 0), an = num(SETD.annual);
   if (!an) return `<div class="otot">Total des 12 mois : ${eur(tot, 0)}</div>`;
@@ -2942,16 +2953,17 @@ function setPage(k) {
       <span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Visibilité › Mots clés, les avis dans Visibilité › Avis.</span>`;
   }
   if (k === 'off') {
-    const c = ((REG && REG.conges) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1), today = nowParts().iso;
-    const list = c.length ? c.map((p, i) => `<div class="cg"${p.f < today ? ' style="opacity:.55"' : ''}><div><b>${esc(cap(fper(p)))}</b><span class="sub">${p.l ? esc(p.l) + ' · ' : ''}${plur(ouvresPer(p), 'jour')} ouvré${ouvresPer(p) > 1 ? 's' : ''}${p.f < today ? ' · passé' : ''}</span></div><button data-deloff="${esc(p.d + '|' + p.f)}" ${OFFD.saving ? 'disabled' : ''}>Supprimer</button></div>`).join('') : '<span class="sub">Aucune période enregistrée.</span>';
-    return `<section class="card" style="gap:4px">${list}</section>
+    const M = OFFD.qui === 'marie', c = ((REG && (M ? REG.congesMarie : REG.conges)) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1), today = nowParts().iso, nj = M ? ouvresM : ouvresPer;
+    const list = c.length ? c.map((p, i) => `<div class="cg"${p.f < today ? ' style="opacity:.55"' : ''}><div><b>${esc(cap(fper(p)))}</b><span class="sub">${p.l ? esc(p.l) + ' · ' : ''}${plur(nj(p), 'jour')} ouvré${nj(p) > 1 ? 's' : ''}${p.f < today ? ' · passé' : ''}</span></div><button data-deloff="${esc(p.d + '|' + p.f)}" ${OFFD.saving ? 'disabled' : ''}>Supprimer</button></div>`).join('') : `<span class="sub">${M ? 'Aucun congé de Marie enregistré.' : 'Aucune période enregistrée.'}</span>`;
+    const seg = `<div class="seg" role="radiogroup" aria-label="Congés de qui ?">${[['moi', 'Mes congés'], ['marie', 'Congés de Marie']].map(([kk, l]) => `<button role="radio" aria-checked="${OFFD.qui === kk}" class="${OFFD.qui === kk ? 'on' : ''}" data-offqui="${kk}">${l}</button>`).join('')}</div>`;
+    return `${seg}<section class="card" style="gap:4px">${list}</section>
     <section class="card" style="gap:10px">
-      <b style="font-size:15px">Ajouter une période</b>
+      <b style="font-size:15px">${M ? 'Ajouter un congé de Marie' : 'Ajouter une période'}</b>
       <div class="dates"><label><span class="lab">Du</span><input class="inp txt" type="date" id="offd" value="${esc(OFFD.d)}"></label><label><span class="lab">Au</span><input class="inp txt" type="date" id="offf" value="${esc(OFFD.f)}"></label></div>
-      <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Libellé (facultatif)</span><input class="inp txt" id="offl" maxlength="40" placeholder="ex. Vacances de Noël" value="${esc(OFFD.l)}"></label>
+      <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Libellé (facultatif)</span><input class="inp txt" id="offl" maxlength="40" placeholder="${M ? 'ex. Vacances de février' : 'ex. Vacances de Noël'}" value="${esc(OFFD.l)}"></label>
       <button class="btn sm" data-addoff ${OFFD.saving ? 'disabled' : ''}>${OFFD.saving ? 'Enregistrement…' : 'Ajouter'}</button>
       ${OFFD.msg ? `<span class="msg ${OFFD.msg.c}" role="status">${esc(OFFD.msg.t)}</span>` : ''}
-      <span class="hint" style="padding:0">Les jours de congé ne comptent plus comme jours ouvrés : le « reste à trouver par jour », le prorata et l’atterrissage en tiennent compte. Ils apparaissent en bleu dans le calendrier. Partagé entre tes appareils.</span>
+      <span class="hint" style="padding:0">${M ? 'Pour information seulement : les congés de Marie ne changent ni tes jours ouvrés ni tes calculs. Ils apparaissent dans le calendrier par un point violet, avec le détail en touchant le jour. Partagé entre tes appareils.' : 'Les jours de congé ne comptent plus comme jours ouvrés : le « reste à trouver par jour », le prorata et l’atterrissage en tiennent compte. Ils apparaissent en bleu dans le calendrier. Partagé entre tes appareils.'}</span>
     </section>`;
   }
   if (k === 'obj') {
@@ -3027,9 +3039,9 @@ function bindSet(v) {
   v.querySelectorAll('[data-spback]').forEach((b) => b.onclick = () => { state.setPage = null; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-refresh]').forEach((b) => b.onclick = () => { refresh(); window.scrollTo(0, 0); });
   ['offd', 'offf', 'offl'].forEach((id) => { const el = v.querySelector('#' + id); if (el) el.addEventListener('input', () => { OFFD[id.slice(3)] = el.value; if (id === 'offd' && (!OFFD.f || OFFD.f < el.value)) { OFFD.f = el.value; const f = v.querySelector('#offf'); if (f) f.value = el.value; } }); });
-  const saveOff = async (conges, ok) => {
+  const saveOff = async (liste, ok) => {
     OFFD.saving = true; OFFD.msg = null; render();
-    try { await pushReg({ conges }); OFFD = { d: '', f: '', l: '', msg: { c: 'ok', t: ok }, saving: false }; }
+    try { await pushReg(OFFD.qui === 'marie' ? { congesMarie: liste } : { conges: liste }); OFFD = { d: '', f: '', l: '', msg: { c: 'ok', t: ok }, saving: false, qui: OFFD.qui }; }
     catch (e) { OFFD.saving = false; OFFD.msg = { c: 'ko', t: 'Non enregistré : ' + e.message }; }
     render();
   };
@@ -3037,9 +3049,10 @@ function bindSet(v) {
   if (ad) ad.onclick = () => {
     const d = OFFD.d, f = OFFD.f || OFFD.d;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{4}-\d{2}-\d{2}$/.test(f) || f < d) { OFFD.msg = { c: 'ko', t: 'Choisis une date de début et une date de fin (fin après le début).' }; render(); return; }
-    saveOff(((REG && REG.conges) || []).concat([{ d, f, l: OFFD.l.trim() }]), '✓ Congés ajoutés');
+    saveOff(((REG && (OFFD.qui === 'marie' ? REG.congesMarie : REG.conges)) || []).concat([{ d, f, l: OFFD.l.trim() }]), OFFD.qui === 'marie' ? '✓ Congé de Marie ajouté' : '✓ Congés ajoutés');
   };
-  v.querySelectorAll('[data-deloff]').forEach((b) => b.onclick = () => { const [d, f] = b.dataset.deloff.split('|'); saveOff(((REG && REG.conges) || []).filter((p) => !(p.d === d && p.f === f)), '✓ Période supprimée'); });
+  v.querySelectorAll('[data-deloff]').forEach((b) => b.onclick = () => { const [d, f] = b.dataset.deloff.split('|'); saveOff(((REG && (OFFD.qui === 'marie' ? REG.congesMarie : REG.conges)) || []).filter((p) => !(p.d === d && p.f === f)), '✓ Période supprimée'); });
+  v.querySelectorAll('[data-offqui]').forEach((b) => b.onclick = () => { OFFD = { d: '', f: '', l: '', msg: null, saving: false, qui: b.dataset.offqui }; render(); });
   const totEl = v.querySelector('#otot');
   const dirty = () => { SETD.dirty = true; SETD.msg = { c: 'wait', t: 'Modifications non enregistrées' }; const m = v.querySelector('.msg[role=status]'); if (m) { m.className = 'msg wait'; m.textContent = SETD.msg.t; } };
   v.querySelectorAll('[data-om]').forEach((el) => el.addEventListener('input', () => {
@@ -3058,7 +3071,7 @@ function bindSet(v) {
 }
 async function pushReg(part) {
   const c = liveCfg(); if (!c) throw new Error('lien avec l’agenda absent : reconnecte-toi');
-  const body = Object.assign({ objectifs: objSource(), annuels: (REG && REG.annuels) || {}, conges: (REG && REG.conges) || [] }, part);
+  const body = Object.assign({ objectifs: objSource(), annuels: (REG && REG.annuels) || {}, conges: (REG && REG.conges) || [], congesMarie: (REG && REG.congesMarie) || [] }, part);
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(body))));
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
   try {
