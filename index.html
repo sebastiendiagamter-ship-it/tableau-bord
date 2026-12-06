@@ -670,7 +670,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v151'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v152'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2585,7 +2585,7 @@ function jrnVue() { // écran consulté, filtre, fiche ouverte
   if (!estMarie()) return;
   const sig = state.tab + '|' + CALLS.f + '|' + (CALLS.open || ''); if (sig === JRN.sig) return;
   const av = (JRN.sig || '').split('|'); JRN.sig = sig;
-  const lib = { todo: 'À appeler', review: 'Avis attendus', done: 'Avis reçus', all: 'Tous' };
+  const lib = { todo: 'À appeler', review: 'Sans avis', done: 'Avis reçus', all: 'Tous' };
   if (state.tab === 'calls' && CALLS.open && String(CALLS.open) !== av[2]) { const x = (CALLS.rows || []).find((y) => y.r === CALLS.open); jrn('Fiche', 'Ouvre la fiche ' + (x ? x.nom || x.dossier : '')); }
   else if (state.tab === 'seo' && av[0] !== 'seo') jrn('Page', 'Consulte les avis Google');
   else if (state.tab === 'calls' && (av[0] !== 'calls' || av[1] !== CALLS.f)) jrn('Page', 'Appels câlins › ' + (lib[CALLS.f] || CALLS.f));
@@ -2942,7 +2942,7 @@ function vCalls() {
     <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${relBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
-      <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
+      <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
       <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
       <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
     </div>
