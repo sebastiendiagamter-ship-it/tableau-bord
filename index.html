@@ -137,8 +137,9 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .day.todo{background:var(--todo);color:var(--todoink)}
 .day.hol{background:var(--hol);color:#fff}
 .day.off{background:var(--offbg);color:var(--offink)}
-.day{position:relative}.day.mo::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--mar)}
-:root{--mar:#8A5CD0}:root[data-theme=dark]{--mar:#B596F0}
+.day{position:relative}.day.mo{overflow:hidden;padding-bottom:12px}.day.mo::after{content:'Marie';position:absolute;left:0;right:0;bottom:0;height:13px;line-height:13px;background:var(--mar);color:#fff;font-size:9px;font-weight:800;letter-spacing:.02em;text-align:center}
+:root{--mar:#E0569B;--marbg:#FDE7F1;--marink:#A5245F}:root[data-theme=dark]{--mar:#E86BA9;--marbg:#3A1C2B;--marink:#F6A9CF}
+.mband{display:flex;align-items:center;gap:10px;background:var(--marbg);color:var(--marink);border-left:5px solid var(--mar);border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.35}.mband b{color:var(--marink)}.mband .ic{font-size:20px}
 .day.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .day.empty{background:transparent;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
@@ -664,7 +665,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v135'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v136'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1108,7 +1109,7 @@ function vHome() {
   const sub = k === cur ? '<span class="sub">Mois en cours</span>' : keys.includes(cur) ? `<button class="tlink" data-month="${cur}">Revenir à ${MOIS[+cur.slice(5) - 1]}</button>` : '';
   return `<main data-swipe="home">
     ${navHead('data-month', keys, k, label(k), sub, false, k === cur ? ' cmp' : '')}
-    ${k === cur ? meteoCarte() : ''}
+    ${k === cur ? marieBandeau() + meteoCarte() : ''}
     ${tpRappel()}
     <section class="card hero${st === 'current' ? ' cmp' : ''}">
       ${off}
@@ -1180,6 +1181,18 @@ function meteo() {
   if (!f.length) return null;
   const W = sc >= 4 ? ['☀️', 'Grand soleil'] : sc >= 2 ? ['🌤️', 'Beau temps'] : sc >= 0 ? ['⛅', 'Éclaircies'] : sc >= -2 ? ['🌧️', 'Averses'] : ['⛈️', 'Orage'];
   return { ic: W[0], t: W[1], f: f.sort((x, y) => y.ok - x.ok), sc };
+}
+function marieBandeau() {
+  if (!D || D.role === 'assistant') return '';
+  const t = nowParts().iso, lim = new Date(); lim.setDate(lim.getDate() + 14);
+  const l = lim.getFullYear() + '-' + pad2(lim.getMonth() + 1) + '-' + pad2(lim.getDate());
+  const p = ((REG && REG.congesMarie) || []).filter((x) => x.f >= t && x.d <= l).sort((a, b) => a.d < b.d ? -1 : 1)[0]; if (!p) return '';
+  const jl = (iso) => { const d = new Date(iso + 'T12:00:00'); return JLONG[d.getDay()].toLowerCase() + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; };
+  const ret = new Date(p.f + 'T12:00:00'); do { ret.setDate(ret.getDate() + 1); } while (!ret.getDay() || ret.getDay() === 6 || holidays(ret.getFullYear()).has(`${ret.getMonth() + 1}-${ret.getDate()}`));
+  const rIso = ret.getFullYear() + '-' + pad2(ret.getMonth() + 1) + '-' + pad2(ret.getDate());
+  const n = Math.round((new Date(p.d + 'T12:00:00') - new Date(t + 'T12:00:00')) / 864e5);
+  const quand = p.d <= t ? `<b>Marie est en congé</b> jusqu’au ${jl(p.f)}` : `<b>Marie sera en congé</b> du ${jl(p.d)} au ${jl(p.f)}${n === 1 ? ' (demain)' : ` (dans ${n} jours)`}`;
+  return `<section class="mband" data-go="cal"><span class="ic" aria-hidden="true">🌴</span><span>${quand} · retour le ${jl(rIso)}.</span></section>`;
 }
 function meteoCarte() {
   if (!D || D.role === 'assistant') return '';
@@ -1304,14 +1317,14 @@ function vCal() {
   const sd = state.calDay, se = sd ? (m.days[sd] || {}) : null;
   const det = sd ? `<section class="card daydet" style="gap:6px"><b style="font-size:14px">${JLONG[new Date(y, mo - 1, +sd).getDay()]} ${sd === '1' ? '1er' : sd} ${MOIS[mo - 1]}</b>
       ${missionsHtml(se)}
-      ${(() => { const c = congeMarie(y, mo, +sd); return c ? `<span class="sub" style="color:var(--mar);font-weight:700">👤 Marie en congé${c.l ? ' · ' + esc(c.l) : ''} (${esc(fper(c))})</span>` : ''; })()}
+      ${(() => { const c = congeMarie(y, mo, +sd); return c ? `<span class="sub" style="color:var(--marink);font-weight:700">👤 Marie en congé${c.l ? ' · ' + esc(c.l) : ''} (${esc(fper(c))})</span>` : ''; })()}
       ${holName(y, mo, +sd) ? `<span class="sub" style="color:var(--hol);font-weight:700">Jour férié : ${esc(holName(y, mo, +sd))}</span>` : se.n ? `<span class="sub">${esc(se.n)}</span>` : ''}</section>` : `<p class="hint daydet">Touchez un jour pour voir le détail · glissez pour changer de mois.</p>`;
   return `<main id="calmain" data-swipe="cal">
     ${navHead('data-cal', keys, k, label(k), `<span class="sub">${eur(m.ca)} · ${plur(m.nb, 'dossier')}</span>`)}
     ${m.fromRecap ? '<p class="hint">Détail jour par jour non disponible pour ce mois (total seulement).</p>' : ''}
     <section class="card calcard" style="padding:12px 8px 12px 12px"><div class="cal">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span class="dow">${x}</span>`).join('')}<span class="dow">Sem.</span>${cells}</div></section>
     ${det}
-    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--offbg)"></i>Congé</span>${(REG && REG.congesMarie || []).length ? '<span><i class="sw" style="background:var(--mar);border-radius:50%;width:8px;height:8px"></i>Marie en congé</span>' : ''}<span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ord)"></i>Fait</span><span><i class="sw" style="background:var(--todo)"></i>À venir</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span><span><i class="sw" style="background:var(--offbg)"></i>Congé</span>${(REG && REG.congesMarie || []).length ? '<span><i class="sw" style="background:var(--mar)"></i>Marie en congé</span>' : ''}<span><i class="sw" style="background:var(--card);box-shadow:inset 0 0 0 2px var(--or)"></i>Aujourd’hui</span><span><i class="sw" style="background:var(--todo);box-shadow:inset 0 -3px 0 var(--ord)"></i>Semaine entamée</span></div>
   </main>`;
 }
 // Réduit la police des montants pour qu'ils tiennent sur une ligne ; même taille pour tous les jours, et pour toutes les semaines
