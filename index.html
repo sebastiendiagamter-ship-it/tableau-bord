@@ -355,6 +355,11 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 .relck input{position:absolute;opacity:0;width:1px;height:1px}.relck .bx{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;transition:background .15s,border-color .15s}
 .relck.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);color:var(--blue)}.relck.on .bx{background:var(--blue);border-color:var(--blue)}.relck:has(input:focus-visible){outline:2px solid var(--or);outline-offset:2px}
 .relok{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:8px;padding:4px 9px;margin:2px 0 4px}
+.tx{gap:10px}.fun{display:flex;align-items:stretch;gap:4px}.fst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.fst b{font-size:20px;font-weight:800}.fst small{font-size:12px;font-weight:700;color:var(--ord)}
+.far{align-self:center;color:var(--mut);font-size:18px}.fbar{display:block;height:5px;border-radius:3px;background:var(--dayb);margin-top:4px;overflow:hidden}.fbar>i{display:block;height:100%;background:var(--or);border-radius:3px}
+.rbox{gap:8px;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent)}.rq{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}.rqh{display:flex;flex-direction:column}.rqa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.carte{height:360px;border-radius:12px;overflow:hidden;background:var(--dayb);z-index:0}.carte .leaflet-popup-content{font:14px/1.4 inherit;margin:10px 12px}
+.avrep{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px;border-radius:12px;background:var(--soft)}.avrep textarea{min-height:190px;font:400 14.5px/1.45 inherit;font-family:inherit;text-align:left;padding:10px 12px}.avrep .inp{text-align:left}
 .nfr{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
@@ -580,7 +585,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v109'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v110'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -755,7 +760,7 @@ function render() {
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
-  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
   v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; state.cm = null; render(); });
@@ -770,6 +775,7 @@ function render() {
   fitText(v);
   if (state.tab === 'set') bindSet(v);
   if (state.tab === 'calls') bindCalls(v);
+  if (state.tab === 'curves') carteInit(v);
   if (state.tab === 'seo') bindSeo(v);
   if (fid) { const n = document.getElementById(fid); if (n && document.activeElement !== n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(fpos[0], fpos[1]); } catch (e) {} } }
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
@@ -1100,6 +1106,51 @@ function missionsHtml(se) {
   return (se.v || []).map((a, n) => `<div class="line-item"><span style="color:var(--mut)">Mission ${n + 1}</span><b>${eur(a)}</b></div>`).join('') || '<span class="sub">Aucune mission</span>';
 }
 
+// ---- Carte des interventions : communes géolocalisées (geo.api.gouv.fr, mises en cache) + Leaflet ----
+const CARTE = { el: null, k: null, map: null, lib: null };
+function carteLib() {
+  if (window.L) return Promise.resolve(window.L);
+  if (CARTE.lib) return CARTE.lib;
+  CARTE.lib = new Promise((ok, ko) => {
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = () => ok(window.L); s.onerror = () => { CARTE.lib = null; ko(new Error('carte indisponible')); }; document.head.appendChild(s);
+  });
+  return CARTE.lib;
+}
+async function geoCommune(nom, cp) {
+  let G = {}; try { G = JSON.parse(localStorage.getItem('tb-geo') || '{}'); } catch (e) {}
+  const k = (cp || '') + '|' + nom; if (G[k] !== undefined) return G[k];
+  let pos = null;
+  try {
+    const u = 'https://geo.api.gouv.fr/communes?' + (cp ? 'codePostal=' + encodeURIComponent(cp) + '&' : '') + 'nom=' + encodeURIComponent(nom) + '&fields=nom,centre&boost=population&limit=1';
+    const j = await (await fetch(u)).json(); if (j && j[0] && j[0].centre) pos = [j[0].centre.coordinates[1], j[0].centre.coordinates[0]];
+    if (!pos && cp) { const j2 = await (await fetch('https://geo.api.gouv.fr/communes?codePostal=' + encodeURIComponent(cp) + '&fields=nom,centre&limit=1')).json(); if (j2 && j2[0] && j2[0].centre) pos = [j2[0].centre.coordinates[1], j2[0].centre.coordinates[0]]; }
+  } catch (e) { return null; } // hors connexion : on réessaiera
+  G[k] = pos; try { localStorage.setItem('tb-geo', JSON.stringify(G)); } catch (e) {}
+  return pos;
+}
+async function carteInit(v) {
+  const ph = v.querySelector('#carte'); if (!ph) return;
+  if (CARTE.el && CARTE.k === ph.dataset.k) { ph.replaceWith(CARTE.el); if (CARTE.map) setTimeout(() => CARTE.map.invalidateSize(), 50); return; } // même carte : on la garde telle quelle
+  CARTE.el = ph; CARTE.k = ph.dataset.k; CARTE.map = null;
+  const sel = state.cm, y = state.year, keys = sel !== null && sel !== undefined ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-'));
+  const map = {}; missionsOf(keys).forEach((x) => { if (!x.ville) return; const k = VILLE(x.ville), o = map[k] || (map[k] = { ca: 0, n: 0, cp: x.cp || '' }); o.ca += +x.v || 0; o.n++; });
+  const rows = Object.entries(map).map(([k, o]) => ({ k, ...o })).sort((a, b) => b.ca - a.ca);
+  if (!rows.length) { ph.innerHTML = '<p class="hint" style="padding:20px;text-align:center">Aucune commune renseignée.</p>'; return; }
+  let L; try { L = await carteLib(); } catch (e) { ph.innerHTML = '<p class="hint" style="padding:20px;text-align:center">Carte indisponible hors connexion.</p>'; return; }
+  if (CARTE.el !== ph) return;
+  const sombre = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const m = L.map(ph, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([44.84, -0.58], 9); CARTE.map = m;
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (sombre ? 'dark_all' : 'light_all') + '/{z}/{x}/{y}{r}.png', { maxZoom: 18, attribution: '© OpenStreetMap · © CARTO' }).addTo(m);
+  const hi = Math.max(...rows.map((r) => r.ca), 1), pts = [];
+  for (const r of rows) {
+    const pos = await geoCommune(r.k, r.cp); if (!pos || CARTE.el !== ph) continue;
+    pts.push(pos);
+    L.circleMarker(pos, { radius: 6 + 22 * Math.sqrt(r.ca / hi), color: '#E2600C', weight: 2, fillColor: '#E2600C', fillOpacity: 0.35 }).addTo(m)
+      .bindPopup(`<b>${esc(r.k)}</b><br>${eur(r.ca, 0)} · ${plur(r.n, 'dossier')}`);
+  }
+  if (pts.length > 1) m.fitBounds(pts, { padding: [24, 24], maxZoom: 11 }); else if (pts.length) m.setView(pts[0], 11);
+}
 // ---- CA par ville ----
 function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
 function villesHtml(keys, titre) {
@@ -1111,6 +1162,10 @@ function villesHtml(keys, titre) {
   return `<div class="stats"><section class="card st"><div class="row"><b>CA par ville</b><span class="sub">${titre}</span></div>
     ${top.map((r) => `<div class="hb"><div class="row"><span class="hbl">${esc(r.k)} <small>${plur(r.n, 'dossier')}</small></span><b class="nw">${eur(r.ca, 0)} <small>${tot ? Math.round(r.ca / tot * 100) : 0} %</small></b></div><div class="hbar"><i style="width:${(r.ca / hi * 100).toFixed(1)}%"></i></div></div>`).join('')}
     ${rows.length > top.length ? `<span class="sub">+ ${plur(rows.length - top.length, 'autre ville')} : ${eur(rows.slice(top.length).reduce((a, r) => a + r.ca, 0), 0)}</span>` : ''}
+  </section>
+  <section class="card st"><div class="row"><b>Carte des interventions</b><span class="sub">${titre}</span></div>
+    <div class="carte" id="carte" data-k="${esc(titre + '|' + ms.length + '|' + Math.round(tot))}"></div>
+    <span class="sub">Taille du rond = chiffre d’affaires · touche une commune pour le détail</span>
   </section></div>`;
 }
 
@@ -1352,6 +1407,8 @@ function tickerAccueil() {
   else if (ann === n.key) it.push(`<span data-go="curves">🏆 <b>${MOIS[n.m - 1]}</b> est ton meilleur mois de ${n.y}</span>`);
   if (CALLS.rows) {
     const todo = CALLS.rows.filter((x) => callKind(x) === 'todo').length, av = CALLS.rows.filter((x) => stars(x.com) !== null);
+    const nRq = D.role !== 'assistant' ? aRelancer(CALLS.rows).length : 0;
+    if (nRq) it.push(`<span data-go="calls" data-rqopen>📨 <b>${plur(nRq, 'client')}</b> à relancer aujourd’hui</span>`);
     const mcom = (CALLS.marie || []).filter((m) => m.c && String(m.c.com || '').replace(AVRE, ' ').trim()); // remarques laissées par Marie
     if (mcom.length) it.push(`<span data-go="calls">💬 Marie a commenté ${mcom.length > 1 ? '<b>' + mcom.length + ' fiches</b>' : '<b>' + esc(mcom[0].n || 'une fiche') + '</b> : « ' + esc(String(mcom[0].c.com).replace(AVRE, ' ').trim().slice(0, 60)) + ' »'}</span>`);
     if (CALLS.marie && CALLS.marie.length > mcom.length) it.push(`<span data-go="calls">✍️ Marie a complété <b>${plur(CALLS.marie.length, 'fiche')}</b></span>`);
@@ -1686,6 +1743,43 @@ async function importTP() {
   catch (e) { SEO.msgAvis = { c: 'ko', t: 'Trustpilot non enregistré : ' + e.message }; }
   render();
 }
+// ---- Réponse préparée à un avis (règles : ville citée, signature « L'équipe Diagamter Bordeaux Nord », pas de formule « prochains projets ») ----
+function prenomAvis(a) {
+  const t = String(a || '').trim(); if (!t) return '';
+  if (/^(madame|monsieur|mme|m\.|mr)\b/i.test(t)) return t.replace(/\s+[A-Z]\.?$/, '');
+  const w = t.split(/\s+/)[0]; return w.length > 1 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : t;
+}
+function texteReponse(auteur, et, ville, cle) {
+  const P = prenomAvis(auteur), bj = P ? `Bonjour ${P},` : 'Bonjour,', lieu = ville ? ` à ${ville}` : '', h = [...String(cle || auteur || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const sig = 'L’équipe Diagamter Bordeaux Nord';
+  if (et !== null && et !== undefined && et <= 2) return [bj, `Nous sommes sincèrement désolés que votre expérience lors de votre diagnostic immobilier${lieu} n’ait pas été à la hauteur de vos attentes.`, 'Nous aimerions comprendre ce qui s’est passé et trouver une solution avec vous : pouvez-vous nous contacter directement par téléphone ou par e-mail ?', 'Merci d’avoir pris le temps de nous faire ce retour.', sig].join('\n\n');
+  if (et === 3) return [bj, `Merci pour votre avis sur votre diagnostic immobilier${lieu}.`, 'Nous prenons bonne note de vos remarques : votre retour nous aide à progresser. N’hésitez pas à nous contacter directement si vous souhaitez en parler, nous serons heureux d’échanger avec vous.', sig].join('\n\n');
+  const V = [
+    [`Merci beaucoup pour votre avis et pour la confiance que vous nous avez accordée lors de votre diagnostic immobilier${lieu}.`, 'Nous sommes ravis que notre intervention se soit bien passée et que nos explications vous aient été utiles.', 'Merci d’avoir pris le temps de partager votre expérience : cela aide d’autres propriétaires de Gironde à choisir leur diagnostiqueur en toute confiance.'],
+    ['Un grand merci pour ce retour !', `Nous sommes heureux d’avoir pu réaliser votre diagnostic immobilier${lieu} dans de bonnes conditions. Des explications claires et des délais tenus, c’est ce que nous cherchons à offrir à chaque client.`, 'Votre message fait vraiment plaisir à toute l’équipe.'],
+    [`Merci pour votre avis et pour votre confiance lors de votre diagnostic${lieu}.`, 'Nous sommes très heureux que notre intervention vous ait donné entière satisfaction.', 'Votre retour compte beaucoup pour une équipe de proximité comme la nôtre, à Bordeaux et dans toute la Gironde.']
+  ][h % 3];
+  return [bj, ...V, sig].join('\n\n');
+}
+function villeAvis(cle) { // ville probable : fiche d'appel liée à l'avis → seule mission ce jour-là dans l'agenda
+  try {
+    const L = lierAvis(CALLS.rows || []), r = Object.keys(L).find((k) => L[k].cle === cle); if (!r) return '';
+    const x = CALLS.rows.find((y) => y.r === +r), d = x && jourDe(x.date); if (!d) return '';
+    const day = ((D.months[`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`] || {}).days || {})[String(d.getDate())], vs = [...new Set(((day && day.m) || []).map((m) => m.ville && VILLE(m.ville)).filter(Boolean))];
+    return vs.length === 1 ? vs[0] : '';
+  } catch (e) { return ''; }
+}
+function repBox(o, x) {
+  const R = SEO.rep, villes = [...new Set(missionsOf(Object.keys(D.months)).map((m) => m.ville && VILLE(m.ville)).filter(Boolean))].sort();
+  return `<div class="avrep">
+    <label class="lab" for="avville">Ville du diagnostic ${R.ville ? '' : '<span class="sub">— à indiquer pour la citer</span>'}</label>
+    <input class="inp" id="avville" list="avvl" value="${esc(R.ville)}" placeholder="ex. Mérignac" autocomplete="off"><datalist id="avvl">${villes.map((v) => `<option value="${esc(v)}">`).join('')}</datalist>
+    <textarea class="inp txt" id="avtxt" aria-label="Réponse proposée">${esc(R.txt)}</textarea>
+    ${SEO.repMsg ? `<span class="msg ${SEO.repMsg.c}" role="status">${esc(SEO.repMsg.t)}</span>` : ''}
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><button class="btn2" data-avcopie>📋 Copier</button><a class="btn" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener" data-avouvre>Répondre ↗</a></div>
+    <span class="sub">Copie le texte, puis colle-le dans la réponse sur ${esc(o.p.nom)}. Tu peux le modifier ici avant.</span>
+  </div>`;
+}
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
   const msg = SEO.msgAvis ? `<span class="msg ${SEO.msgAvis.c}" role="status">${esc(SEO.msgAvis.t)}</span>` : '';
@@ -1713,7 +1807,8 @@ function seoAvisBloc() {
     if (t) svg += `<text class="v" x="${(x + bw / 2).toFixed(1)}" y="${(yb - 4).toFixed(1)}" text-anchor="middle">${t}</text>`;
     svg += `<text x="${(x + bw / 2).toFixed(1)}" y="${bot + 15}" text-anchor="middle">${GBP_MC[+k.slice(5, 7) - 1].replace('.', '')}</text>`;
   });
-  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : RO ? '<span class="pl ko">Sans réponse</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button>`}</div>${(() => { const t = (SEO.textes || {})[o.p.k + '|' + x[0] + '|' + x[3]] || x[4]; return t ? `<span class="sub avt">« ${esc(t)}${t === x[4] && x[4].length >= 85 ? '…' : ''} »</span>` : ''; })()}</div>`; };
+  let repFait = false; // un seul brouillon affiché, même si l'avis apparaît deux fois
+  const ligne = (o) => { const x = o.x; return `<div class="avl"><div class="avh"><b>${esc(x[3] || 'Anonyme')}</b><span class="avs">${etoiles(x[1])}</span><span class="sub">${fdate(x[0], false).replace(/^le /, '')} · ${o.p.nom}</span>${x[2] ? '<span class="pl ok">Répondu</span>' : RO ? '<span class="pl ko">Sans réponse</span>' : `<a class="pl ko" href="${esc(o.p.lien || '#')}" target="_blank" rel="noopener">Répondre ↗</a><button class="pl none avok" data-avok="${esc(o.p.k + '|' + x[0] + '|' + x[3])}" title="La réponse n’apparaît pas sur la page publique">Déjà répondu ✓</button><button class="pl none" data-avrep="${esc(o.p.k + '|' + x[0] + '|' + x[3])}">✍️ Préparer la réponse</button>`}</div>${!x[2] && !RO && SEO.rep && SEO.rep.k === o.p.k + '|' + x[0] + '|' + x[3] && !repFait && (repFait = true) ? repBox(o, x) : ''}${(() => { const t = (SEO.textes || {})[o.p.k + '|' + x[0] + '|' + x[3]] || x[4]; return t ? `<span class="sub avt">« ${esc(t)}${t === x[4] && x[4].length >= 85 ? '…' : ''} »</span>` : ''; })()}</div>`; };
   const lim = SEO.avAll ? 120 : 6;
   const procheMot = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let pv = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, pv + (a[i - 1] === b[j - 1] ? 0 : 1)); pv = t; } } return m[b.length] <= 1; }; // une faute de frappe tolérée
   // recherche dans les avis : nom, mot, date (« novembre », « 20/11 », « 2026 »), étoiles (« 5★ », « 4 étoiles »), « sans réponse »
@@ -1804,6 +1899,15 @@ function bindAuto(v) {
 }
 function bindSeo(v) {
   v.querySelectorAll('[data-avis-go]').forEach((b) => b.onclick = async () => { SEO.avisBusy = true; SEO.msgAvis = null; render(); try { await seoMaj({ avisGo: 1 }); SEO.msgAvis = { c: 'ok', t: 'Avis relus.' }; } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } SEO.avisBusy = false; render(); });
+  v.querySelectorAll('[data-avrep]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.avrep; if (SEO.rep && SEO.rep.k === k) { SEO.rep = null; render(); return; }
+    const pk = k.split('|')[0], src = { g: SEO.avis, av: SEO.avisAV, tp: SEO.avisTP }[pk], x = src && (src.l || []).find((r) => pk + '|' + r[0] + '|' + r[3] === k);
+    const ville = villeAvis(k); SEO.repMsg = null;
+    SEO.rep = { k, ville, auteur: x ? x[3] : '', et: x ? x[1] : null, edite: false }; SEO.rep.txt = texteReponse(SEO.rep.auteur, SEO.rep.et, ville, k); render();
+  });
+  const avv = v.querySelector('#avville'); if (avv) avv.addEventListener('input', () => { const R = SEO.rep; R.ville = avv.value.trim(); if (!R.edite) { R.txt = texteReponse(R.auteur, R.et, R.ville, R.k); const t = v.querySelector('#avtxt'); if (t) t.value = R.txt; } });
+  const avt = v.querySelector('#avtxt'); if (avt) avt.addEventListener('input', () => { SEO.rep.txt = avt.value; SEO.rep.edite = true; });
+  const avc = v.querySelector('[data-avcopie]'); if (avc) avc.onclick = async () => { try { await navigator.clipboard.writeText(SEO.rep.txt); SEO.repMsg = { c: 'ok', t: '📋 Réponse copiée : colle-la dans Google.' }; } catch (e) { SEO.repMsg = { c: 'ko', t: 'Copie impossible : sélectionne le texte et copie-le.' }; } render(); };
   v.querySelectorAll('[data-avok]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = '…'; try { await seoMaj({ avisOk: { k: b.dataset.avok, on: 1 } }); } catch (e) { SEO.msgAvis = { c: 'ko', t: e.message }; } render(); });
   const av = v.querySelector('[data-avall]'); if (av) av.onclick = () => { SEO.avAll = true; render(); };
   lireSuite(v);
@@ -1918,6 +2022,20 @@ async function sendCall(payload) {
   const j = await (await fetch(callUrl('&appel=' + encodeURIComponent(b)), { cache: 'no-store', redirect: 'follow' })).json();
   if (!j || !j.ok || !j.row) throw new Error(j && j.erreur ? j.erreur : 'réponse invalide');
   return j.row;
+}
+// ---- Relances et taux de transformation des appels câlins ----
+const RELANCE_J = 7; // jours après l'intervention avant de relancer
+const auJour = () => { const n = new Date(); return `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}`; };
+function aRelancer(rows) { // mail d'avis envoyé, pas d'avis, client satisfait (ou non renseigné), pas encore relancé, intervention il y a 7 jours ou plus
+  const lim = new Date(); lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - RELANCE_J);
+  return (rows || []).filter((x) => { const d = jourDe(x.date); return callKind(x) === 'review' && up(x.satisf) !== 'NON' && up(x.relance) !== 'NON' && !x.relanceLe && d && d <= lim; })
+    .map((x) => ({ x, j: Math.round((Date.now() - jourDe(x.date)) / 864e5) })).sort((a, b) => b.j - a.j);
+}
+function tauxAppels(rows, LIENS) {
+  const N = rows.length, J = rows.filter((x) => up(x.contact) === 'OUI'), M = rows.filter((x) => up(x.avis) === 'OUI'), Av = rows.filter((x) => stars(x.com) !== null);
+  const del = Object.entries(LIENS || {}).map(([r, l]) => { const x = rows.find((y) => y.r === +r), a = x && jourDe(x.date), b = jourDe(l.r[0]); return a && b ? Math.round((b - a) / 864e5) : null; }).filter((d) => d !== null && d >= 0 && d <= 120).sort((a, b) => a - b);
+  const R = M.filter((x) => x.relanceLe), avR = R.filter((x) => stars(x.com) !== null).length, S = M.filter((x) => !x.relanceLe), avS = S.filter((x) => stars(x.com) !== null).length;
+  return { N, J: J.length, M: M.length, A: Av.length, med: del.length >= 3 ? del[Math.floor(del.length / 2)] : null, nDel: del.length, R: R.length, avR, S: S.length, avS };
 }
 function callKind(x) {
   const c = up(x.contact);
@@ -2191,8 +2309,22 @@ function vCalls() {
       <div class="mhd"><b>✍️ Marie a complété ${plur(mList.length, 'fiche')}</b><button class="btn2 sm2" data-mvu ${CALLS.mBusy ? 'disabled' : ''}>${CALLS.mBusy ? '…' : 'Vu ✓'}</button></div>
       <div class="mlist">${mList.map((m) => `<button class="mrow" data-mgo="${m.r}"><span class="cnm"><b>${esc(m.n || '(sans nom)')}</b><span class="sub">${esc(mDesc(m.c))}</span></span><span class="sub nw">${esc(fdate(m.at).replace(/^le /, ''))}</span></button>`).join('')}</div>
     </section>` : '';
+  const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const T = A ? null : tauxAppels(CALLS.rows, LIENS);
+  const tauxBox = T && T.N ? `<section class="card tx"><div class="row"><b>📈 Taux de transformation</b><span class="sub">${plur(T.N, 'fiche')}</span></div>
+      <div class="fun">${[['Fiches', T.N, null], ['Joints', T.J, pc(T.J, T.N)], ['Mail d’avis', T.M, pc(T.M, T.J)], ['Avis reçus', T.A, pc(T.A, T.M)]].map(([l, n, p], i) => `<div class="fst"><span class="lab">${l}</span><b>${n}</b>${p !== null ? `<small>${p} %</small>` : '<small>&nbsp;</small>'}<i class="fbar"><i style="width:${pc(n, T.N)}%"></i></i></div>`).join('<span class="far" aria-hidden="true">›</span>')}</div>
+      <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` · <b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail` : ''}.${T.med !== null ? ` L’avis arrive en général <b>${plur(T.med, 'jour')}</b> après l’intervention.` : ''}</span>
+      ${T.R >= 3 ? `<span class="sub">Après relance : <b>${T.avR} avis sur ${T.R}</b> (${pc(T.avR, T.R)} %) · sans relance : ${T.avS} sur ${T.S} (${pc(T.avS, T.S)} %).</span>` : T.R ? `<span class="sub">Effet des relances : visible dès 3 clients relancés (${T.R} pour l’instant).</span>` : ''}
+    </section>` : '';
+  const RQ = A ? [] : aRelancer(CALLS.rows);
+  const relBox = RQ.length ? `<section class="card rbox"><div class="row"><b>📨 À relancer aujourd’hui · ${RQ.length}</b><button class="tlink" data-rqtog>${CALLS.rqOuv ? 'Réduire' : 'Voir'}</button></div>
+      <span class="sub">Mail d’avis envoyé, intervention il y a plus de ${RELANCE_J} jours, toujours pas d’avis.</span>
+      ${CALLS.rqMsg ? `<span class="msg ${CALLS.rqMsg.c}" role="status">${esc(CALLS.rqMsg.t)}</span>` : ''}
+      ${CALLS.rqOuv ? RQ.map(({ x, j }) => `<div class="rq"><div class="rqh"><b>${esc(x.nom || x.dossier)}</b><span class="sub">${esc(x.dossier)} · il y a ${j} j</span></div>
+        <div class="rqa">${x.mail ? [['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-rq="${x.r}" data-civ="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('') : x.tel ? `<a class="mcb" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler</a>` : '<span class="sub">Pas d’e-mail</span>'}<button class="tlink" data-rqno="${x.r}" title="Ne pas relancer ce client">Pas besoin</button></div></div>`).join('') : ''}
+    </section>` : '';
   return `<main class="narrow calls">
-    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}
+    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${relBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Avis attendus</span><b>${n.review}</b></button>
@@ -2202,6 +2334,7 @@ function vCalls() {
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
+    ${tauxBox}
     <section class="card" style="gap:10px">
       <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
       ${CALLS.add ? `<div class="ocr${CALLS.drag ? ' drag' : ''}" data-ocrzone>
@@ -2227,6 +2360,21 @@ function bindCalls(v) {
   v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); CALLS.msg = null; render(); });
   v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); CALLS.msg = null; render(); });
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
+  const rqb = v.querySelector('[data-rqtog]'); if (rqb) rqb.onclick = () => { CALLS.rqOuv = !CALLS.rqOuv; CALLS.rqMsg = null; render(); };
+  const noteRelance = async (x, champs, ok) => { // enregistre tout de suite dans le fichier
+    try { const row = await sendCall({ r: x.r, dossier: x.dossier, champs }); Object.assign(x, row); CALLS.rqMsg = { c: 'ok', t: ok }; } catch (e) { CALLS.rqMsg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
+    render();
+  };
+  v.querySelectorAll('[data-rq]').forEach((a) => a.addEventListener('click', (ev) => {
+    const x = CALLS.rows.find((y) => y.r === +a.dataset.rq); if (!x) return;
+    const m = mailRelance(x, a.dataset.civ), apres = () => noteRelance(x, { relance: 'OUI', relanceLe: auJour() }, '✓ ' + (x.nom || x.dossier) + ' : relance notée (📨 ' + auJour().slice(0, 5) + ')');
+    if (navigator.clipboard && window.ClipboardItem) {
+      ev.preventDefault();
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([m.html], { type: 'text/html' }), 'text/plain': new Blob([m.texte], { type: 'text/plain' }) })])
+        .then(() => { location.href = m.vide; apres(); }, () => { location.href = m.complet; apres(); });
+    } else setTimeout(apres, 300);
+  }));
+  v.querySelectorAll('[data-rqno]').forEach((b) => b.onclick = () => { const x = CALLS.rows.find((y) => y.r === +b.dataset.rqno); if (!x) return; b.disabled = true; noteRelance(x, { relance: 'NON' }, (x.nom || x.dossier) + ' : pas de relance'); });
   v.querySelectorAll('[data-relck]').forEach((c) => c.addEventListener('change', () => { // case « Relancé » : date du jour, ou effacée si on décoche
     const d = CALLS.draft; if (!d) return; const n = new Date();
     d.relanceLe = c.checked ? `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}` : ''; render();
