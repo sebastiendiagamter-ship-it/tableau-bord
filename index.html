@@ -585,7 +585,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v113'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v114'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1112,8 +1112,9 @@ function carteLib() {
   if (window.L) return Promise.resolve(window.L);
   if (CARTE.lib) return CARTE.lib;
   CARTE.lib = new Promise((ok, ko) => {
-    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = () => ok(window.L); s.onerror = () => { CARTE.lib = null; ko(new Error('carte indisponible')); }; document.head.appendChild(s);
+    let n = 0; const fini = () => { if (++n === 2) ok(window.L); }; // on attend le style ET le script (sinon Safari place mal les ronds)
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; c.onload = fini; c.onerror = fini; document.head.appendChild(c);
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = fini; s.onerror = () => { CARTE.lib = null; ko(new Error('carte indisponible')); }; document.head.appendChild(s);
   });
   return CARTE.lib;
 }
@@ -1140,18 +1141,22 @@ async function carteInit(v) {
   let L; try { L = await carteLib(); } catch (e) { ph.innerHTML = '<p class="hint" style="padding:20px;text-align:center">Carte indisponible hors connexion.</p>'; return; }
   if (CARTE.el !== ph) return;
   const sombre = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const m = L.map(ph, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([44.84, -0.58], 9); CARTE.map = m;
+  const m = L.map(ph, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, preferCanvas: true }).setView([44.84, -0.58], 9); CARTE.map = m; // canevas : les ronds SVG ne s'affichaient pas sur iPhone
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap', className: sombre ? 'tuile-sombre' : '' }).addTo(m);
-  const hi = Math.max(...rows.map((r) => r.ca), 1), pts = [];
-  for (const r of rows) {
-    const pos = await geoCommune(r.k, r.cp); if (!pos || CARTE.el !== ph) continue;
+  const hi = Math.max(...rows.map((r) => r.ca), 1), pts = [], cvs = L.canvas({ padding: 0.5 });
+  const geo = []; for (let i = 0; i < rows.length; i += 6) geo.push(...await Promise.all(rows.slice(i, i + 6).map((r) => geoCommune(r.k, r.cp)))); // par lots de 6 : plus rapide sur iPhone
+  if (CARTE.el !== ph) return;
+  m.invalidateSize();
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], pos = geo[i]; if (!pos) continue;
     pts.push(pos);
-    L.circleMarker(pos, { radius: 6 + 22 * Math.sqrt(r.ca / hi), color: '#E2600C', weight: 2, fillColor: '#E2600C', fillOpacity: 0.35 }).addTo(m)
+    L.circleMarker(pos, { renderer: cvs, radius: 6 + 22 * Math.sqrt(r.ca / hi), color: '#E2600C', weight: 2, fillColor: '#E2600C', fillOpacity: 0.35 }).addTo(m)
       .bindPopup(`<b>${esc(r.k)}</b><br>${eur(r.ca, 0)} · ${plur(r.n, 'dossier')}`);
   }
   const proches = pts.filter((q) => Math.abs(q[0] - 44.84) < 0.65 && Math.abs(q[1] + 0.58) < 0.9); // cadrage sur la Gironde ; les missions lointaines restent sur la carte
   const cadre = proches.length > 1 ? proches : pts;
   if (cadre.length > 1) m.fitBounds(cadre, { padding: [24, 24], maxZoom: 11 }); else if (cadre.length) m.setView(cadre[0], 11);
+  setTimeout(() => { if (CARTE.map === m) m.invalidateSize(); }, 400); // après l'animation d'entrée de la carte
 }
 // ---- CA par ville ----
 function missionsOf(keys) { const out = []; keys.forEach((k) => Object.values((D.months[k] || {}).days || {}).forEach((e) => (e.m || []).forEach((x) => out.push(x)))); return out; }
