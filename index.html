@@ -604,7 +604,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v117'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v118'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -741,8 +741,8 @@ async function nvActiver() {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nvDeB64(NV.cle) });
     const j = await nvCharger('abo&ap=' + encodeURIComponent(appareil()) + '&sub=' + nvB64(new TextEncoder().encode(JSON.stringify(sub))));
     if (!j) throw new Error('enregistrement impossible');
-    await nvCharger('test');
-    NV.msg = { c: 'ok', t: 'C’est activé : une notification de test vient de partir.' };
+    const t = await nvCharger('test'), c = (t && t.envoi) || [];
+    NV.msg = c.some((x) => x === 201 || x === 200) ? { c: 'ok', t: 'C’est activé : une notification de test vient de partir.' } : { c: 'ko', t: 'Activé, mais l’envoi de test a échoué (' + (c.join(', ') || 'pas de réponse') + '). Réessaie avec le bouton de test dans Réglages › Notifications.' };
   } catch (e) { NV.msg = { c: 'ko', t: 'Activation impossible : ' + (e.message || e) }; }
   await nvEtatPush(); nvMajVues();
 }
@@ -772,7 +772,7 @@ function nvReglage() {
 function nvBrancher(el) {
   el.querySelectorAll('[data-nvactiver]').forEach((b) => b.onclick = () => nvActiver());
   el.querySelectorAll('[data-nvoff]').forEach((b) => b.onclick = () => nvDesactiver());
-  el.querySelectorAll('[data-nvtest]').forEach((b) => b.onclick = async () => { NV.msg = { c: 'wait', t: 'Envoi…' }; nvMajVues(); const j = await nvCharger('test'); NV.msg = j && j.envoi && j.envoi.some((c) => c === 201 || c === 200) ? { c: 'ok', t: 'Notification envoyée.' } : { c: 'ko', t: 'L’envoi n’a pas abouti, réactive les notifications.' }; nvMajVues(); });
+  el.querySelectorAll('[data-nvtest]').forEach((b) => b.onclick = async () => { NV.msg = { c: 'wait', t: 'Envoi…' }; nvMajVues(); const j = await nvCharger('test'); NV.msg = j && j.envoi && j.envoi.some((c) => c === 201 || c === 200) ? { c: 'ok', t: 'Notification envoyée.' } : { c: 'ko', t: 'L’envoi n’a pas abouti (' + ((j && j.envoi) || ['pas de réponse']).join(', ') + ').' }; nvMajVues(); });
   el.querySelectorAll('[data-nvtout]').forEach((b) => b.onclick = () => nvLu('tout'));
   el.querySelectorAll('[data-nvi]').forEach((b) => b.onclick = () => { const x = NV.l.find((y) => y.id === b.dataset.nvi); if (x) nvAller(x); });
   el.querySelectorAll('[data-nvfermer]').forEach((b) => b.onclick = () => nvFermer());
