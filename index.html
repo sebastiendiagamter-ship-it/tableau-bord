@@ -567,7 +567,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v101'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v102'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2289,8 +2289,8 @@ const SETPAGES = [
   { g: 'Mon activité', k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
   { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { g: 'Google', k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
-  { g: 'Équipe', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
-  { g: 'Développeur', k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
+  { g: 'Développeur', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+  { k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
   { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
@@ -2320,7 +2320,7 @@ function setSub(k) {
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
 function setList(cur) {
   const o = objAn(nowParts().y), bar = (k) => k === 'obj' && o.obj ? `<i class="pbar"><i style="width:${Math.min(100, Math.round(o.pct))}%"></i></i>` : '';
-  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => !['google', 'marie'].includes(p.k) || D.role !== 'assistant').map((p) => `${p.g && !(D.role === 'assistant' && ['Google', 'Équipe'].includes(p.g)) ? `<span class="sgh">${p.g}</span>` : ''}<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span>${bar(p.k)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
+  return `<nav class="slist" aria-label="Catégories de réglages">${SETPAGES.filter((p) => !['google', 'marie'].includes(p.k) || D.role !== 'assistant').map((p) => `${p.g && !(D.role === 'assistant' && ['Google', 'Développeur'].includes(p.g)) ? `<span class="sgh">${p.g}</span>` : ''}<button class="srow2${cur === p.k ? ' on' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}>${ico(p)}<span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span>${bar(p.k)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</nav>`;
 }
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
 const fper = (p) => p.d === p.f ? 'le ' + fd(p.d, true) : `du ${fd(p.d, p.d.slice(0, 4) !== p.f.slice(0, 4))} au ${fd(p.f, true)}`;
