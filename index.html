@@ -430,6 +430,8 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
   nav.tabs{left:50%;right:auto;width:min(calc(100% - 20px),700px);transform:translateX(-50%)}
 }
 /* ---- ordinateur (PC, Mac) ---- */
+/* barre du bas (téléphone) : l'onglet choisi = icône blanche sur fond orange plein + libellé orange */
+@media (max-width:959.98px){nav.tabs .tpill{display:none}nav.tabs button svg{box-sizing:content-box;padding:4px 14px;border-radius:14px;transition:background .2s,color .2s}nav.tabs button.on svg{background:var(--ord);color:#fff}nav.tabs button.on{color:var(--ord)}nav.tabs button{gap:2px}}
 @media (min-width:960px){
   #app{max-width:1180px;box-shadow:0 0 0 1px var(--frame)}
   header.top{position:static;padding:16px 28px 14px}
@@ -671,7 +673,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v166'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v167'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
