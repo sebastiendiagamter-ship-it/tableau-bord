@@ -137,6 +137,7 @@ nav.tabs button.on{color:var(--ord);font-weight:800}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut)}
 .legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend span{display:flex;align-items:center;gap:6px}
+.legend.l1{flex-wrap:nowrap;justify-content:space-between;gap:6px;font-size:11.5px;white-space:nowrap}.legend.l1 span{gap:4px}.legend.l1 .dot{margin-right:0}.legend.l1 .ln{width:14px;height:2px;border-top:none!important;background:repeating-linear-gradient(90deg,var(--obj) 0 4px,transparent 4px 6px)}@media (max-width:370px){.legend.l1{font-size:10.5px;gap:3px}.legend.l1 .dot{width:8px;height:8px}.legend.l1 .ln{width:11px}}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
 .line-item{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
 .line-item:last-child{border-bottom:none}
@@ -605,7 +606,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v125'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v126'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2077,7 +2078,7 @@ function seoAvisBloc() {
       ${btn}${msg}
     </section>
     <section class="card" style="gap:8px"><b style="font-size:15px">Avis reçus par mois</b><svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Avis reçus par mois et par plateforme">${svg}</svg>
-      <div class="legend">${P.map((p) => `<span><i class="dot" style="background:${p.coul}"></i>${p.nom}</span>`).join('')}<span><i class="ln" style="border-top:2px dashed var(--obj)"></i> Objectif</span></div></section>
+      <div class="legend l1">${P.map((p) => `<span><i class="dot" style="background:${p.coul}"></i>${p.nom}</span>`).join('')}<span><i class="ln" style="border-top:2px dashed var(--obj)"></i> Objectif</span></div></section>
     ${sans.length ? `<section class="card" style="gap:6px"><b style="font-size:15px">Sans réponse (${sans.length})</b>${sans.slice(0, 12).map(ligne).join('')}</section>` : ''}
     <section class="card" style="gap:6px"><b style="font-size:15px">${trouves ? 'Recherche dans les avis' : 'Derniers avis'}</b>${recherche}
       ${trouves ? `<span class="sub">${trouves.length ? plur(trouves.length, 'avis trouvé').replace('avis trouvés', 'avis trouvés') : 'Aucun avis ne correspond'}${aq.trim() || af ? ' · <button class="lnk" data-aqx>Effacer</button>' : ''}</span>${trouves.slice(0, 120).map(ligne).join('')}`
