@@ -347,6 +347,8 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .jday{display:flex;flex-direction:column;gap:2px;padding-top:6px}.jday>b{font-size:13px;color:var(--mut);text-transform:capitalize;padding-bottom:2px}
 .jrow{display:flex;gap:10px;font-size:14px;line-height:1.35;padding:5px 0;border-top:1px solid var(--line)}.jh{flex:none;width:44px;color:var(--mut);font-variant-numeric:tabular-nums}.jt{min-width:0}
+.pl.rel{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.relok{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:8px;padding:4px 9px;margin:2px 0 4px}
 .nfr{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
@@ -571,7 +573,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v104'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v105'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2129,14 +2131,14 @@ function vCalls() {
   const guide = (x, d) => {
     const st = stars(d.com), pf = d.plat || platOf(d), joint = up(d.contact) === 'OUI', mailOk = up(d.avis) === 'OUI', note = String(d.com || '').replace(AVRE, ' ').trim();
     const avisOuvert = mailOk || st !== null || d.plat;
-    const nChg = ['contact', 'avis', 'satisf', 'com', 'relance'].filter((k) => String(d[k] || '') !== String(x[k] || '')).length;
+    const nChg = ['contact', 'avis', 'satisf', 'com', 'relance', 'relanceLe'].filter((k) => String(d[k] || '') !== String(x[k] || '')).length;
     let i = 0; const E = [];
     E.push(etape(++i, !!up(d.contact), 'As-tu eu le client au téléphone ?', '', choix('contact', d)));
     if (joint || up(d.satisf)) E.push(etape(++i, !!up(d.satisf), 'Le client est-il satisfait ?', '', choix('satisf', d)));
     E.push(etape(++i, !!up(d.avis), 'As-tu envoyé le mail de demande d’avis ?', x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mail' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mavis="${esc(c)}" href="${esc(mailAvis(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>', choix('avis', d)));
     if (avisOuvert) E.push(etape(++i, st !== null, 'Le client a-t-il laissé un avis ?', st === null ? 'Choisis le site, puis touche le nombre d’étoiles' : '', `<div class="chs">${PLATS.map((p) => `<button type="button" class="cho sm${pf === p && (st !== null || d.plat) ? ' on mid' : ''}" data-plat="${p}">${p}</button>`).join('')}</div>
       <div class="strs" role="radiogroup" aria-label="Nombre d’étoiles">${[1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" aria-checked="${st === k}" aria-label="${k} étoile${k > 1 ? 's' : ''}" class="${st !== null && k <= st ? 'on' : ''}" data-star="${st === k ? 0 : k}">★</button>`).join('')}${st !== null ? `<span class="sub">${st}/5 sur ${pf}</span>` : ''}</div>${st !== null && stars(x.com) !== null ? blocAvisLie(x, LIENS) : ''}`));
-    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', up(d.relance) === 'OUI' ? (x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mrel' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail de relance pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mrel="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>') : '', choix('relance', d)));
+    E.push(etape(++i, !!up(d.relance), 'Faut-il le relancer ?', up(d.relance) === 'OUI' ? (d.relanceLe ? `<span class="relok">📨 Relance préparée le ${esc(d.relanceLe)}</span>` : '') + (x.mail ? `<span class="mciv">${CALLS.msg && CALLS.msg.c === 'mrel' ? `<span class="msg ok mmail">${esc(CALLS.msg.t)}</span>` : ''}<span class="sub">✉️ Préparer le mail de relance pour :</span>${[['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-mrel="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('')}</span>` : '<span class="sub">Pas d’adresse e-mail dans la fiche</span>') : '', choix('relance', d)));
     E.push(etape(++i, !!note, 'Une remarque ?', 'Facultatif', `<textarea class="inp txt" id="ccom" rows="2" maxlength="300" placeholder="Ce que le client a dit, quand le rappeler…">${esc(note)}</textarea>`));
     const nx = CALLS.next;
     return `${E.join('')}
@@ -2151,7 +2153,7 @@ function vCalls() {
     const lect = A && callKind(x) !== 'todo'; // Marie : seuls les clients « À appeler » sont modifiables
     return `<article class="call${open ? ' open' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier)}${x.date ? ' · <span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
-        <span class="pls">${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}${LIENS[x.r] ? ' 💬' : ''}</span>` : ''}</span></button>
+        <span class="pls">${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${x.relanceLe ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}${LIENS[x.r] ? ' 💬' : ''}</span>` : ''}</span></button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<a class="btn2" href="mailto:${esc(x.mail)}">E-mail</a>` : ''}</div>
         ${lect ? `<div class="ro">${[['Appel', libC('contact', x.contact)], ['Mail de demande d’avis', libC('avis', x.avis)], ['Client satisfait', libC('satisf', x.satisf)], ['Avis reçu', st !== null ? platOf(x) + ' · ' + '★'.repeat(st) : ''], ['Commentaires', String(x.com || '').replace(AVRE, ' ').trim()], ['Relance', libC('relance', x.relance)]].map(([l, v]) => `<div><span class="lab">${l}</span><b>${esc(v || '—')}</b></div>`).join('')}</div>
@@ -2220,12 +2222,13 @@ function bindCalls(v) {
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
   v.querySelectorAll('[data-mrel]').forEach((a) => a.addEventListener('click', (ev) => { // mail de relance : même fonctionnement que la demande d'avis
     const x = CALLS.rows.find((y) => y.r === CALLS.open); if (!x) return;
-    const m = mailRelance(x, a.dataset.mrel), ouvre = (u) => { location.href = u; };
+    const m = mailRelance(x, a.dataset.mrel), ouvre = (u) => { location.href = u; }, d = CALLS.draft, n = new Date();
+    if (d) d.relanceLe = `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}`; // date de la relance : à enregistrer avec la fiche
     if (navigator.clipboard && window.ClipboardItem) {
       ev.preventDefault();
       navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([m.html], { type: 'text/html' }), 'text/plain': new Blob([m.texte], { type: 'text/plain' }) })])
-        .then(() => { CALLS.msg = { c: 'mrel', t: '📋 Relance copiée avec le lien « Je donne mon avis » : dans le mail, appuie dans le corps du message puis sur « Coller ».' }; render(); ouvre(m.vide); }, () => ouvre(m.complet));
-    }
+        .then(() => { CALLS.msg = { c: 'mrel', t: '📋 Relance copiée avec le lien « Je donne mon avis » : dans le mail, appuie dans le corps du message puis sur « Coller ». Pense à enregistrer la fiche.' }; render(); ouvre(m.vide); }, () => { render(); ouvre(m.complet); });
+    } else setTimeout(render, 300);
   }));
   v.querySelectorAll('[data-mavis]').forEach((a) => a.addEventListener('click', (ev) => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft; if (!x) return;
@@ -2244,7 +2247,7 @@ function bindCalls(v) {
   if (sv) sv.onclick = async () => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft, ch = {};
     if (D.role === 'assistant' && callKind(x) !== 'todo') { CALLS.msg = { c: 'ko', t: 'Fiche en lecture seule' }; render(); return; }
-    ['contact', 'avis', 'satisf', 'com', 'relance'].forEach((k) => { if (String(d[k] || '') !== String(x[k] || '')) ch[k] = d[k] || ''; });
+    ['contact', 'avis', 'satisf', 'com', 'relance', 'relanceLe'].forEach((k) => { if (String(d[k] || '') !== String(x[k] || '')) ch[k] = d[k] || ''; });
     if (!Object.keys(ch).length) { CALLS.msg = { c: 'wait', t: 'Rien à enregistrer' }; render(); return; }
     CALLS.saving = true; CALLS.msg = null; render();
     try { const row = await sendCall({ r: x.r, dossier: x.dossier, champs: ch }); Object.assign(x, row); CALLS.draft = Object.assign({}, row); CALLS.msg = { c: 'ok', t: '✓ Enregistré' }; }
