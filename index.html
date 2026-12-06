@@ -670,7 +670,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v150'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v151'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2369,7 +2369,7 @@ function seoAvisBloc() {
     { k: 'av', nom: 'Avis Vérifiés', d: av, lien: av && av.lien, coul: 'var(--blue)' },
     { k: 'tp', nom: 'Trustpilot', d: tp, lien: tp && tp.lien, coul: 'var(--ok)' },
   ].filter((p) => p.d && p.d.l).map((p) => { const ok = new Set(SEO.avisOk || []); return Object.assign({}, p, { d: Object.assign({}, p.d, { l: p.d.l.map((x) => !x[2] && ok.has(p.k + '|' + x[0] + '|' + x[3]) ? [x[0], x[1], 1, x[3], x[4]] : x) }) }); });
-  if (!P.length) return `${effetAppels()}<section class="card" style="gap:10px"><b style="font-size:15px">Tes avis</b><span class="sub">Pas encore d’avis relevés.</span>${btn}${msg}</section>`;
+  if (!P.length) return `${effetAppels()}<section class="card" style="gap:10px"><b style="font-size:15px">Avis</b><span class="sub">Pas encore d’avis relevés.</span>${btn}${msg}</section>`;
   const tous = P.flatMap((p) => p.d.l.map((x) => ({ x, p })) ).sort((a, b) => a.x[0] < b.x[0] ? 1 : -1);
   const sans = tous.filter((o) => !o.x[2]);
   const ms = []; { const d = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1, 1); for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); ms.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); } }
@@ -2435,7 +2435,7 @@ function seoAvisBloc() {
     </section>` : `<section class="card" style="gap:6px"><b style="font-size:15px">Toi face à la carte Google</b><span class="sub">Les fiches concurrentes (note, nombre d’avis, présence dans la carte) seront relevées lundi matin avec tes mots clés.</span></section>`;
   const nCe = P.reduce((s, p) => s + cnt(p, cur), 0), nPr = P.reduce((s, p) => s + cnt(p, prec), 0);
   return `${tpRappel()}${objAvisCarte()}${effetAppels()}<section class="card" style="gap:10px">
-      <div class="row"><b style="font-size:15px">Tes avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
+      <div class="row"><b style="font-size:15px">Avis</b><span class="sub">${totNb} avis · +${nCe} ce mois-ci (${GBP_MC[+prec.slice(5, 7) - 1]} : ${nPr})</span></div>
       <div class="gtab ptab"><div class="gh"><span>Plateforme</span><span>Note</span><span>Avis</span><span>Mois</span><span title="Sans réponse">À rép.</span></div>${P.map(ligneP).join('')}</div>
       ${tp ? `<span class="sub">Trustpilot affiche un « TrustScore » (${f1(tp.note)}) qui pénalise les fiches avec peu d’avis ; la moyenne réelle de tes avis Trustpilot est indiquée dessous.</span>` : ''}
       ${RO ? '' : `<a class="btn2" href="${AVIS_LIEN}" target="_blank" rel="noopener">Répondre aux avis Google ↗</a>`}
