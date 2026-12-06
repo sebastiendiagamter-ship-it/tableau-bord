@@ -605,7 +605,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v123'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v124'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1572,8 +1572,8 @@ function tickerAccueil() {
   for (let i = -dow; i < 7 - dow; i++) { const d = new Date(n.y, n.m - 1, n.d + i), e = ((D.months[`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`] || {}).days || {})[d.getDate()]; if (e) sem += tot(e); }
   if (sem > 0) it.push(`<span data-go="cal">🗓️ Cette semaine : <b>${eur(sem, 0)}</b></span>`);
   if (m.obj) it.push(`<span>🎯 Objectif de ${MOIS[n.m - 1]} : <b>${Math.round(m.ca / m.obj * 100)} %</b></span>`);
-  const oav = SEO.avis ? objAvis() : null;
-  if (oav) it.push(`<span data-go="seo" data-avisgo>⭐ Avis Google de ${MOIS[n.m - 1]} : <b>${oav.fait} / ${oav.obj}</b>${oav.fait >= oav.obj ? ' 🎉' : ''}</span>`);
+  const oav = objAvis();
+  if (oav) it.push(`<span data-go="seo" data-avisgo>⭐ Avis de ${MOIS[n.m - 1]} : <b>${oav.fait} / ${oav.obj}</b>${oav.fait >= oav.obj ? ' 🎉' : ''}</span>`);
   // meilleur mois de l'année
   const ann = Object.keys(D.months).filter((k) => k.startsWith(n.y + '-') && k <= n.key && D.months[k].ca > 0).sort((a, b) => D.months[b].ca - D.months[a].ca)[0];
   if (ann && ann !== n.key) it.push(`<span data-go="curves">🏆 Meilleur mois ${n.y} : <b>${MOIS[+ann.slice(5) - 1]}</b> · ${eur(D.months[ann].ca, 0)}</span>`);
@@ -1962,15 +1962,18 @@ function avisCibles() {
   brut.map((x, i) => [x - v[i], i]).sort((p, q) => q[0] - p[0]).slice(0, AVIS_AN - v.reduce((t, x) => t + x, 0)).forEach(([, i]) => v[i]++);
   return { v, coef: w.map((x) => x / sw * 12) };
 }
-function objAvisCalc(g, cle) {
-  const l = (g && g.l) || [], m = +cle.slice(5, 7), c = avisCibles();
-  return { cle, fait: l.filter((x) => String(x[0]).slice(0, 7) === cle).length, obj: c.v[m - 1], coef: c.coef[m - 1], mois: MOIS[m - 1] };
+// toutes plateformes : Google (relevé du lundi), Avis Vérifiés (relevé du lundi), Trustpilot (mis à jour avec le favori)
+const avisSources = () => [['Google', SEO.avis], ['Avis Vérifiés', SEO.avisAV], ['Trustpilot', SEO.avisTP]].filter((p) => p[1] && p[1].l);
+const nbAvis = (pre) => avisSources().map(([nom, d]) => [nom, d.l.filter((x) => String(x[0]).startsWith(pre)).length]);
+function objAvisCalc(cle) {
+  const m = +cle.slice(5, 7), c = avisCibles(), par = nbAvis(cle);
+  return { cle, fait: par.reduce((t, z) => t + z[1], 0), par, obj: c.v[m - 1], coef: c.coef[m - 1], mois: MOIS[m - 1] };
 }
 function objAvis() {
-  if (!SEO.avis || !SEO.avis.l) return null;
-  const n = nowParts(), o = objAvisCalc(SEO.avis, n.key);
-  return Object.assign(o, { jour: n.d, nbJ: new Date(n.y, n.m, 0).getDate(), an: n.y, faitAn: SEO.avis.l.filter((x) => String(x[0]).slice(0, 4) === String(n.y)).length,
-    prec: objAvisCalc(SEO.avis, n.m === 1 ? (n.y - 1) + '-12' : n.y + '-' + pad2(n.m - 1)) });
+  if (!avisSources().length) return null;
+  const n = nowParts(), o = objAvisCalc(n.key);
+  return Object.assign(o, { jour: n.d, nbJ: new Date(n.y, n.m, 0).getDate(), an: n.y, faitAn: nbAvis(String(n.y) + '-').reduce((t, z) => t + z[1], 0),
+    prec: objAvisCalc(n.m === 1 ? (n.y - 1) + '-12' : n.y + '-' + pad2(n.m - 1)) });
 }
 function objAvisCarte() {
   const o = objAvis(); if (!o) return '';
@@ -1981,7 +1984,7 @@ function objAvisCarte() {
     ${o.fait ? `<path d="${arc}" pathLength="100" fill="none" stroke="${atteint ? 'var(--ok)' : 'var(--or)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(Math.min(1, o.fait / o.obj) * 100).toFixed(1)} 300"/>` : ''}
     ${atteint ? '' : `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`}
     <text x="100" y="88" text-anchor="middle" class="gv">${o.fait}<tspan class="gs"> / ${o.obj}</tspan></text>
-    <text x="100" y="126" text-anchor="middle" class="gl">avis Google en ${o.mois}</text></svg>`;
+    <text x="100" y="126" text-anchor="middle" class="gl">avis en ${o.mois}</text></svg>`;
   const fin = `d’ici le ${o.nbJ} ${o.mois}`;
   const pace = atteint ? `<div class="pace ok"><b>🎉 Objectif atteint${o.fait > o.obj ? ' · ' + (o.fait - o.obj) + ' de plus' : ''}</b><span>Bravo ! Chaque avis en plus renforce la fiche Google.</span></div>`
     : o.fait >= Math.floor(att) ? `<div class="pace"><b>Dans le rythme · encore ${reste} avis</b><span>${fin}</span></div>`
@@ -1989,7 +1992,7 @@ function objAvisCarte() {
   const p = o.prec;
   return `<section class="card" style="gap:10px"><div class="row"><b style="font-size:15px">🎯 Objectif d’avis de ${o.mois}</b><span class="sub">${atteint ? '100 %' : Math.round(o.fait / o.obj * 100) + ' %'}</span></div>
     ${svg}${pace}
-    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Objectif annuel : ${AVIS_AN} avis Google, répartis selon la saisonnalité ${D && D.role === 'assistant' ? 'de l’activité' : 'de ton chiffre d’affaires'} (${o.mois}\u00a0: ×${o.coef.toFixed(2).replace('.', ',')}). En\u00a0${o.an}\u00a0: ${o.faitAn} avis sur ${AVIS_AN}.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`;
+    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Détail du mois : ${o.par.map((z) => z[0] + ' ' + z[1]).join(' · ')}.<br>Objectif annuel : ${AVIS_AN} avis (Google, Avis Vérifiés et Trustpilot), répartis selon la saisonnalité ${D && D.role === 'assistant' ? 'de l’activité' : 'de ton chiffre d’affaires'} (${o.mois}\u00a0: ×${o.coef.toFixed(2).replace('.', ',')}). En\u00a0${o.an}\u00a0: ${o.faitAn} avis sur ${AVIS_AN}.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`;
 }
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
