@@ -345,6 +345,8 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 #apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
 body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:none}body.assist nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .slist{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.jday{display:flex;flex-direction:column;gap:2px;padding-top:6px}.jday>b{font-size:13px;color:var(--mut);text-transform:capitalize;padding-bottom:2px}
+.jrow{display:flex;gap:10px;font-size:14px;line-height:1.35;padding:5px 0;border-top:1px solid var(--line)}.jh{flex:none;width:44px;color:var(--mut);font-variant-numeric:tabular-nums}.jt{min-width:0}
 .nfr{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .srow2:last-child{border-bottom:none}
@@ -565,7 +567,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v100'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v101'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -591,6 +593,7 @@ function startAssist() {
   state.tab = 'calls';
   splash();
   render();
+  jrn('Connexion', 'Ouvre l’appli');
 }
 function start() {
   if (D.role === 'assistant') return startAssist();
@@ -762,6 +765,7 @@ function render() {
   const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   try { fxApres(v); } catch (e) {}
   histo();
+  try { jrnVue(); } catch (e) {}
 }
 // Bouton / geste « retour » : revient à l'écran précédent de l'appli au lieu de la quitter
 const HIST = { k: null, pop: false };
@@ -1836,6 +1840,46 @@ const platOf = (x) => { const m = AVRE.exec(x.com || ''); return (m && platNorm(
 const avisCom = (com, k, p) => { const rest = String(com || '').replace(AVRE, ' ').trim(); return k ? k + ' étoile' + (k > 1 ? 's' : '') + (p && p !== 'Google' ? ' ' + p : '') + (rest ? ' · ' + rest : '') : rest; };
 const up = (t) => String(t || '').trim().toUpperCase();
 const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// ---- Journal d'activité de Marie (lu par Sébastien dans Réglages › Développeur) ----
+const estMarie = () => !!(D && D.role === 'assistant' && !VUE_PATRON); // l'aperçu « Vue de Marie » du patron n'est jamais journalisé
+const JRN = { q: [], t: null, sig: null, cache: 0 }, JRNV = { state: 'idle', l: null, f: 'tout' };
+function appareil() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'PC' : 'autre'; }
+function jrn(type, d) { if (!estMarie()) return; JRN.q.push([new Date().toISOString(), type, String(d || '').slice(0, 160), appareil()]); clearTimeout(JRN.t); JRN.t = setTimeout(jrnEnvoi, 3000); }
+function jrnEnvoi() {
+  clearTimeout(JRN.t); if (!JRN.q.length || !estMarie()) return;
+  const lot = JRN.q.splice(0, 8);
+  try { const b = btoa(unescape(encodeURIComponent(JSON.stringify(lot)))); fetch(callUrl('&log=' + encodeURIComponent(b)), { keepalive: true, cache: 'no-store' }).catch(() => { JRN.q.unshift(...lot); }); } catch (e) {}
+  if (JRN.q.length) JRN.t = setTimeout(jrnEnvoi, 1500);
+}
+function jrnVue() { // écran consulté, filtre, fiche ouverte
+  if (!estMarie()) return;
+  const sig = state.tab + '|' + CALLS.f + '|' + (CALLS.open || ''); if (sig === JRN.sig) return;
+  const av = (JRN.sig || '').split('|'); JRN.sig = sig;
+  const lib = { todo: 'À appeler', review: 'Avis attendus', done: 'Avis reçus', all: 'Tous' };
+  if (state.tab === 'calls' && CALLS.open && String(CALLS.open) !== av[2]) { const x = (CALLS.rows || []).find((y) => y.r === CALLS.open); jrn('Fiche', 'Ouvre la fiche ' + (x ? x.nom || x.dossier : '')); }
+  else if (state.tab === 'seo' && av[0] !== 'seo') jrn('Page', 'Consulte les avis Google');
+  else if (state.tab === 'calls' && (av[0] !== 'calls' || av[1] !== CALLS.f)) jrn('Page', 'Appels câlins › ' + (lib[CALLS.f] || CALLS.f));
+}
+document.addEventListener('click', (e) => {
+  if (!estMarie() || !e.target.closest) return;
+  const x = (CALLS.rows || []).find((y) => y.r === CALLS.open), nom = x ? x.nom || x.dossier : '';
+  if (e.target.closest('a[href^="tel:"]')) jrn('Action', 'Appelle ' + nom);
+  else if (e.target.closest('a[href^="mailto:"]')) jrn('Action', 'Écrit un e-mail à ' + nom);
+  else if (e.target.closest('[data-mavis]')) jrn('Action', 'Prépare le mail de demande d’avis pour ' + nom);
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (!estMarie()) return;
+  if (document.hidden) { JRN.cache = Date.now(); jrnEnvoi(); }
+  else if (JRN.cache && Date.now() - JRN.cache > 5 * 60e3) jrn('Connexion', 'Revient dans l’appli');
+});
+const jLoc = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const jrnQuand = (iso) => { const d = new Date(iso), auj = nowParts().iso, j = jLoc(iso); return (j === auj ? 'aujourd’hui' : fd(j, false)) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '); };
+async function loadJournal() {
+  JRNV.state = 'loading'; if (state.tab === 'set') render();
+  try { const j = await (await fetch(callUrl('&journal=400'), { cache: 'no-store', redirect: 'follow' })).json(); if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide'); JRNV.l = j.journal || []; JRNV.state = 'ok'; }
+  catch (e) { JRNV.state = 'err'; JRNV.err = /journal|invalide/i.test(e.message) ? 'Le script Google n’est pas encore à jour' : 'Pas de connexion'; }
+  if (state.tab === 'set') render();
+}
 function callUrl(extra) { const c = callsCfg(); return c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + extra + '&t=' + Date.now(); }
 async function loadCalls(force) {
   const c = callsCfg(); if (!c || CALLS.busy) return;
@@ -2246,6 +2290,7 @@ const SETPAGES = [
   { k: 'off', t: 'Congés', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { g: 'Google', k: 'google', t: 'Avis et positions', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
   { g: 'Équipe', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
+  { g: 'Développeur', k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
   { g: 'Appli', k: 'widget', t: 'Widget iPhone', bg: 'var(--or)', ic: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>' },
   { k: 'look', t: 'Apparence', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/>' },
   { k: 'account', t: 'Cet appareil', bg: 'var(--or)', ic: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>' },
@@ -2261,6 +2306,7 @@ function setSub(k) {
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
   if (k === 'widget') return '3 modèles : CA, visibilité, ou les deux';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
+  if (k === 'dev') { if (JRNV.state === 'idle') loadJournal(); const c = (JRNV.l || []).find((x) => x[1] === 'Connexion'); return c ? 'Dernière connexion : ' + jrnQuand(c[0]) : JRNV.state === 'ok' ? 'Aucune connexion de Marie enregistrée' : 'Connexions et actions de Marie'; }
   if (k === 'google') {
     if (tpDu()) return 'Trustpilot à mettre à jour';
     const a = SEO.auto; if (!a) { if (SEO.state !== 'err') loadSeo(); return 'Avis Google et positions des mots clés'; }
@@ -2287,6 +2333,20 @@ function totObj() { // contrôle : somme des 12 mois face à l'objectif annuel
   return Math.abs(d) < 1 ? `<div class="otot ok">✓ Total des 12 mois : ${eur(tot, 0)}</div>` : `<div class="otot ecart">Total des 12 mois : ${eur(tot, 0)} · ${d > 0 ? d.toLocaleString('fr-FR') + ' € de plus' : (-d).toLocaleString('fr-FR') + ' € de moins'} que l’objectif annuel</div>`;
 }
 function setPage(k) {
+  if (k === 'dev') {
+    if (JRNV.state === 'idle') loadJournal();
+    const F = { tout: 'Tout', Connexion: 'Connexions', Saisie: 'Saisies', Fiche: 'Fiches ouvertes' }, f = JRNV.f || 'tout';
+    const l = (JRNV.l || []).filter((x) => f === 'tout' || x[1] === f), ICO = { Connexion: '🔓', Page: '👀', Fiche: '📂', Saisie: '✍️', Action: '📞' };
+    const jours = []; l.forEach((x) => { const j = jLoc(x[0]), d = jours[jours.length - 1]; if (d && d.j === j) d.l.push(x); else jours.push({ j, l: [x] }); });
+    const corps = JRNV.state === 'loading' && !JRNV.l ? '<span class="sub">Chargement du journal…</span>' : JRNV.state === 'err' ? `<span class="msg ko">${esc(JRNV.err || 'Journal indisponible')}</span>` : !l.length ? '<span class="sub">Rien d’enregistré pour l’instant. Le journal se remplit dès que Marie ouvre l’appli.</span>'
+      : jours.map((d) => `<div class="jday"><b>${esc(new Date(d.j + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>${d.l.map((x) => `<div class="jrow"><span class="jh">${new Date(x[0]).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span><span class="jt">${ICO[x[1]] || '•'} ${esc(x[2])}${x[3] ? ` <small class="sub">· ${esc(x[3])}</small>` : ''}</span></div>`).join('')}</div>`).join('');
+    return `<section class="card" style="gap:10px">
+      <div class="row"><b style="font-size:15px">Activité de Marie</b><button class="btn2 sm" data-jrnmaj ${JRNV.state === 'loading' ? 'disabled' : ''}>${JRNV.state === 'loading' ? 'Lecture…' : '↻ Actualiser'}</button></div>
+      <span class="sub">Ses connexions à l’appli, les écrans consultés, les fiches ouvertes et tout ce qu’elle enregistre. Les « Vue de Marie » que tu fais toi-même ne sont pas comptées.</span>
+      <div class="seg" role="radiogroup" aria-label="Filtre">${Object.entries(F).map(([kk, lb]) => `<button role="radio" aria-checked="${f === kk}" class="${f === kk ? 'on' : ''}" data-jrnf="${kk}">${lb}</button>`).join('')}</div>
+      ${corps}
+    </section>`;
+  }
   if (k === 'marie') return `<section class="card" style="gap:10px">
       <b style="font-size:15px">Voir l’appli comme Marie</b>
       <span class="sub">Tu vois exactement l’écran de Marie : uniquement les appels câlins, sans ton chiffre d’affaires ni l’onglet Visibilité. Ce sont les vraies données du fichier « Appels calin » : ce que tu modifies dans l’aperçu est bien enregistré (sans t’envoyer d’alerte « Marie a complété des fiches »).</span>
@@ -2377,6 +2437,8 @@ function vSet() {
 }
 function bindSet(v) {
   v.querySelectorAll('[data-voirmarie]').forEach((b) => b.onclick = () => voirMarie());
+  v.querySelectorAll('[data-jrnf]').forEach((b) => b.onclick = () => { JRNV.f = b.dataset.jrnf; render(); });
+  v.querySelectorAll('[data-jrnmaj]').forEach((b) => b.onclick = () => loadJournal());
   bindAuto(v);
   v.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => { state.setPage = b.dataset.sp; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-spback]').forEach((b) => b.onclick = () => { state.setPage = null; render(); window.scrollTo(0, 0); });
