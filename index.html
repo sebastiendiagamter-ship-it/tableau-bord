@@ -358,7 +358,7 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:no
 .tx{gap:10px}.fun{display:flex;align-items:stretch;gap:4px}.fst{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.fst b{font-size:20px;font-weight:800}.fst small{font-size:12px;font-weight:700;color:var(--ord)}
 .far{align-self:center;color:var(--mut);font-size:18px}.fbar{display:block;height:5px;border-radius:3px;background:var(--dayb);margin-top:4px;overflow:hidden}.fbar>i{display:block;height:100%;background:var(--or);border-radius:3px}
 .rbox{gap:8px;border:1.5px solid color-mix(in srgb,var(--blue) 35%,transparent)}.rq{display:flex;flex-direction:column;gap:6px;padding:10px 0 4px;border-top:1px solid var(--line)}.rqh{display:flex;flex-direction:column}.rqa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.carte{height:360px;border-radius:12px;overflow:hidden;background:var(--dayb);z-index:0}.carte .leaflet-popup-content{font:14px/1.4 inherit;margin:10px 12px}
+.carte .tuile-sombre{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}.carte{height:360px;border-radius:12px;overflow:hidden;background:var(--dayb);z-index:0}.carte .leaflet-popup-content{font:14px/1.4 inherit;margin:10px 12px}
 .avrep{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px;border-radius:12px;background:var(--soft)}.avrep textarea{min-height:190px;font:400 14.5px/1.45 inherit;font-family:inherit;text-align:left;padding:10px 12px}.avrep .inp{text-align:left}
 .nfr{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .srow2{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:62px;border:none;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
@@ -585,7 +585,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v111'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v112'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -1141,7 +1141,7 @@ async function carteInit(v) {
   if (CARTE.el !== ph) return;
   const sombre = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   const m = L.map(ph, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([44.84, -0.58], 9); CARTE.map = m;
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (sombre ? 'dark_all' : 'light_all') + '/{z}/{x}/{y}{r}.png', { maxZoom: 18, attribution: '© OpenStreetMap · © CARTO' }).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap', className: sombre ? 'tuile-sombre' : '' }).addTo(m);
   const hi = Math.max(...rows.map((r) => r.ca), 1), pts = [];
   for (const r of rows) {
     const pos = await geoCommune(r.k, r.cp); if (!pos || CARTE.el !== ph) continue;
@@ -2033,9 +2033,10 @@ function aRelancer(rows) { // mail d'avis envoyé, pas d'avis, client satisfait 
 }
 function tauxAppels(rows, LIENS) {
   const N = rows.length, J = rows.filter((x) => up(x.contact) === 'OUI'), M = rows.filter((x) => up(x.avis) === 'OUI'), Av = rows.filter((x) => stars(x.com) !== null);
+  const avJ = J.filter((x) => stars(x.com) !== null).length, nJ = rows.filter((x) => up(x.contact) && up(x.contact) !== 'OUI'), avNJ = nJ.filter((x) => stars(x.com) !== null).length;
   const del = Object.entries(LIENS || {}).map(([r, l]) => { const x = rows.find((y) => y.r === +r), a = x && jourDe(x.date), b = jourDe(l.r[0]); return a && b ? Math.round((b - a) / 864e5) : null; }).filter((d) => d !== null && d >= 0 && d <= 120).sort((a, b) => a - b);
   const R = M.filter((x) => x.relanceLe), avR = R.filter((x) => stars(x.com) !== null).length, S = M.filter((x) => !x.relanceLe), avS = S.filter((x) => stars(x.com) !== null).length;
-  return { N, J: J.length, M: M.length, A: Av.length, med: del.length >= 3 ? del[Math.floor(del.length / 2)] : null, nDel: del.length, R: R.length, avR, S: S.length, avS };
+  return { N, J: J.length, avJ, nJ: nJ.length, avNJ, M: M.length, A: Av.length, med: del.length >= 3 ? del[Math.floor(del.length / 2)] : null, nDel: del.length, R: R.length, avR, S: S.length, avS };
 }
 function callKind(x) {
   const c = up(x.contact);
@@ -2312,8 +2313,9 @@ function vCalls() {
   const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
   const T = A ? null : tauxAppels(CALLS.rows, LIENS);
   const tauxBox = T && T.N ? `<section class="card tx"><div class="row"><b>📈 Taux de transformation</b><span class="sub">${plur(T.N, 'fiche')}</span></div>
-      <div class="fun">${[['Fiches', T.N, null], ['Joints', T.J, pc(T.J, T.N)], ['Mail d’avis', T.M, pc(T.M, T.J)], ['Avis reçus', T.A, pc(T.A, T.M)]].map(([l, n, p], i) => `<div class="fst"><span class="lab">${l}</span><b>${n}</b>${p !== null ? `<small>${p} %</small>` : '<small>&nbsp;</small>'}<i class="fbar"><i style="width:${pc(n, T.N)}%"></i></i></div>`).join('<span class="far" aria-hidden="true">›</span>')}</div>
+      <div class="fun">${[['Fiches', T.N, null], ['Mail d’avis envoyé', T.M, pc(T.M, T.N)], ['Avis reçus', T.A, pc(T.A, T.M)]].map(([l, n, p], i) => `<div class="fst"><span class="lab">${l}</span><b>${n}</b>${p !== null ? `<small>${p} %</small>` : '<small>&nbsp;</small>'}<i class="fbar"><i style="width:${pc(n, T.N)}%"></i></i></div>`).join('<span class="far" aria-hidden="true">›</span>')}</div>
       <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` · <b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail` : ''}.${T.med !== null ? ` L’avis arrive en général <b>${plur(T.med, 'jour')}</b> après l’intervention.` : ''}</span>
+      ${T.J && T.nJ ? `<span class="sub">Clients joints au téléphone : <b>${pc(T.J, T.N)} %</b>. Parmi eux, <b>${pc(T.avJ, T.J)} %</b> laissent un avis, contre ${pc(T.avNJ, T.nJ)} % quand on tombe sur le répondeur ou qu’ils ne répondent pas.</span>` : ''}
       ${T.R >= 3 ? `<span class="sub">Après relance : <b>${T.avR} avis sur ${T.R}</b> (${pc(T.avR, T.R)} %) · sans relance : ${T.avS} sur ${T.S} (${pc(T.avS, T.S)} %).</span>` : T.R ? `<span class="sub">Effet des relances : visible dès 3 clients relancés (${T.R} pour l’instant).</span>` : ''}
     </section>` : '';
   const RQ = A ? [] : aRelancer(CALLS.rows);
