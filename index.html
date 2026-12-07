@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v176'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v177'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2124,6 +2124,9 @@ function tpBloc() {
 const PR_JOURS = 10, TVA = 1.2, PR = { per: '12', all: false, msg: null, vue: 'app', ouv: null, cMsg: null };
 const PR_FAVORI = "javascript:(function(){if(location.host.indexOf('diagamter.com')<0||location.pathname.indexOf('DiagPilot')<0){alert('Ouvre d’abord DiagPilot (monDiagamter), puis reclique sur ce favori.');window.open('https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs','_self');return;}var t=document.querySelector('input[name=_token]');if(!t){alert('Page DiagPilot incomplète : recharge-la puis reclique.');return;}var fin=new Date().toISOString().slice(0,10);function lire(ty){var f=new FormData();f.append('_token',t.value);f.append('typeDonnees',ty);f.append('triDevisCmd','commande');f.append('filtre','filtre');f.append('start','2025-09-01');f.append('end',fin);return fetch('/monDiagamter/DiagPilot/prescripteurs',{method:'POST',body:f,credentials:'same-origin'}).then(function(r){return r.text();}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html'),tb=d.querySelector('table');if(!tb)throw new Error('tableau introuvable');var en=[].map.call(tb.rows[0].cells,function(c){return c.innerText.trim();}),idx=[];en.forEach(function(x,i){if(/^\\d{2}\\/\\d{4}$/.test(x))idx.push(i);});var mois=idx.map(function(i){var p=en[i].split('/');return p[1]+'-'+p[0];});var l=[].slice.call(tb.rows,1).map(function(r){var c=r.cells;return[c[0].innerText.trim(),idx.map(function(i){var v=(c[i]?c[i].innerText.trim().split('\\n')[0]:'0').replace(/[\\s  €]/g,'').replace(',','.');return Math.round((parseFloat(v)||0)*100)/100;})];});return{mois:mois,l:l};});}function nx(m){var y=+m.slice(0,4),o=+m.slice(5,7)+1;if(o>12){o=1;y++;}return y+'-'+(o<10?'0':'')+o;}function num(s){return parseFloat(String(s||'0').split('(')[0].split('/')[0].replace(/[\\s  €#%]/g,'').replace(',','.'))||0;}function vel(s,e){var f=new FormData();f.append('_token',t.value);f.append('start',s);f.append('end',e);return fetch('/monDiagamter/DiagPilot/venteEnLigne',{method:'POST',body:f,credentials:'same-origin'}).then(function(r){return r.ok?r.text():'';}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html'),T=[].slice.call(d.querySelectorAll('table')),kv={},t0=T.filter(function(x){return /Mon positionnement/.test(x.innerText);})[0];if(t0)[].forEach.call(t0.rows,function(r){if(r.cells.length>1)kv[r.cells[0].innerText.trim()]=r.cells[1].innerText.trim();});var cl=T.filter(function(x){return x.rows.length&&/Montant HT/.test(x.rows[0].innerText);})[0],moi=cl?[].filter.call(cl.rows,function(r){return /MALATIER|CLC DIAG/i.test(r.innerText);})[0]:null,tt=Object.keys(kv).filter(function(k){return /transformation/i.test(k);})[0];return[s,Math.round(num(kv['Total HT sur la période'])*100)/100,moi?num(moi.cells[3].innerText):0,num(kv['Position sur la période']),cl?cl.rows.length-1:0,tt?num(kv[tt]):null];}).catch(function(){return[s,0,0,0,0,null];});}var cur=fin.slice(0,7),ms=[],m='2025-09';while(nx(m)<=cur){ms.push(m);m=nx(m);}var d12=ms.length>12?ms[ms.length-12]:ms[0];Promise.all([lire('volume'),lire('valeur'),Promise.all(ms.map(function(x){return vel(x,nx(x));})),vel(d12,cur)]).then(function(a){var m={};a[1].l.forEach(function(x){m[x[0]]=x[1];});var l=a[0].l.map(function(x){return[x[0],x[1],m[x[0]]||[]];}).filter(function(x){return x[1].some(Boolean)||x[2].some(Boolean);});var j=JSON.stringify({mois:a[0].mois,l:l,vel:{m:a[2],an:a[3]}});var b=btoa(unescape(encodeURIComponent(j)));window.open('__APP__#pr='+encodeURIComponent(b),'_blank');}).catch(function(e){alert('Lecture DiagPilot impossible : '+e.message);});})();";
 const prFavori = () => PR_FAVORI.replace('__APP__', location.origin + location.pathname.replace(/index\.html$/, ''));
+// date et heure du dernier import DiagPilot : « dimanche 6 décembre à 22h30 » (« aujourd’hui à 8h12 », « hier à 22h30 »)
+const prLu = () => { const t = SEO.prescr && SEO.prescr.lu; if (!t) return ''; const d = new Date(t.slice(0, 16)), a = prAge(), h = d.getHours() + 'h' + pad2(d.getMinutes());
+  return (a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'le ' + d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + ' à ' + h; };
 const prAge = () => { const t = SEO.prescr; return t && t.lu ? Math.floor((Date.now() - new Date(t.lu.slice(0, 10) + 'T12:00').getTime()) / 864e5) : null; };
 async function importPR() {
   const m = /[#&]pr=([^&]+)/.exec(location.hash || ''); if (!m) return;
@@ -2201,7 +2204,7 @@ function apporteursCarte() {
       ${PR.vue === 'ranger' ? prRanger() : PR.vue === 'club' ? prParClub(c) : `${c.l.slice(0, lim).map(ligne).join('')}
       ${c.l.length > lim ? `<button class="tlink" data-prall style="align-self:center">Voir les ${c.l.length} apporteurs</button>` : ''}
       ${endo}`}
-      <span class="sub">Source : DiagPilot › Prescripteurs (commandes ; montants HT convertis en TTC, TVA 20 %), mis à jour ${a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + plur(a, 'jour')}. DiagPilot publie ses chiffres chaque dimanche, avec 15 jours de décalage.${a > PR_JOURS ? ' <b style="color:var(--bad)">À mettre à jour.</b>' : ''}</span>
+      <span class="sub">Source : DiagPilot › Prescripteurs (commandes ; montants HT convertis en TTC, TVA 20 %), dernier import ${prLu()}. DiagPilot publie ses chiffres chaque dimanche, avec 15 jours de décalage.${a > PR_JOURS ? ' <b style="color:var(--bad)">À mettre à jour.</b>' : ''}</span>
       ${msg}
       <details><summary class="sub" style="cursor:pointer">Mettre à jour depuis DiagPilot</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">${favori}${aide}</div></details>
     </section>`;
@@ -2253,7 +2256,7 @@ function velCarte() {
       <div class="vbars" role="img" aria-label="Vente en ligne par mois, en euros TTC">${barres}</div>
       ${der ? `<div class="row" style="font-size:13px;gap:8px;flex-wrap:wrap"><span><b>${cap(MOIS[+der[0].slice(5, 7) - 1])} ${der[0].slice(0, 4)}</b> : ${eur(ttc(der[1]), 0)} · ${plur(der[2], 'commande')}</span><span class="sub">${der[3] ? '#' + der[3] + ' sur ' + der[4] + ' bureaux' : ''}</span></div>` : ''}
       ${an[5] != null ? `<span class="sub">Taux de transformation en ligne sur 12 mois : <b>${String(an[5]).replace('.', ',')} %</b> (devis en ligne devenus commandes).</span>` : ''}
-      <span class="sub">Source : DiagPilot › Vente en ligne (montants HT convertis en TTC, TVA 20 %), du ${mc(ms[0][0])} au ${mc(der[0])}, mis à jour ${a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + plur(a, 'jour')}. Seuls tes propres chiffres sont repris ; le mois en cours n’est pas encore publié.</span>
+      <span class="sub">Source : DiagPilot › Vente en ligne (montants HT convertis en TTC, TVA 20 %), du ${mc(ms[0][0])} au ${mc(der[0])}, dernier import ${prLu()}. Seuls tes propres chiffres sont repris ; le mois en cours n’est pas encore publié.</span>
     </section>`;
 }
 // ---- Clubs d'entrepreneurs : chaque apporteur est rangé dans un club (un seul), le CA est regroupé par club ----
@@ -3174,7 +3177,7 @@ function setSub(k) {
   if (k === 'notif') return { on: 'Activées sur cet appareil', off: 'À activer sur cet appareil', denied: 'Refusées dans les réglages de l’iPhone', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Nouveautés et pastille sur l’icône';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
   if (k === 'clubs') { if (!SEO.prescr) { if (SEO.prescr === undefined && SEO.state !== 'err') loadSeo(); return 'BNI, BIG, Les Pros de l’Immo'; } const n = prARanger().length; return n ? plur(n, 'apporteur') + ' à ranger' : 'BNI, BIG, Les Pros de l’Immo · tout est rangé'; }
-  if (k === 'diag') { const a = prAge(); return a === null ? 'Apporteurs et vente en ligne : à importer' : a > PR_JOURS ? 'À mettre à jour (dernière il y a ' + plur(a, 'jour') + ')' : 'Apporteurs et vente en ligne · mis à jour ' + (a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + plur(a, 'jour')); }
+  if (k === 'diag') { const a = prAge(); return a === null ? 'Apporteurs et vente en ligne : à importer' : a > PR_JOURS ? 'À mettre à jour (dernière il y a ' + plur(a, 'jour') + ')' : 'Dernier import ' + prLu(); }
   if (k === 'dev') { if (JRNV.state === 'idle') loadJournal(); const c = (JRNV.l || []).find((x) => x[1] === 'Connexion'); return c ? 'Dernière connexion : ' + jrnQuand(c[0]) : JRNV.state === 'ok' ? 'Aucune connexion de Marie enregistrée' : 'Connexions et actions de Marie'; }
   if (k === 'google') {
     if (tpDu()) return 'Trustpilot à mettre à jour';
@@ -3255,7 +3258,7 @@ function setPage(k) {
   if (k === 'diag') {
     const a = prAge(), P = SEO.prescr, V = P && P.vel;
     return `<section class="card" style="gap:10px"><b style="font-size:15px">🤝 Import depuis DiagPilot</b>
-      <span class="sub">${P && P.lu ? `Dernier import : ${a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + plur(a, 'jour')} · ${plur(P.l.length, 'apporteur')}${V ? ' et ta vente en ligne' : ''}.${a > PR_JOURS ? ' <b style="color:var(--bad)">À mettre à jour.</b>' : ''}` : 'Aucun import pour l’instant.'}</span>
+      <span class="sub">${P && P.lu ? `Dernier import : <b>${prLu()}</b> · ${plur(P.l.length, 'apporteur')}${V ? ' et ta vente en ligne' : ''}.${a > PR_JOURS ? ' <b style="color:var(--bad)">À mettre à jour.</b>' : ''}` : 'Aucun import pour l’instant.'}</span>
       <span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome (remplace l’ancien s’il y en a un).</span>
       ${prBouton()}
       <span class="sub"><b>Chaque semaine :</b> ouvre <a href="https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs" target="_blank" rel="noopener">DiagPilot › Prescripteurs</a> puis clique sur le favori. DiagPilot publie ses chiffres le dimanche, avec 15 jours de décalage. Ton mot de passe n’est enregistré nulle part ; seuls tes propres chiffres sont repris.</span></section>
