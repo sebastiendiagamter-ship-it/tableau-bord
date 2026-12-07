@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v188'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v189'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2733,6 +2733,15 @@ function nomFamille(nom) {
 }
 // Outlook supprime les lignes vides (<br><br>) au collage : chaque paragraphe devient un <p>, séparé par un paragraphe vide (&nbsp;) qu'il garde
 const paraMail = (t) => '<p style="margin:0">' + t + '</p>', LIGNE_VIDE = '<p style="margin:0">&nbsp;</p>';
+// Marie envoie ses mails depuis son PC avec Outlook dans Edge : sur ordinateur, son mail s'ouvre dans Outlook sur le web (nouvel onglet) au lieu de l'appli de messagerie
+const surPC = () => !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+function ouvreMail(u) {
+  if (!(D && D.role === 'assistant' && surPC())) { location.href = u; return; }
+  const [dest, q] = String(u).replace(/^mailto:/, '').split('?'), p = new URLSearchParams(q || '');
+  const w = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(decodeURIComponent(dest || '')) + '&subject=' + encodeURIComponent(p.get('subject') || '') + (p.get('body') ? '&body=' + encodeURIComponent(p.get('body')) : '');
+  const f = window.open(w, '_blank'); if (!f) location.href = w;
+}
+const colle = () => surPC() ? 'clique dans le corps du message puis fais Ctrl + V' : 'appuie dans le corps du message puis sur « Coller »';
 function mailAvis(x, civ) { // texte du mail : version avec lien cliquable (copiée) + version simple (secours)
   const n = nomFamille(x.nom), sal = 'Bonjour ' + civ + (n ? ' ' + n : '') + ',';
   const P = [sal, 'Merci encore pour la confiance que vous nous avez accordée dans le cadre de votre diagnostic.',
@@ -3156,19 +3165,19 @@ function bindCalls(v) {
   v.querySelectorAll('[data-civouv]').forEach((b) => b.onclick = () => { CALLS.civ = CALLS.open; render(); });
   v.querySelectorAll('[data-mrel]').forEach((a) => a.addEventListener('click', (ev) => { // mail de relance : même fonctionnement que la demande d'avis
     const x = CALLS.rows.find((y) => y.r === CALLS.open); if (!x) return;
-    const m = mailRelance(x, a.dataset.mrel), ouvre = (u) => { location.href = u; }, d = CALLS.draft, n = new Date();
+    const m = mailRelance(x, a.dataset.mrel), ouvre = ouvreMail, d = CALLS.draft, n = new Date();
     if (d && remRel(d)) d.com = (String(d.com || '').trim() + ' ' + remRel(d)).trim();
     if (d) d.relanceLe = `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}`; // date de la relance : à enregistrer avec la fiche
     if (navigator.clipboard && window.ClipboardItem) {
       ev.preventDefault();
       navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([m.html], { type: 'text/html' }), 'text/plain': new Blob([m.texte], { type: 'text/plain' }) })])
-        .then(() => { CALLS.msg = { c: 'mrel', t: '📋 Relance copiée avec le lien « Je donne mon avis » : dans le mail, appuie dans le corps du message puis sur « Coller ». Pense à enregistrer la fiche.' }; render(); ouvre(m.vide); }, () => { render(); ouvre(m.complet); });
+        .then(() => { CALLS.msg = { c: 'mrel', t: '📋 Relance copiée avec le lien « Je donne mon avis » : dans le mail, ' + colle() + '. Pense à enregistrer la fiche.' }; render(); ouvre(m.vide); }, () => { render(); ouvre(m.complet); });
     } else setTimeout(render, 300);
   }));
   v.querySelectorAll('[data-mavis]').forEach((a) => a.addEventListener('click', (ev) => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft; if (!x) return;
-    const m = mailAvis(x, a.dataset.mavis), ouvre = (u) => { location.href = u; };
-    const coche = () => { if (d && up(d.avis) !== 'OUI') { d.avis = 'OUI'; } CALLS.msg = { c: 'mail', t: '📋 Texte copié avec le lien « Je donne mon avis » : dans le mail, appuie dans le corps du message puis sur « Coller ».' }; render(); };
+    const m = mailAvis(x, a.dataset.mavis), ouvre = ouvreMail;
+    const coche = () => { if (d && up(d.avis) !== 'OUI') { d.avis = 'OUI'; } CALLS.msg = { c: 'mail', t: '📋 Texte copié avec le lien « Je donne mon avis » : dans le mail, ' + colle() + '.' }; render(); };
     // le lien cliquable n'existe pas dans un « mailto » : on copie le texte mis en forme, puis on ouvre le mail (destinataire + objet)
     if (navigator.clipboard && window.ClipboardItem) {
       ev.preventDefault();
