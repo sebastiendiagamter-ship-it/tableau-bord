@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v222'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v223'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2714,7 +2714,7 @@ async function loadCalls(force) {
 function marieAVoir() { // fiches modifiées par Marie pas encore vues : journal + notifications « Marie » non lues
   if (!D || D.role === 'assistant') return [];
   const l = (CALLS.marie || []).slice(), vu = new Set(l.map((m) => m.r));
-  (NV.l || []).filter((y) => y.k === 'marie' && !y.lu && y.r && !vu.has(y.r)).forEach((y) => { vu.add(y.r); l.push({ r: y.r, c: {}, at: y.at, txt: (y.b || y.t || '').replace(/^[^\wÀ-ÿ«]+/, '') }); });
+  (NV.l || []).filter((y) => y.k === 'marie' && !y.lu && y.r && !vu.has(y.r)).forEach((y) => { vu.add(y.r); l.push({ r: y.r, c: {}, at: y.at, txt: (y.b || y.t || '').replace(/^[^\wÀ-ÿ«]+/, '').replace(/^[^:«]{1,60} : /, '') }); });
   return l.sort((a, b) => String(a.at || '') < String(b.at || '') ? -1 : 1);
 }
 function marieVu(r) { // marque vue(s) côté journal et côté notifications
