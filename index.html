@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v221'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v222'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -785,7 +785,7 @@ function nvBadge() {
   try { if (navigator.setAppBadge) NV.n ? navigator.setAppBadge(NV.n).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); } catch (e) {} // pastille sur l'icône de l'appli
 }
 async function nvCharger(extra) {
-  if (!nvPatron() || NV.busy) return null; NV.busy = true;
+  if (!nvPatron() || NV.busy) return null; NV.busy = true; const mAv = marieAVoir().map((m) => m.r).join();
   try {
     const j = await (await fetch(callUrl('&nouv=' + (extra || 'liste')), { cache: 'no-store', redirect: 'follow' })).json();
     if (!j || !j.ok) throw new Error(j && j.erreur || 'réponse invalide');
@@ -793,7 +793,7 @@ async function nvCharger(extra) {
     if (NV.n > avant && avant !== null && NV.st === 'ok') { const b = document.getElementById('cloche'); if (b) { b.classList.remove('sonne'); void b.offsetWidth; b.classList.add('sonne'); } }
     return j;
   } catch (e) { NV.st = 'err'; return null; }
-  finally { NV.busy = false; nvBadge(); nvPanneau(); if (state.tab === 'set' && state.setPage === 'notif') render(); }
+  finally { NV.busy = false; nvBadge(); nvPanneau(); callsBadge(); if (state.tab === 'set' && state.setPage === 'notif') render(); else if (state.tab === 'calls' && CALLS.rows && marieAVoir().map((m) => m.r).join() !== mAv && !document.activeElement.matches('input,textarea')) render(); }
 }
 function nvQuand(iso) {
   const d = new Date(iso); if (isNaN(d)) return ''; const min = Math.round((Date.now() - d) / 60000);
@@ -2711,9 +2711,19 @@ async function loadCalls(force) {
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting()) || (state.tab === 'seo' && (SEO.vue === 'avis' || D.role === 'assistant'))) render();
 }
+function marieAVoir() { // fiches modifiées par Marie pas encore vues : journal + notifications « Marie » non lues
+  if (!D || D.role === 'assistant') return [];
+  const l = (CALLS.marie || []).slice(), vu = new Set(l.map((m) => m.r));
+  (NV.l || []).filter((y) => y.k === 'marie' && !y.lu && y.r && !vu.has(y.r)).forEach((y) => { vu.add(y.r); l.push({ r: y.r, c: {}, at: y.at, txt: (y.b || y.t || '').replace(/^[^\wÀ-ÿ«]+/, '') }); });
+  return l.sort((a, b) => String(a.at || '') < String(b.at || '') ? -1 : 1);
+}
+function marieVu(r) { // marque vue(s) côté journal et côté notifications
+  (NV.l || []).filter((y) => y.k === 'marie' && !y.lu && (r === 'tout' || y.r === r)).forEach((y) => nvLu(y.id));
+  return fetch(callUrl('&vuMarie=' + (r === 'tout' ? 1 : r)), { cache: 'no-store', redirect: 'follow' }).then((x) => x.json()).catch(() => null);
+}
 function callsBadge() {
   const b = document.getElementById('callsBadge'); if (!b) return;
-  const n = D && D.role !== 'assistant' && CALLS.marie ? CALLS.marie.length : 0;
+  const n = marieAVoir().filter((m) => (CALLS.rows || []).some((y) => y.r === m.r)).length;
   b.hidden = !n; b.textContent = n > 9 ? '9+' : n; b.title = n ? 'Marie a complété ' + plur(n, 'fiche') : '';
 }
 async function sendCall(payload) {
@@ -3070,7 +3080,7 @@ function vCalls() {
   const n = { todo: 0, review: 0, done: 0 }; let sum = 0, cnt = 0;
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
   const flt = { todo: (x) => callKind(x) === 'todo', rel: (x) => RQS.has(x.r), review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
-  const MQ = !A && !q ? (CALLS.marie || []).slice().reverse() : [], MQS = new Set(MQ.map((m) => m.r)); // fiches modifiées par Marie : affichées en haut tant que tu ne les as pas vues
+  const MQ = !A && !q ? marieAVoir().filter((m) => rows.some((y) => y.r === m.r)).reverse() : [], MQS = new Set(MQ.map((m) => m.r)); // fiches modifiées par Marie : affichées en haut tant que tu ne les as pas vues
   const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
@@ -3101,7 +3111,7 @@ function vCalls() {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     const lect = false; // Marie peut compléter toutes les fiches après coup (plus de lecture seule)
     const mq = MQS.has(x.r) ? MQ.find((m) => m.r === x.r) : null;
-    return `<article class="call${open ? ' open' : ''}${mq ? ' mq' : callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">${mq ? `<div class="mqd"><span>✍️ ${esc(mDesc(mq.c))} · <span class="nw">${esc(fdate(mq.at).replace(/^le /, ''))}</span></span><button type="button" class="btn2 sm2" data-mvu1="${x.r}" ${CALLS.mBusy ? 'disabled' : ''}>Vu ✓</button></div>` : ''}
+    return `<article class="call${open ? ' open' : ''}${mq ? ' mq' : callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">${mq ? `<div class="mqd"><span>✍️ ${esc(Object.keys(mq.c || {}).length ? mDesc(mq.c) : mq.txt || 'Fiche modifiée')} · <span class="nw">${esc(fdate(mq.at).replace(/^le /, ''))}</span></span><button type="button" class="btn2 sm2" data-mvu1="${x.r}" ${CALLS.mBusy ? 'disabled' : ''}>Vu ✓</button></div>` : ''}
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && !MQS.has(x.r) && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}</button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
@@ -3281,13 +3291,13 @@ function bindCalls(v) {
   v.querySelectorAll('[data-mgo]').forEach((b) => b.onclick = () => { const r = +b.dataset.mgo, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; CALLS.q = ''; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   v.querySelectorAll('[data-mvu1]').forEach((b) => b.onclick = async () => { // une fiche vue : elle quitte la zone « Modifiées par Marie »
     const r = +b.dataset.mvu1; CALLS.mBusy = true; render();
-    try { const j = await (await fetch(callUrl('&vuMarie=' + r), { cache: 'no-store', redirect: 'follow' })).json(); if (j && j.ok) { CALLS.marie = (CALLS.marie || []).filter((m) => m.r !== r); if (CALLS.open === r) CALLS.open = null; } } catch (e) {}
+    try { const j = await marieVu(r); if (j && j.ok) { CALLS.marie = (CALLS.marie || []).filter((m) => m.r !== r); if (CALLS.open === r) CALLS.open = null; } } catch (e) {}
     CALLS.mBusy = false; callsBadge(); render();
   });
   const mv = v.querySelector('[data-mvu]');
   if (mv) mv.onclick = async () => {
     CALLS.mBusy = true; render();
-    try { const j = await (await fetch(callUrl('&vuMarie=1'), { cache: 'no-store', redirect: 'follow' })).json(); if (j && j.ok) CALLS.marie = []; } catch (e) {}
+    try { const j = await marieVu('tout'); if (j && j.ok) CALLS.marie = []; } catch (e) {}
     CALLS.mBusy = false; callsBadge(); render();
   };
   const nw2 = v.querySelector('[data-cnew]');
