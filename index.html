@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v219'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v220'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3098,7 +3098,7 @@ function vCalls() {
   };
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
-    const lect = A && callKind(x) !== 'todo' && !RQS.has(x.r); // Marie : clients « À appeler », et relance des clients « À relancer »
+    const lect = false; // Marie peut compléter toutes les fiches après coup (plus de lecture seule)
     return `<article class="call${open ? ' open' : ''}${callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}</button>
@@ -3239,7 +3239,6 @@ function bindCalls(v) {
   const sv = v.querySelector('[data-csave]');
   if (sv) sv.onclick = async () => {
     const x = CALLS.rows.find((y) => y.r === CALLS.open), d = CALLS.draft, ch = {};
-    if (D.role === 'assistant' && callKind(x) !== 'todo') { CALLS.msg = { c: 'ko', t: 'Fiche en lecture seule' }; render(); return; }
     ['contact', 'avis', 'satisf', 'com', 'relance', 'relanceLe'].forEach((k) => { if (String(d[k] || '') !== String(x[k] || '')) ch[k] = d[k] || ''; });
     if (!Object.keys(ch).length) { CALLS.msg = { c: 'wait', t: 'Rien à enregistrer' }; render(); return; }
     CALLS.saving = true; CALLS.msg = null; render();
