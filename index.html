@@ -346,7 +346,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .ocr{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--bd);border-radius:14px;padding:12px;background:var(--dayb);transition:border-color .15s,background .15s}.ocr.drag{border-color:var(--ord);background:var(--soft)}
 .ocrh{display:flex;gap:10px;align-items:flex-start}.ocri{font-size:22px;line-height:1.2}.ocrh b{font-size:15px}
 .ocrb{display:flex;flex-wrap:wrap;gap:8px}.ocrb>.ocrph{flex:1 0 100%;background:var(--ord);color:#fff;border-color:var(--ord)}@media (pointer:fine){.ocrb>.ocrph{display:none}}.ocrb>*{flex:1;white-space:nowrap;font-size:14.5px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.ocrr{display:flex;gap:10px;align-items:center}.ocrr img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}.ocrim{display:flex;gap:4px;flex-wrap:wrap;flex:none;max-width:50%}
+.ocrr{display:flex;gap:10px;align-items:center}.ocrr img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}.ocrann{align-self:flex-start;margin-top:2px}.ocrim{display:flex;gap:4px;flex-wrap:wrap;flex:none;max-width:50%}
 .ocrt summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ord)}.ocrt pre{white-space:pre-wrap;font-size:12px;max-height:220px;overflow:auto;background:var(--card);border-radius:8px;padding:8px;margin:6px 0 0}
 .ring.sm{width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:-2px}
 input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!important}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v216'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v217'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2974,6 +2974,7 @@ async function ocrLireTout(files) { // une ou plusieurs images (photos, captures
 async function ocrLire(file, rang) {
   if (!file || !/^image\//.test(file.type)) { CALLS.ocr = { c: 'ko', t: 'Ce n’est pas une image.' }; render(); return; }
   const imgs = ((CALLS.ocr && CALLS.ocr.imgs) || []).concat([URL.createObjectURL(file)]), txt0 = (CALLS.ocr && CALLS.ocr.txt) || '', auto0 = CALLS.auto || [];
+  CALLS.ocrHist = (CALLS.ocrHist || []).concat([{ nv: CALLS.nv ? Object.assign({}, CALLS.nv) : null, auto: auto0.slice(), txt: txt0, imgs: imgs.slice(0, -1) }]); // pour « Annuler la dernière image »
   CALLS.add = true; CALLS.ocr = { c: 'wait', t: 'Lecture de l’image' + (rang ? ' ' + rang : imgs.length > 1 ? ' ' + imgs.length : '') + '… (la première fois peut prendre une dizaine de secondes)', imgs, txt: txt0 }; render();
   try {
     const w = await ocrWorker(), cv = await ocrPrep(file);
@@ -3158,7 +3159,7 @@ function vCalls() {
       ${CALLS.add ? `<div class="ocr${CALLS.drag ? ' drag' : ''}" data-ocrzone>
           <div class="ocrh"><span class="ocri" aria-hidden="true">📋</span><span class="cnm"><b>Remplir à partir d’une capture</b><span class="sub">Prends en photo, colle ou choisis une ou plusieurs images (bon de commande, mail, fiche client) : les coordonnées sont recopiées toutes seules, chaque image complète les cases encore vides.</span></span></div>
           <div class="ocrb"><label class="btn2 ocrph" role="button">📷 Prendre une ou plusieurs photos<input type="file" accept="image/*" capture="environment" data-ocrfile hidden></label><button type="button" class="btn2" data-ocrpaste ${CALLS.ocr && CALLS.ocr.c === 'wait' ? 'disabled' : ''}>Coller des images</button><label class="btn2" role="button">Choisir des images<input type="file" accept="image/*" multiple data-ocrfile hidden></label></div>
-          ${CALLS.ocr ? `<div class="ocrr">${(CALLS.ocr.imgs || []).length ? `<span class="ocrim">${CALLS.ocr.imgs.map((u, i) => `<img src="${u}" alt="Image ${i + 1}">`).join('')}</span>` : ''}<span class="msg ${CALLS.ocr.c}" role="status">${CALLS.ocr.c === 'wait' ? '<span class="ring sm" aria-hidden="true"></span> ' : ''}${esc(CALLS.ocr.t)}</span></div>${CALLS.ocr.txt ? `<details class="ocrt"><summary>Voir le texte lu sur l’image</summary><pre>${esc(CALLS.ocr.txt.trim())}</pre></details>` : ''}` : ''}
+          ${CALLS.ocr ? `<div class="ocrr">${(CALLS.ocr.imgs || []).length ? `<span class="ocrim">${CALLS.ocr.imgs.map((u, i) => `<img src="${u}" alt="Image ${i + 1}">`).join('')}</span>` : ''}<span class="msg ${CALLS.ocr.c}" role="status">${CALLS.ocr.c === 'wait' ? '<span class="ring sm" aria-hidden="true"></span> ' : ''}${esc(CALLS.ocr.t)}</span></div>${CALLS.ocr.c !== 'wait' && (CALLS.ocrHist || []).length ? `<button type="button" class="btn2 sm ocrann" data-ocrann>↩ Annuler ${(CALLS.ocr.imgs || []).length > 1 ? 'la dernière image' : 'l’image'}</button>` : ''}${CALLS.ocr.txt ? `<details class="ocrt"><summary>Voir le texte lu sur l’image</summary><pre>${esc(CALLS.ocr.txt.trim())}</pre></details>` : ''}` : ''}
         </div>
         <div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}"${(CALLS.auto || []).includes('dossier') ? ' data-auto' : ''} placeholder="DIA-SML01-…"></label><label><span class="lab">Téléchargé le</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"${(CALLS.auto || []).includes('date') ? ' data-auto' : ''}></label></div>
         <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Personne à contacter</span><input class="inp txt" data-nv="nom" value="${esc(nv.nom)}"${(CALLS.auto || []).includes('nom') ? ' data-auto' : ''}></label>
@@ -3246,8 +3247,14 @@ function bindCalls(v) {
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
     CALLS.saving = false; render();
   };
-  const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; if (!CALLS.add) { CALLS.ocr = null; CALLS.auto = null; } render(); };
+  const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; if (!CALLS.add) { CALLS.ocr = null; CALLS.ocrHist = []; CALLS.auto = null; } render(); };
   const op = v.querySelector('[data-ocrpaste]'); if (op) op.onclick = ocrColler;
+  const oa = v.querySelector('[data-ocrann]'); if (oa) oa.onclick = () => { // annule la dernière image : cases et texte lus remis comme avant
+    const h = (CALLS.ocrHist || []).pop(); if (!h) return;
+    CALLS.nv = h.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.auto = h.auto;
+    CALLS.ocr = h.imgs.length ? { c: 'ok', t: '↩ Dernière image retirée : les cases sont revenues comme avant.', imgs: h.imgs, txt: h.txt } : { c: 'ok', t: '↩ Image retirée : les cases sont revenues comme avant.', imgs: [], txt: '' };
+    render();
+  };
   v.querySelectorAll('[data-ocrfile]').forEach((of) => of.onchange = () => { const fs = [...of.files]; of.value = ''; if (fs.length) ocrLireTout(fs); }); // photo (appareil photo) ou image choisie
   const oz = v.querySelector('[data-ocrzone]');
   if (oz) { oz.ondragover = (e) => { e.preventDefault(); if (!CALLS.drag) { CALLS.drag = true; oz.classList.add('drag'); } }; oz.ondragleave = () => { CALLS.drag = false; oz.classList.remove('drag'); }; oz.ondrop = (e) => { e.preventDefault(); CALLS.drag = false; const f = [...e.dataTransfer.files].find((x) => /^image\//.test(x.type)); if (f) ocrLire(f); }; }
@@ -3285,7 +3292,7 @@ function bindCalls(v) {
     const nv = CALLS.nv || {};
     if (!(nv.nom || '').trim() && !(nv.dossier || '').trim()) { CALLS.msg = { c: 'ko', t: 'Indique au moins le dossier ou la personne à contacter.' }; render(); return; }
     CALLS.saving = true; render();
-    try { const row = await sendCall({ nouveau: nv }); CALLS.rows.push(row); CALLS.nv = null; CALLS.add = false; CALLS.ocr = null; CALLS.auto = null; CALLS.f = 'todo'; CALLS.msg = { c: 'ok', t: '✓ Dossier ajouté au fichier' }; }
+    try { const row = await sendCall({ nouveau: nv }); CALLS.rows.push(row); CALLS.nv = null; CALLS.add = false; CALLS.ocr = null; CALLS.ocrHist = []; CALLS.auto = null; CALLS.f = 'todo'; CALLS.msg = { c: 'ok', t: '✓ Dossier ajouté au fichier' }; }
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non ajouté : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
     CALLS.saving = false; render();
   };
