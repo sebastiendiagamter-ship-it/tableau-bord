@@ -304,7 +304,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .gterm{display:flex;flex-direction:column;font-size:13.5px}.gterm>div{display:grid;grid-template-columns:22px minmax(0,1fr) 46px 64px;gap:6px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)}.gterm>div:first-child{border-top:none}.gterm span:nth-child(3){text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.gterm span:nth-child(3).lo{font-weight:600;color:var(--mut)}.gterm span:first-child{color:var(--mut)}.gterm span:last-child{text-align:right}.gterm em{font-style:normal;font-size:11.5px;color:var(--mut)}.gterm .tlink{white-space:nowrap;font-size:12.5px;padding:0}
 .gtab.gmtab .gh,.gtab.gmtab .gr{grid-template-columns:minmax(0,1fr) 44px 50px 44px 40px 40px 36px}
 @media (max-width:420px){.gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot.g3 b{font-size:16px}.gtot.g3>div{padding:7px 8px}.gtab.gmtab .gh,.gtab.gmtab .gr{grid-template-columns:minmax(0,1fr) 32px 34px 32px 26px 28px 26px;gap:4px;font-size:12px}.gmtab .yl{display:none}}
-.gtot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gtot>div{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:8px 10px}.gtot b{font-size:18px;font-weight:800}
+.gtot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gtot>div{display:flex;flex-direction:column;gap:2px;background:var(--soft);border-radius:12px;padding:8px 10px;min-width:0}.gtot>div>*,.l1,.seg button,.seo .card>.row>.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seo .card>.row>.sub{flex:none;max-width:45%}.seg .sh{display:none}@media (max-width:600px){.seg .lg{display:none}.seg .sh{display:inline}}.gtot b{font-size:18px;font-weight:800}
 .gtab{display:flex;flex-direction:column;font-size:13.5px}
 .gtab .gh,.gtab .gr{display:grid;grid-template-columns:minmax(0,1fr) 44px 46px 34px 64px;gap:6px;align-items:center;padding:7px 2px;border-top:1px solid var(--line)}
 .gtab .gh{border-top:none;font-size:11.5px;font-weight:700;color:var(--mut)}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v211'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v212'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1958,7 +1958,7 @@ function vSeo() {
     </article>`;
   };
   const chips = ['all', 'bordeaux', 'prestations', 'communes', 'marque'].map((g) => `<button class="chip${SEO.f === g ? ' on' : ''}" data-sf="${g}">${g === 'all' ? 'Tous' : SEO_GR[g]} <small>${g === 'all' ? der.length : der.filter((x) => x.g === g).length}</small></button>`).join('');
-  const seg = `<div class="seg" role="tablist">${[['avis', 'Avis'], ['mots', 'Mots clés'], ['fiche', 'Fiche Google'], ['gsc', 'Search Console']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" role="tablist">${[['avis', 'Avis'], ['mots', 'Mots clés'], ['fiche', '<span class="lg">Fiche Google</span><span class="sh">Fiche</span>'], ['gsc', '<span class="lg">Search Console</span><span class="sh">Console</span>']].map(([k, l]) => `<button role="tab" aria-selected="${SEO.vue === k}" class="${SEO.vue === k ? 'on' : ''}" data-sv="${k}">${l}</button>`).join('')}</div>`;
   if (SEO.vue === 'fiche') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoGbpBloc()}</main>`;
   if (SEO.vue === 'avis') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoAvisBloc()}</main>`;
   if (SEO.vue === 'gsc') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoGscBloc()}</main>`;
@@ -2026,8 +2026,8 @@ function seoGbpBloc() {
   if (!m) return `${nav}<section class="card" style="gap:8px"><b style="font-size:15px">Pas de chiffres pour ${gbpLib(sel)}</b><span class="sub">Google ne donne que les 6 derniers mois : les chiffres disponibles commencent en ${gbpLib(ks[0])}. À partir de maintenant, chaque mois relevé reste dans l’application, et tu pourras le retrouver ici.</span><button class="btn2" data-gm="${fini[fini.length - 1] || ks[ks.length - 1]}">Voir ${gbpLib(fini[fini.length - 1] || ks[ks.length - 1])}</button></section>`;
   return `${nav}
   <section class="card" style="gap:10px">
-    <div class="row"><b style="font-size:15px">Fiche Google · ${gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
-    <div class="gtot g3">${tile('Impressions', m.v, p && p.v)}${tile('Interactions', m.i, p && p.i)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}${tile('Clics site web', m.s, p && p.s)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}</div>
+    <div class="row"><b style="font-size:15px" class="l1">Fiche Google${enCours ? '' : ' · ' + gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
+    <div class="gtot g3">${tile('Impressions', m.v, p && p.v)}${tile('Interactions', m.i, p && p.i)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}${tile('Site web', m.s, p && p.s)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}</div>
     <span class="sub">« Impressions » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
   </section>
   <section class="card" style="gap:8px">
