@@ -345,8 +345,8 @@ nav.tabs button[data-tab=calls]{position:relative}
 .mciv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.mciv>.sub,.mciv>.mmail{flex-basis:100%}.mcb{flex:1 1 0;padding:0 6px!important;justify-content:center;display:inline-flex;align-items:center;min-height:38px;padding:0 11px;border:1.5px solid var(--ord);border-radius:10px;color:var(--ord);font-size:13.5px;font-weight:700;text-decoration:none;white-space:nowrap}
 .ocr{display:flex;flex-direction:column;gap:10px;border:2px dashed var(--bd);border-radius:14px;padding:12px;background:var(--dayb);transition:border-color .15s,background .15s}.ocr.drag{border-color:var(--ord);background:var(--soft)}
 .ocrh{display:flex;gap:10px;align-items:flex-start}.ocri{font-size:22px;line-height:1.2}.ocrh b{font-size:15px}
-.ocrb{display:flex;gap:8px}.ocrb>*{flex:1;white-space:nowrap;font-size:14.5px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.ocrr{display:flex;gap:10px;align-items:center}.ocrr img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}
+.ocrb{display:flex;flex-wrap:wrap;gap:8px}.ocrb>.ocrph{flex:1 0 100%;background:var(--ord);color:#fff;border-color:var(--ord)}@media (pointer:fine){.ocrb>.ocrph{display:none}}.ocrb>*{flex:1;white-space:nowrap;font-size:14.5px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ocrr{display:flex;gap:10px;align-items:center}.ocrr img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}.ocrim{display:flex;gap:4px;flex-wrap:wrap;flex:none;max-width:50%}
 .ocrt summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ord)}.ocrt pre{white-space:pre-wrap;font-size:12px;max-height:220px;overflow:auto;background:var(--card);border-radius:8px;padding:8px;margin:6px 0 0}
 .ring.sm{width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:-2px}
 input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!important}
@@ -376,7 +376,7 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 .ced{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
 .cact{display:flex;gap:8px;flex-wrap:wrap}.cact .cpm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mciv1{flex:1 1 100%!important}.cact a{display:inline-flex;align-items:center;text-decoration:none}
 #apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
-body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-tab=off]){display:none}body.assist nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}body:not(.assist) nav.tabs button[data-tab=off]{display:none}.cgcal{width:100%}.cal.cal7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.day.mar{background:color-mix(in srgb,var(--mar) 20%,var(--card));color:var(--marink)}.day.deux{background:linear-gradient(135deg,var(--offbg) 50%,color-mix(in srgb,var(--mar) 20%,var(--card)) 50%);color:var(--ink)}.day.pick{background:var(--ord);color:#fff}.day.pick small{color:#fff}.cgnav{width:100%}.cgnav b{font-size:16px}.cgnav b::first-letter{text-transform:uppercase}.dates label{min-width:0}.dates .inp{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;line-height:normal}.dates .inp::-webkit-date-and-time-value{text-align:left;min-height:1.2em}.cgnav{display:flex;align-items:center;justify-content:space-between}.cgnav button{border:none;background:var(--dayb);color:var(--ink);width:36px;height:36px;border-radius:12px;font-size:18px;cursor:pointer}.cgt{display:block;text-align:center;font-size:15px;font-weight:700;margin:0 0 6px}.cgt::first-letter{text-transform:uppercase}.cgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cgg .h{font-size:11px;color:var(--mut);text-align:center;font-weight:600;padding-bottom:2px}.cgg button{aspect-ratio:1;border:none;border-radius:10px;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;position:relative;padding:0}.cgg button.we{color:var(--mut);opacity:.7}.cgg button.fer::after{content:'';position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:var(--hol)}.cgg button.seb{background:color-mix(in srgb,var(--blue) 24%,transparent);color:var(--ink);opacity:1}.cgg button.mar{background:color-mix(in srgb,var(--violet) 26%,transparent);color:var(--ink);opacity:1}.cgg button.seb.mar{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,transparent) 50%,color-mix(in srgb,var(--violet) 32%,transparent) 50%)}.cgg button.auj{box-shadow:inset 0 0 0 2px var(--ink);font-weight:800}.cgg button.sel{background:var(--ord);color:#fff;opacity:1}.cgg button.on{box-shadow:inset 0 0 0 2.5px var(--ord);font-weight:800}.cgleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut)}.cgleg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px}.cgjour{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}.cgli{display:flex;align-items:center;gap:10px;font-size:14px}.cgli i{flex:none;width:10px;height:10px;border-radius:5px}.cgli span{flex:1}.cgli button{border:none;background:none;color:var(--bad);font-weight:700;font:inherit;font-weight:700;cursor:pointer}.cgli>span:not(.cgbt){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cgli .cgbt{display:flex;gap:14px;flex:none;margin-left:auto}.cgbt [data-cgmod]{color:var(--ord)}
+body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-tab=off]){display:none}body.assist nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}body:not(.assist) nav.tabs button[data-tab=off]{display:none}.cgcal{width:100%}.cal.cal7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.day.mar{background:color-mix(in srgb,var(--mar) 20%,var(--card));color:var(--marink)}.day.deux{background:linear-gradient(135deg,var(--offbg) 50%,color-mix(in srgb,var(--mar) 20%,var(--card)) 50%);color:var(--ink)}.day.pick{background:var(--ord);color:#fff}.day.pick small{color:#fff}.cgnav{width:100%}.cgnav b{font-size:16px}.cgnav b::first-letter{text-transform:uppercase}.dates label{min-width:0}.dates .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dates .inp{height:44px;box-sizing:border-box}.dates input[type=date]{display:flex;align-items:center}.dates .inp{min-width:0;max-width:100%;display:block;-webkit-appearance:none;appearance:none;line-height:normal}.dates .inp::-webkit-date-and-time-value{text-align:left;min-height:1.2em}.cgnav{display:flex;align-items:center;justify-content:space-between}.cgnav button{border:none;background:var(--dayb);color:var(--ink);width:36px;height:36px;border-radius:12px;font-size:18px;cursor:pointer}.cgt{display:block;text-align:center;font-size:15px;font-weight:700;margin:0 0 6px}.cgt::first-letter{text-transform:uppercase}.cgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cgg .h{font-size:11px;color:var(--mut);text-align:center;font-weight:600;padding-bottom:2px}.cgg button{aspect-ratio:1;border:none;border-radius:10px;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;position:relative;padding:0}.cgg button.we{color:var(--mut);opacity:.7}.cgg button.fer::after{content:'';position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:var(--hol)}.cgg button.seb{background:color-mix(in srgb,var(--blue) 24%,transparent);color:var(--ink);opacity:1}.cgg button.mar{background:color-mix(in srgb,var(--violet) 26%,transparent);color:var(--ink);opacity:1}.cgg button.seb.mar{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,transparent) 50%,color-mix(in srgb,var(--violet) 32%,transparent) 50%)}.cgg button.auj{box-shadow:inset 0 0 0 2px var(--ink);font-weight:800}.cgg button.sel{background:var(--ord);color:#fff;opacity:1}.cgg button.on{box-shadow:inset 0 0 0 2.5px var(--ord);font-weight:800}.cgleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut)}.cgleg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px}.cgjour{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}.cgli{display:flex;align-items:center;gap:10px;font-size:14px}.cgli i{flex:none;width:10px;height:10px;border-radius:5px}.cgli span{flex:1}.cgli button{border:none;background:none;color:var(--bad);font-weight:700;font:inherit;font-weight:700;cursor:pointer}.cgli>span:not(.cgbt){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cgli .cgbt{display:flex;gap:14px;flex:none;margin-left:auto}.cgbt [data-cgmod]{color:var(--ord)}
 .slist{display:flex;flex-direction:column;gap:14px}
 .sgrp{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .sgrp:not(.ouv) .sgh{border-bottom:none}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v213'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v216'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2967,9 +2967,14 @@ function lireCoord(texte) {
   }
   return o;
 }
-async function ocrLire(file) {
+async function ocrLireTout(files) { // une ou plusieurs images (photos, captures) : chacune complète les cases encore vides
+  const L = [...(files || [])].filter((f) => f && /^image\//.test(f.type)); if (!L.length) { CALLS.ocr = { c: 'ko', t: 'Ce n’est pas une image.' }; render(); return; }
+  for (let i = 0; i < L.length; i++) await ocrLire(L[i], L.length > 1 ? `${i + 1}/${L.length}` : '');
+}
+async function ocrLire(file, rang) {
   if (!file || !/^image\//.test(file.type)) { CALLS.ocr = { c: 'ko', t: 'Ce n’est pas une image.' }; render(); return; }
-  CALLS.add = true; CALLS.ocr = { c: 'wait', t: 'Lecture de la capture… (la première fois peut prendre une dizaine de secondes)', img: URL.createObjectURL(file) }; render();
+  const imgs = ((CALLS.ocr && CALLS.ocr.imgs) || []).concat([URL.createObjectURL(file)]), txt0 = (CALLS.ocr && CALLS.ocr.txt) || '', auto0 = CALLS.auto || [];
+  CALLS.add = true; CALLS.ocr = { c: 'wait', t: 'Lecture de l’image' + (rang ? ' ' + rang : imgs.length > 1 ? ' ' + imgs.length : '') + '… (la première fois peut prendre une dizaine de secondes)', imgs, txt: txt0 }; render();
   try {
     const w = await ocrWorker(), cv = await ocrPrep(file);
     await w.setParameters({ tessedit_pageseg_mode: '3' }); let txt = (await w.recognize(cv)).data.text, o = lireCoord(txt);
@@ -2977,7 +2982,7 @@ async function ocrLire(file) {
       await w.setParameters({ tessedit_pageseg_mode: '11' }); const t2 = (await w.recognize(cv)).data.text, o2 = lireCoord(t2);
       Object.keys(o2).forEach((f) => { if (!o[f]) o[f] = o2[f]; }); txt += '\n—— 2e lecture ——\n' + t2;
     }
-    CALLS.ocr.txt = txt;
+    CALLS.ocr.txt = (txt0 ? txt0 + '\n\n══════ image ' + imgs.length + ' ══════\n' : '') + txt;
     CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
     if (o.dossier && CALLS.rows) { // ex. « DIA-SMLO01 » lu au lieu de « DIA-SML01 » : on reprend le préfixe des dossiers existants
       const pre = (d) => d.split('-').slice(0, 2).join('-'), cpt = {}; CALLS.rows.forEach((x) => { const q = pre(String(x.dossier || '')); if (q.includes('-')) cpt[q] = (cpt[q] || 0) + 1; });
@@ -2985,21 +2990,24 @@ async function ocrLire(file) {
       const dist = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let pv = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, pv + (a[i - 1] === b[j - 1] ? 0 : 1)); pv = t; } } return m[b.length]; };
       const best = conn.find((q) => q !== p0 && dist(q, p0) <= 2); if (best && !cpt[p0]) o.dossier = best + o.dossier.slice(p0.length);
     }
-    const k = Object.keys(o); k.forEach((f) => { CALLS.nv[f] = o[f]; }); CALLS.auto = k;
-    CALLS.ocr = Object.assign(CALLS.ocr, k.length ? { c: 'ok', t: '✓ ' + k.length + ' information' + (k.length > 1 ? 's' : '') + ' recopiée' + (k.length > 1 ? 's' : '') + ' (en orange) : vérifie avant d’ajouter.' } : { c: 'ko', t: 'Aucune coordonnée reconnue sur cette image. Remplis les champs à la main.' });
+    const k = Object.keys(o).filter((f) => !String(CALLS.nv[f] || '').trim() || (f === 'date' && !auto0.includes('date'))); // ne remplace pas ce qu'une image précédente a déjà rempli
+    k.forEach((f) => { CALLS.nv[f] = o[f]; }); CALLS.auto = [...new Set(auto0.concat(k))];
+    const nA = CALLS.auto.length, nI = imgs.length; CALLS.ocr = Object.assign(CALLS.ocr, nA ? { c: 'ok', t: '✓ ' + nA + ' information' + (nA > 1 ? 's' : '') + ' recopiée' + (nA > 1 ? 's' : '') + (nI > 1 ? ' depuis ' + nI + ' images' : '') + ' (en orange) : vérifie avant d’ajouter.' + (nI > 1 || nA < 4 ? ' Tu peux ajouter une autre image pour compléter.' : '') } : { c: 'ko', t: 'Aucune coordonnée reconnue sur cette image. Remplis les champs à la main.' });
   } catch (e) { CALLS.ocr = Object.assign(CALLS.ocr || {}, { c: 'ko', t: 'Lecture impossible : ' + (e.message || e) }); }
   render();
 }
 document.addEventListener('paste', (e) => {
   if (!D || state.tab !== 'calls' || !CALLS.add) return;
   const it = [...((e.clipboardData && e.clipboardData.items) || [])].find((x) => x.kind === 'file' && /^image\//.test(x.type));
-  if (it) { e.preventDefault(); ocrLire(it.getAsFile()); }
+  const fs = [...((e.clipboardData && e.clipboardData.items) || [])].filter((x) => x.kind === 'file' && /^image\//.test(x.type)).map((x) => x.getAsFile());
+  if (it) { e.preventDefault(); ocrLireTout(fs); }
 });
 async function ocrColler() {
   try {
     if (!navigator.clipboard || !navigator.clipboard.read) throw 0;
     const items = await navigator.clipboard.read();
-    for (const it of items) { const ty = it.types.find((t) => /^image\//.test(t)); if (ty) { const b = await it.getType(ty); return ocrLire(new File([b], 'capture', { type: ty })); } }
+    const fs = []; for (const it of items) { const ty = it.types.find((t) => /^image\//.test(t)); if (ty) fs.push(new File([await it.getType(ty)], 'capture', { type: ty })); }
+    if (fs.length) return ocrLireTout(fs);
     CALLS.ocr = { c: 'ko', t: 'Pas d’image dans le presse-papiers : fais d’abord une capture d’écran, puis « Copier ».' };
   } catch (e) { CALLS.ocr = { c: 'ko', t: matchMedia('(pointer:fine)').matches ? 'Appuie sur Ctrl+V (⌘+V sur Mac) pour coller la capture.' : 'Collage refusé : utilise plutôt « Choisir une image ».' }; }
   render();
@@ -3148,11 +3156,11 @@ function vCalls() {
     <section class="card" style="gap:10px">
       <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
       ${CALLS.add ? `<div class="ocr${CALLS.drag ? ' drag' : ''}" data-ocrzone>
-          <div class="ocrh"><span class="ocri" aria-hidden="true">📋</span><span class="cnm"><b>Remplir à partir d’une capture</b><span class="sub">Colle ou choisis une image (bon de commande, mail, fiche client) : les coordonnées sont recopiées toutes seules.</span></span></div>
-          <div class="ocrb"><button type="button" class="btn2" data-ocrpaste ${CALLS.ocr && CALLS.ocr.c === 'wait' ? 'disabled' : ''}>Coller l’image</button><label class="btn2" role="button">Choisir une image<input type="file" accept="image/*" data-ocrfile hidden></label></div>
-          ${CALLS.ocr ? `<div class="ocrr">${CALLS.ocr.img ? `<img src="${CALLS.ocr.img}" alt="Capture collée">` : ''}<span class="msg ${CALLS.ocr.c}" role="status">${CALLS.ocr.c === 'wait' ? '<span class="ring sm" aria-hidden="true"></span> ' : ''}${esc(CALLS.ocr.t)}</span></div>${CALLS.ocr.txt ? `<details class="ocrt"><summary>Voir le texte lu sur l’image</summary><pre>${esc(CALLS.ocr.txt.trim())}</pre></details>` : ''}` : ''}
+          <div class="ocrh"><span class="ocri" aria-hidden="true">📋</span><span class="cnm"><b>Remplir à partir d’une capture</b><span class="sub">Prends en photo, colle ou choisis une ou plusieurs images (bon de commande, mail, fiche client) : les coordonnées sont recopiées toutes seules, chaque image complète les cases encore vides.</span></span></div>
+          <div class="ocrb"><label class="btn2 ocrph" role="button">📷 Prendre une ou plusieurs photos<input type="file" accept="image/*" capture="environment" data-ocrfile hidden></label><button type="button" class="btn2" data-ocrpaste ${CALLS.ocr && CALLS.ocr.c === 'wait' ? 'disabled' : ''}>Coller des images</button><label class="btn2" role="button">Choisir des images<input type="file" accept="image/*" multiple data-ocrfile hidden></label></div>
+          ${CALLS.ocr ? `<div class="ocrr">${(CALLS.ocr.imgs || []).length ? `<span class="ocrim">${CALLS.ocr.imgs.map((u, i) => `<img src="${u}" alt="Image ${i + 1}">`).join('')}</span>` : ''}<span class="msg ${CALLS.ocr.c}" role="status">${CALLS.ocr.c === 'wait' ? '<span class="ring sm" aria-hidden="true"></span> ' : ''}${esc(CALLS.ocr.t)}</span></div>${CALLS.ocr.txt ? `<details class="ocrt"><summary>Voir le texte lu sur l’image</summary><pre>${esc(CALLS.ocr.txt.trim())}</pre></details>` : ''}` : ''}
         </div>
-        <div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}"${(CALLS.auto || []).includes('dossier') ? ' data-auto' : ''} placeholder="DIA-SML01-…"></label><label><span class="lab">Date de téléchargement</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"${(CALLS.auto || []).includes('date') ? ' data-auto' : ''}></label></div>
+        <div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}"${(CALLS.auto || []).includes('dossier') ? ' data-auto' : ''} placeholder="DIA-SML01-…"></label><label><span class="lab">Téléchargé le</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"${(CALLS.auto || []).includes('date') ? ' data-auto' : ''}></label></div>
         <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Personne à contacter</span><input class="inp txt" data-nv="nom" value="${esc(nv.nom)}"${(CALLS.auto || []).includes('nom') ? ' data-auto' : ''}></label>
         <div class="dates"><label><span class="lab">Téléphone</span><input class="inp txt" type="tel" data-nv="tel" value="${esc(nv.tel)}"${(CALLS.auto || []).includes('tel') ? ' data-auto' : ''}></label><label><span class="lab">E-mail</span><input class="inp txt" type="email" data-nv="mail" value="${esc(nv.mail)}"${(CALLS.auto || []).includes('mail') ? ' data-auto' : ''}></label></div>
         <button class="btn sm" data-cnew ${CALLS.saving ? 'disabled' : ''}>Ajouter au fichier</button>` : ''}
@@ -3240,7 +3248,7 @@ function bindCalls(v) {
   };
   const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; if (!CALLS.add) { CALLS.ocr = null; CALLS.auto = null; } render(); };
   const op = v.querySelector('[data-ocrpaste]'); if (op) op.onclick = ocrColler;
-  const of = v.querySelector('[data-ocrfile]'); if (of) of.onchange = () => { if (of.files[0]) ocrLire(of.files[0]); };
+  v.querySelectorAll('[data-ocrfile]').forEach((of) => of.onchange = () => { const fs = [...of.files]; of.value = ''; if (fs.length) ocrLireTout(fs); }); // photo (appareil photo) ou image choisie
   const oz = v.querySelector('[data-ocrzone]');
   if (oz) { oz.ondragover = (e) => { e.preventDefault(); if (!CALLS.drag) { CALLS.drag = true; oz.classList.add('drag'); } }; oz.ondragleave = () => { CALLS.drag = false; oz.classList.remove('drag'); }; oz.ondrop = (e) => { e.preventDefault(); CALLS.drag = false; const f = [...e.dataTransfer.files].find((x) => /^image\//.test(x.type)); if (f) ocrLire(f); }; }
   v.querySelectorAll('[data-nv]').forEach((el) => el.addEventListener('input', () => { CALLS.nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' }; CALLS.nv[el.dataset.nv] = el.value; el.removeAttribute('data-auto'); }));
