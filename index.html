@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v218'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v219'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1718,7 +1718,7 @@ window.addEventListener('resize', () => { FX.pillX = null; placerPill(); });
 // Les chiffres défilent de 0 jusqu'à leur valeur (même format : €, décimales, %)
 function fxCompter(el, delai) {
   const txt = el.textContent, m = /-?\d[\d\s  ]*(?:,\d+)?/.exec(txt); if (!m) return;
-  const brut = m[0], v = parseFloat(brut.replace(/[\s  ]/g, '').replace(',', '.')); if (!isFinite(v) || Math.abs(v) < 2) return;
+  const brut = m[0].replace(/[\s  ]+$/, ''), v = parseFloat(brut.replace(/[\s  ]/g, '').replace(',', '.')); if (!isFinite(v) || Math.abs(v) < 2) return;
   const dec = (brut.split(',')[1] || '').length, avant = txt.slice(0, m.index), apres = txt.slice(m.index + brut.length);
   const f = (x) => avant + x.toLocaleString('fr-FR', { minimumFractionDigits: dec, maximumFractionDigits: dec }).replace(/ /g, ' ') + apres;
   el.textContent = f(0);
@@ -1768,7 +1768,7 @@ function fxApres(v) {
   const base = Math.max(0, (FX.splashFin || 0) - Date.now());
   if (base) main.querySelectorAll('.hero,.hero>*,.bar>div,.fxb,.fxl,.ct').forEach((x) => { x.style.animationDelay = (base / 1000 + (parseFloat(getComputedStyle(x).animationDelay) || 0)).toFixed(2) + 's'; });
   main.querySelectorAll('.fxb').forEach((x, i) => { x.style.animationDelay = ((base / 1000) + .15 + (+x.dataset.i || 0) * .06).toFixed(2) + 's'; });
-  [...main.querySelectorAll('.big,.val,.ct b')].filter((el) => !el.childElementCount).forEach((el, i) => fxCompter(el, base + 350 + Math.min(i, 8) * 70));
+  [...main.querySelectorAll('.big,.val,.ct b')].map((el) => el.childElementCount ? [...el.childNodes].find((n) => n.nodeType === 3 && /\d/.test(n.nodeValue)) : el).filter(Boolean).forEach((el, i) => fxCompter(el, base + 350 + Math.min(i, 8) * 70)); // « 59 5,0★ » : seul le nombre compte
   setTimeout(() => main.classList.remove('entree'), base + 2600);
   fxSuivre(v, true);
 }
