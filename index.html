@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v179'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v180'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -751,7 +751,7 @@ function start() {
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
   // un onglet s'ouvre toujours sur son 1er sous-onglet
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { const t = b.dataset.tab; if (t === 'set') state.setPage = null; if (t === 'curves') { state.caVue = 'courbes'; try { localStorage.setItem('tb-cavue', 'courbes'); } catch (e) {} } if (t === 'seo') { SEO.vue = 'avis'; SEO.gm = null; SEO.gpick = false; SEO.gy = null; } if (t === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } state.tab = t; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { const t = b.dataset.tab; if (t === 'set') { state.setPage = null; SG.ouv = new Set(); } if (t === 'curves') { state.caVue = 'courbes'; try { localStorage.setItem('tb-cavue', 'courbes'); } catch (e) {} } if (t === 'seo') { SEO.vue = 'avis'; SEO.gm = null; SEO.gpick = false; SEO.gy = null; } if (t === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } state.tab = t; render(); window.scrollTo(0, 0); });
   splash();
   render();
   goLive();
@@ -3202,15 +3202,14 @@ const GICO = { // icône de chaque groupe de réglages (les rubriques n'en ont p
   Appli: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'
 };
 const ico = (p) => `<span class="sico" style="background:${p.bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.ic}</svg></span>`;
-const SG = { juste: null }; // groupes de réglages ouverts (mémorisés sur l'appareil)
-function sgLire() { try { const v = JSON.parse(localStorage.getItem('tb-sg') || 'null'); return Array.isArray(v) ? new Set(v.map((g) => ({ 'Développeur': 'Marie', Webmaster: 'Marie', Google: 'Sources de données' })[g] || g)) : null; } catch (e) { return null; } }
-function sgBasculer(g) { const o = sgLire() || new Set(SG.defaut || []); if (o.has(g)) { o.delete(g); SG.juste = null; } else { o.add(g); SG.juste = g; } try { localStorage.setItem('tb-sg', JSON.stringify([...o])); } catch (e) {} render(); setTimeout(() => { SG.juste = null; }, 400); }
+const SG = { juste: null, ouv: new Set() }; // groupes de réglages ouverts : tout est replié à chaque arrivée sur l'onglet
+try { localStorage.removeItem('tb-sg'); } catch (e) {}
+function sgBasculer(g) { const o = SG.ouv; if (o.has(g)) { o.delete(g); SG.juste = null; } else { o.add(g); SG.juste = g; } render(); setTimeout(() => { SG.juste = null; }, 400); }
 function setList(cur) {
   const o = objAn(nowParts().y), bar = (k) => k === 'obj' && o.obj ? `<i class="pbar"><i style="width:${Math.min(100, Math.round(o.pct))}%"></i></i>` : '';
   const grp = []; SETPAGES.filter((p) => !['google', 'diag', 'clubs', 'marie', 'dev'].includes(p.k) || D.role !== 'assistant').forEach((p) => { if (p.g || !grp.length) grp.push({ g: p.g || '', l: [] }); grp[grp.length - 1].l.push(p); });
   const gc = (grp.find((G) => G.l.some((p) => p.k === cur)) || {}).g;
-  SG.defaut = [gc || (grp[0] && grp[0].g)].filter(Boolean);
-  const ouv = sgLire() || new Set(SG.defaut); // au départ : seul le groupe de la page affichée est ouvert
+  const ouv = new Set(SG.ouv); if (gc && window.innerWidth >= 960) ouv.add(gc); // sur grand écran, le groupe de la page affichée reste visible
   return `<nav class="slist" aria-label="Catégories de réglages">${grp.map((G) => { const op = !G.g || ouv.has(G.g); return `<div class="sgrp${op ? ' ouv' : ''}">${G.g ? `<button class="sgh${op ? ' ouv' : ''}" data-sgrp="${esc(G.g)}" aria-expanded="${op}">${GICO[G.g] ? ico({ bg: 'var(--or)', ic: GICO[G.g] }) : ''}<span>${G.g}</span>${op ? '' : `<small>${G.l.length}</small>`}<svg class="sgc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}${op ? G.l.map((p) => `<button class="srow2${cur === p.k ? ' on' : ''}${G.g && G.g === SG.juste ? ' sapp' : ''}" data-sp="${p.k}"${cur === p.k ? ' aria-current="page"' : ''}><span class="stx"><b>${p.t}</b><span>${esc(setSub(p.k))}</span>${bar(p.k)}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('') : ''}</div>`; }).join('')}</nav>`;
 }
 const fd = (iso, an) => { const d = new Date(iso + 'T12:00:00'); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MCOURT[d.getMonth()]}${an ? ' ' + d.getFullYear() : ''}`; };
