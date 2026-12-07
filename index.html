@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v174'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v175'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -3169,7 +3169,7 @@ function setSub(k) {
   if (k === 'obj') { const y = nowParts().y, o = objAn(y); return o.obj ? `${y} : ${fnum(o.pct, 0)} % de ${eur(o.obj, 0)} réalisé` : `Objectif ${y} à définir`; }
   if (k === 'off') { const pr = (l) => (l || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1), c = pr(REG && REG.conges), cm = pr(REG && REG.congesMarie); return (c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu') + (cm.length ? ' · Marie : ' + fper(cm[0]) : ''); }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
-  if (k === 'widget') return '3 modèles : CA, objectif d’avis, fiche Google';
+  if (k === 'widget') return '4 modèles : CA, objectif d’avis, fiche Google, apporteurs';
   if (k === 'faceid') { const f = fidLocal(); return !fidDispo() ? 'Non disponible sur cet appareil' : f ? 'Activé · demandé à chaque ouverture de l’appli' : 'Se connecter sans retaper le code'; }
   if (k === 'notif') return { on: 'Activées sur cet appareil', off: 'À activer sur cet appareil', denied: 'Refusées dans les réglages de l’iPhone', install: 'Ouvre l’appli depuis l’écran d’accueil', nosup: 'Non disponibles sur cet appareil' }[NV.push] || 'Nouveautés et pastille sur l’icône';
   if (k === 'marie') return 'Voir l’appli comme ton assistante';
@@ -3436,6 +3436,7 @@ const WIDGETS = [
   { k: 'ca', t: 'Chiffre d’affaires', nom: 'Tableau de bord', d: 'CA du mois, objectif, atterrissage, année en cours. C’est le widget que tu as déjà.' },
   { k: 'avis', t: 'Objectif d’avis', nom: 'Objectif d’avis', d: 'La jauge de l’objectif d’avis du mois (Google, Avis Vérifiés et Trustpilot) avec le rythme à tenir ; en grand, le détail par plateforme, les avis par mois face à l’objectif et l’année.' },
   { k: 'fiche', t: 'Fiche Google', nom: 'Fiche Google', d: 'Les chiffres de ta fiche Google du dernier mois (interactions, appels, itinéraires, clics vers le site, impressions, recherches) comparés au mois précédent ; en grand, les interactions mois par mois et les recherches qui mènent à ta fiche.' },
+  { k: 'appo', t: 'Apporteurs d’affaires', nom: 'Apporteurs', d: 'Tes apporteurs sur 12 mois (CA TTC, commandes) et ceux qui sont endormis ; en moyen, ton top 4 ; en grand, le top 5 avec barres, le CA par club (BNI, BIG, Les Pros de l’Immo) et les apporteurs à relancer. Données importées depuis DiagPilot.' },
 ];
 function widgetScript(logo, type) {
   const c = liveCfg() || {}, app = location.origin + location.pathname.replace(/index\.html$/, '');

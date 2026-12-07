@@ -1,5 +1,5 @@
-// TB_WIDGET v6 — Tableau de bord : widget Scriptable (code public, sans clé).
-// Widgets selon CONF.type : « ca » (chiffre d'affaires), « avis » (objectif d'avis du mois), « fiche » (fiche Google) ; « vis » et « mix » restent pour les widgets déjà installés.
+// TB_WIDGET v7 — Tableau de bord : widget Scriptable (code public, sans clé).
+// Widgets selon CONF.type : « ca » (chiffre d'affaires), « avis » (objectif d'avis du mois), « fiche » (fiche Google), « appo » (apporteurs d'affaires) ; « vis » et « mix » restent pour les widgets déjà installés.
 // Chargé par le petit script installé dans Scriptable, qui fournit CONF (adresse, clé, objectifs de secours, saisonnalité).
 const BLANC = Color.white(), ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), FONCE = new Color("#5C2104");
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -634,12 +634,110 @@ async function mainFiche(fam, xl) {
   return w;
 }
 
+// ---- Apporteurs d'affaires (DiagPilot, importés depuis l'appli) : 12 derniers mois, montants TTC ----
+const TVA = 1.2, CLUBS = [["BNI", "BNI"], ["BIG", "BIG"], ["PROS", "Pros de l’Immo"], ["", "Hors club"]];
+function calcAppo(s) {
+  const P = s && s.prescr; if (!P || !P.mois || !P.l || !P.l.length) return null;
+  const n = P.mois.length, now = new Date(), cur = now.getFullYear() + "-" + p2(now.getMonth() + 1), fin = P.mois[n - 1] === cur ? n - 1 : n;
+  let d = 0; P.l.forEach((x) => x[1].forEach((v, i) => { if (v > 0 && i > d) d = i; }));
+  const deb = Math.max(0, d - 11), som = (a, i0, i1) => a.slice(i0, i1).reduce((t, v) => t + (+v || 0), 0), clubs = P.clubs || {};
+  const l = P.l.map(([nom, vol, val]) => {
+    let der = -1; vol.forEach((v, i) => { if (v > 0) der = i; });
+    const vol12 = som(vol, Math.max(0, fin - 12), fin), actifs = vol.slice(Math.max(0, fin - 12), fin).filter((v) => v > 0).length;
+    return { nom, court: String(nom).replace(/\s*\(.*$/, "").trim() || nom, nb: som(vol, deb, d + 1), ca: som(val, deb, d + 1) * TVA, der, endormi: vol12 >= 3 && actifs >= 2 && der < fin - 2, club: clubs[nom] || "" };
+  });
+  const act = l.filter((x) => x.nb || x.ca).sort((a, b) => b.ca - a.ca), endo = l.filter((x) => x.endormi).sort((a, b) => b.der - a.der);
+  const C = CLUBS.map(([k, nom]) => { const g = act.filter((x) => x.club === k); return { k, nom, ca: g.reduce((t, x) => t + x.ca, 0), nb: g.length }; });
+  const moisD = P.mois[d], mD = l.reduce((t, x) => t + (+P.l.find((y) => y[0] === x.nom)[2][d] || 0), 0) * TVA;
+  return { act, endo, clubs: C, rangesClubs: Object.keys(clubs).length > 0, tot: act.reduce((t, x) => t + x.ca, 0), nb: act.reduce((t, x) => t + x.nb, 0),
+    deb: P.mois[deb], fin: moisD, moisD: MOIS[+moisD.slice(5, 7) - 1], mD, nbD: P.l.reduce((t, x) => t + (+x[1][d] || 0), 0), lu: P.lu, mois: P.mois.slice(deb, d + 1).map((k, i) => ({ k, v: P.l.reduce((t, x) => t + (+x[2][deb + i] || 0), 0) * TVA })) };
+}
+const MC = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const nomMois = (k) => k ? MC[+k.slice(5, 7) - 1] + " " + k.slice(2, 4) : "—";
+const eurK = (v) => v >= 10000 ? String(Math.round(v / 100) / 10).replace(".", ",") + " k€" : eur(v);
+function barresAppo(a, W, H) { // CA des apporteurs par mois (12 mois)
+  const dc = new DrawContext(); dc.size = new Size(W, H); dc.opaque = false; dc.respectScreenScale = true;
+  const lab = 12, ch = H - lab - 4, cw = W / a.mois.length, bw = Math.min(cw * 0.6, 16), max = Math.max(1, ...a.mois.map((x) => x.v));
+  dc.setFont(Font.semiboldSystemFont(9)); dc.setTextAlignedCenter();
+  a.mois.forEach((x, i) => { const bx = i * cw + (cw - bw) / 2, h = x.v ? Math.max(2, ch * x.v / max) : 0, der = i === a.mois.length - 1;
+    rr(dc, bx, 4, bw, ch, 3, blanc(0.1)); if (h) rr(dc, bx, 4 + ch - h, bw, h, 3, der ? BLANC : blanc(0.75));
+    dc.setTextColor(der ? BLANC : blanc(0.65)); dc.drawTextInRect("JFMAMJJASOND"[+x.k.slice(5, 7) - 1], new Rect(i * cw, H - lab, cw, lab)); });
+  return dc.getImage();
+}
+function ligneApp(w, x, i, max, W, taille) { // rang, nom, barre, montant
+  const r = w.addStack(); r.centerAlignContent(); txt(r, String(i + 1), taille - 1, true, 0.7); r.addSpacer(6);
+  const c = r.addStack(); c.layoutVertically(); c.size = new Size(W - 90, 0); txt(c, x.court, taille, true);
+  if (max) { c.addSpacer(2); c.addImage((() => { const dc = new DrawContext(); dc.size = new Size(W - 90, 4); dc.opaque = false; dc.respectScreenScale = true; rr(dc, 0, 0, W - 90, 4, 2, blanc(0.18)); rr(dc, 0, 0, Math.max(4, (W - 90) * x.ca / max), 4, 2, BLANC); return dc.getImage(); })()).imageSize = new Size(W - 90, 4); }
+  r.addSpacer(); txt(r, eur(x.ca), taille, true);
+}
+function appoPetit(w, a, frais) {
+  w.setPadding(13, 14, 11, 14);
+  txt(w, "APPORTEURS · 12 MOIS", 10, true, 0.85); w.addSpacer(2);
+  txt(w, eur(a.tot), 24, true); txt(w, a.nb + " commande" + (a.nb > 1 ? "s" : "") + " · TTC", 10, true, 0.9);
+  w.addSpacer(5);
+  if (a.act[0]) { txt(w, "1. " + a.act[0].court, 10, true); txt(w, eur(a.act[0].ca), 10, false, 0.85); }
+  w.addSpacer();
+  txt(w, a.endo.length ? "😴 " + a.endo.length + " à relancer" : frais ? "✓ Aucun endormi" : "Hors connexion", 10, true, a.endo.length ? 1 : 0.8);
+}
+function appoMoyen(w, a, frais) {
+  const W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const ligne = w.addStack();
+  const g1 = ligne.addStack(); g1.layoutVertically(); g1.size = new Size(Math.round(W * 0.36), 0);
+  txt(g1, "APPORTEURS", 11, true, 0.85); txt(g1, "12 mois · TTC", 10, false, 0.8); g1.addSpacer(3);
+  txt(g1, eur(a.tot), 22, true); txt(g1, a.nb + " commandes", 10, true, 0.95); g1.addSpacer(4);
+  txt(g1, a.endo.length ? "😴 " + a.endo.length + " endormi" + (a.endo.length > 1 ? "s" : "") : "✓ Aucun endormi", 10, true, 0.95);
+  ligne.addSpacer(12);
+  const W2 = W - Math.round(W * 0.36) - 12, g2 = ligne.addStack(); g2.layoutVertically(); g2.size = new Size(W2, 0);
+  txt(g2, "TOP APPORTEURS", 9, true, 0.75); g2.addSpacer(4);
+  a.act.slice(0, 4).forEach((x, i) => { const r = g2.addStack(); r.centerAlignContent(); txt(r, (i + 1) + ". " + x.court, 11, true); r.addSpacer(); txt(r, eur(x.ca), 11, true, 0.95); g2.addSpacer(5); });
+  w.addSpacer();
+}
+function appoGrand(w, a, frais, xl) {
+  const W = largeur() - 32; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (!logo(h, 17)) txt(h, "APPORTEURS", 12, true, 0.85); h.addSpacer(); txt(h, frais ? "12 mois · " + nomMois(a.deb) + " – " + nomMois(a.fin) : "Hors connexion", 10, false, 0.75);
+  w.addSpacer(8);
+  const tw = (W - 16) / 3, r1 = w.addStack();
+  tuileV(r1, "CA TTC", eur(a.tot), tw, a.act.length + " apporteurs"); r1.addSpacer(8);
+  tuileV(r1, "Commandes", String(a.nb), tw, capi(a.moisD) + " : " + a.nbD); r1.addSpacer(8);
+  tuileV(r1, "Endormis", String(a.endo.length), tw, a.endo.length ? "à relancer" : "aucun");
+  w.addSpacer(8);
+  titre(w, "Top apporteurs", "CA TTC sur 12 mois"); w.addSpacer(3);
+  const N = xl ? 8 : 5, max = a.act[0] ? a.act[0].ca : 0;
+  a.act.slice(0, N).forEach((x, i) => { ligneApp(w, x, i, max, W, 11); w.addSpacer(4); });
+  if (a.rangesClubs) {
+    w.addSpacer(4); titre(w, "Par club", ""); w.addSpacer(3);
+    const tw2 = (W - 24) / 4, rc = w.addStack();
+    a.clubs.forEach((c, i) => { if (i) rc.addSpacer(8); tuileV(rc, c.nom, eurK(c.ca), tw2, c.nb + " app.", true); });
+    if (xl) { w.addSpacer(8); titre(w, "Par mois", "CA TTC"); w.addSpacer(2); w.addImage(barresAppo(a, W, 80)).imageSize = new Size(W, 80); }
+  } else if (xl) { w.addSpacer(4); titre(w, "Par mois", "CA TTC"); w.addSpacer(2); w.addImage(barresAppo(a, W, 70)).imageSize = new Size(W, 70); }
+  if (a.endo.length) { w.addSpacer(6); const q = w.addStack(); txt(q, "😴 À relancer : " + a.endo.slice(0, xl ? 4 : 2).map((x) => x.court).join(", "), 10, true, 0.95); q.addSpacer(); }
+  w.addSpacer();
+}
+async function mainAppo(fam, xl) {
+  const rv = await lireVis(), w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 3 * 60 * 60 * 1000);
+  const a = rv ? calcAppo(rv.s) : null;
+  if (fam.startsWith("accessory")) {
+    if (!a) { w.addText("Apporteurs indisponibles"); return w; }
+    if (fam === "accessoryInline") { w.addText("Apporteurs 12 m : " + eur(a.tot) + (a.endo.length ? " · 😴 " + a.endo.length : "")); return w; }
+    const t = w.addText("Apporteurs"); t.font = Font.semiboldSystemFont(12);
+    const b = w.addText(eur(a.tot)); b.font = Font.boldSystemFont(18); b.minimumScaleFactor = 0.6;
+    if (fam !== "accessoryCircular") { const d = w.addText(a.endo.length ? "😴 " + a.endo.length + " à relancer" : "12 mois · TTC"); d.font = Font.systemFont(11); d.minimumScaleFactor = 0.7; }
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  if (!a) { w.setPadding(14, 14, 14, 14); txt(w, "Apporteurs", 13, true); w.addSpacer(6); txt(w, rv ? "Importe d’abord tes apporteurs depuis DiagPilot" : "Script injoignable", 12, false, 0.8); return w; }
+  if (fam === "small") appoPetit(w, a, rv.frais); else if (fam === "medium") appoMoyen(w, a, rv.frais); else appoGrand(w, a, rv.frais, xl);
+  return w;
+}
+
 async function main() {
   const fam = config.widgetFamily || CONF.apercu || "large", type = CONF.type || "ca";
   const xl0 = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
   if (type === "vis") return mainVis(fam, xl0);
   if (type === "avis") return mainObj(fam, xl0);
   if (type === "fiche") return mainFiche(fam, xl0);
+  if (type === "appo") return mainAppo(fam, xl0);
   const res = await lire();
   const w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   if (fam.startsWith("accessory")) {
