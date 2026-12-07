@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v183'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v184'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2728,6 +2728,8 @@ function nomFamille(nom) {
   const n = (maj.length ? maj : m.slice(0, 1)).join(' ');
   return n.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
 }
+// Outlook supprime les lignes vides (<br><br>) au collage : chaque paragraphe devient un <p>, séparé par un paragraphe vide (&nbsp;) qu'il garde
+const paraMail = (t) => '<p style="margin:0">' + t + '</p>', LIGNE_VIDE = '<p style="margin:0">&nbsp;</p>';
 function mailAvis(x, civ) { // texte du mail : version avec lien cliquable (copiée) + version simple (secours)
   const n = nomFamille(x.nom), sal = 'Bonjour ' + civ + (n ? ' ' + n : '') + ',';
   const P = [sal, 'Merci encore pour la confiance que vous nous avez accordée dans le cadre de votre diagnostic.',
@@ -2737,7 +2739,7 @@ function mailAvis(x, civ) { // texte du mail : version avec lien cliquable (copi
     'Nous restons à votre disposition pour toute question.', 'Bien cordialement,\nL’équipe Diagamter Bordeaux Nord'];
   const h = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Outlook enlève l'espace des paragraphes au collage : on sépare chaque paragraphe par une vraie ligne vide (<br><br>)
-  const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => t === '@@LIEN@@' ? `Cela ne prend qu’une minute : 👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a>` : h(t).replace(/\n/g, '<br>')).join('<br><br>') + '</div>';
+  const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => t === '@@LIEN@@' ? `Cela ne prend qu’une minute : 👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a>` : h(t).replace(/\n/g, '<br>')).map(paraMail).join(LIGNE_VIDE) + '</div>';
   const texte = P.map((t) => t === '@@LIEN@@' ? 'Cela ne prend qu’une minute : 👉 Je donne mon avis : ' + AVIS_G : t.replace(/\n/g, '\r\n')).join('\r\n\r\n');
   const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Merci pour votre confiance – Diagamter Bordeaux Nord');
   return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
@@ -2752,7 +2754,7 @@ function mailRelance(x, civ) { // mail de relance pour l'avis Google (même prin
     'Un grand merci par avance pour votre temps !', 'Bien à vous,'];
   const h = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const lienH = `👉 <a href="${AVIS_G}" style="color:#E2600C;font-weight:bold">Je donne mon avis</a>`, lienT = '👉 Je donne mon avis : ' + AVIS_G;
-  const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => h(t).replace('\n@@LIEN@@', '<br>' + lienH)).join('<br><br>') + '</div>';
+  const html = '<div style="font-family:Calibri,-apple-system,Helvetica,Arial,sans-serif;font-size:15px">' + P.map((t) => h(t).replace('\n@@LIEN@@', '<br>' + lienH)).map(paraMail).join(LIGNE_VIDE) + '</div>';
   const texte = P.map((t) => t.replace('\n@@LIEN@@', '\r\n' + lienT)).join('\r\n\r\n');
   const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Juste une petite minute pour nous ?');
   return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
