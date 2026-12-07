@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v191'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v192'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2621,7 +2621,8 @@ const PLATS = ['Google', 'Avis vérifiés', 'Trustpilot'];
 // colonne « Relancé le » : une date quand la relance est faite ; Marie y a parfois noté un commentaire, qu'on range alors avec les remarques
 const relDate = (x) => /^\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/.test(String((x && x.relanceLe) || ''));
 const relFaite = (x) => /^\s*effectu/i.test(String((x && x.relanceLe) || '')); // « Effectuée » : relance faite, date non connue
-const remRel = (x) => x && x.relanceLe && !relDate(x) && !relFaite(x) ? String(x.relanceLe).trim() : '';
+const pasBesoin = (x) => /^\s*pas besoin/i.test(String((x && x.relanceLe) || '')); // « Pas besoin » choisi dans la liste des relances
+const remRel = (x) => x && x.relanceLe && !relDate(x) && !relFaite(x) && !pasBesoin(x) ? String(x.relanceLe).trim() : '';
 const remarques = (x) => [String(x.com || '').replace(AVRE, ' ').trim(), remRel(x).replace(AVRE, ' ').trim()].filter(Boolean).join(' · ');
 // relance faite : date dans « Relancé le », ou « X » noté par Marie dans la colonne Relance
 const estRelance = (x) => relDate(x) || relFaite(x) || up(x.relance) === 'X';
@@ -2700,11 +2701,11 @@ async function sendCall(payload) {
   return normAppels([j.row])[0];
 }
 // ---- Relances et taux de transformation des appels câlins ----
-const RELANCE_J = 7, RELANCE_MAX = 30; // on relance entre 7 et 30 jours après l'intervention (au-delà, c'est trop tard)
+const RELANCE_J = 7, RELANCE_MAX = 15; // on relance les clients qui ont reçu le mail d'avis il y a 7 à 15 jours, sans avis depuis
 const auJour = () => { const n = new Date(); return `${pad2(n.getDate())}/${pad2(n.getMonth() + 1)}/${n.getFullYear()}`; };
-function aRelancer(rows) { // mail d'avis envoyé, pas d'avis, client satisfait (ou non renseigné), pas encore relancé, intervention il y a 7 à 30 jours
-  const lim = new Date(); lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - RELANCE_J); const lim2 = new Date(lim); lim2.setDate(lim2.getDate() - (RELANCE_MAX - RELANCE_J));
-  return (rows || []).filter((x) => { const d = jourDe(x.date); return callKind(x) === 'review' && up(x.satisf) !== 'NON' && up(x.relance) !== 'NON' && !estRelance(x) && d && d <= lim && d >= lim2; })
+function aRelancer(rows) { // mail d'avis envoyé il y a 7 à 15 jours, pas d'avis, client pas mécontent, pas encore relancé (le « non » donné le jour de l'appel ne compte pas)
+  const lim = new Date(); lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - RELANCE_J - 1); const lim2 = new Date(lim); lim2.setDate(lim2.getDate() - (RELANCE_MAX - RELANCE_J - 2)); // plus de 7 jours et moins de 15
+  return (rows || []).filter((x) => { const d = jourDe(x.date); return callKind(x) === 'review' && up(x.satisf) !== 'NON' && !pasBesoin(x) && !estRelance(x) && d && d <= lim && d >= lim2; })
     .map((x) => ({ x, j: Math.round((Date.now() - jourDe(x.date)) / 864e5) })).sort((a, b) => b.j - a.j);
 }
 function tauxAppels(rows, LIENS) {
@@ -3094,9 +3095,9 @@ function vCalls() {
       <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` (<b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail)` : ''}${T.med !== null ? `, en général <b>${plur(T.med, 'jour')}</b> après l’intervention` : ''}.</span>
       ${(T.J && T.nJ) || T.R ? `<span class="sub">${T.J && T.nJ ? `Joints au téléphone (${pc(T.J, T.N)} %) : <b>${pc(T.avJ, T.J)} %</b> d’avis, contre ${pc(T.avNJ, T.nJ)} % sinon` : ''}${T.J && T.nJ && T.R ? ' · ' : ''}${T.R >= 3 ? `relances : <b>${T.avR} avis récupérés sur ${T.R}</b> clients sans réponse au 1er mail (${pc(T.avR, T.R)} %)` : T.R ? `relances : visible dès 3 (${T.R} pour l’instant)` : ''}.</span>` : ''}
     </section>` : '';
-  const RQ = A ? [] : aRelancer(CALLS.rows);
+  const RQ = aRelancer(CALLS.rows); // visible aussi par Marie
   const relBox = RQ.length ? `<section class="card rbox"><div class="row"><b>📨 À relancer aujourd’hui · ${RQ.length}</b><button class="tlink" data-rqtog>${CALLS.rqOuv ? 'Réduire' : 'Voir'}</button></div>
-      <span class="sub">Mail d’avis envoyé, intervention il y a ${RELANCE_J} à ${RELANCE_MAX} jours, toujours pas d’avis.</span>
+      <span class="sub">Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis.</span>
       ${CALLS.rqMsg ? `<span class="msg ${CALLS.rqMsg.c}" role="status">${esc(CALLS.rqMsg.t)}</span>` : ''}
       ${CALLS.rqOuv ? RQ.map(({ x, j }) => `<div class="rq"><div class="rqh"><b>${esc(x.nom || x.dossier)}</b><span class="sub">${esc(x.dossier)} · il y a ${j} j</span></div>
         <div class="rqa">${x.mail ? [['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-rq="${x.r}" data-civ="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('') : x.tel ? `<a class="mcb" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler</a>` : '<span class="sub">Pas d’e-mail</span>'}<button class="tlink" data-rqno="${x.r}" title="Ne pas relancer ce client">Pas besoin</button></div></div>`).join('') : ''}
@@ -3149,10 +3150,10 @@ function bindCalls(v) {
     if (navigator.clipboard && window.ClipboardItem) {
       ev.preventDefault();
       navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([m.html], { type: 'text/html' }), 'text/plain': new Blob([m.texte], { type: 'text/plain' }) })])
-        .then(() => { location.href = m.vide; apres(); }, () => { location.href = m.complet; apres(); });
+        .then(() => { ouvreMail(m.vide); apres(); }, () => { ouvreMail(m.complet); apres(); });
     } else setTimeout(apres, 300);
   }));
-  v.querySelectorAll('[data-rqno]').forEach((b) => b.onclick = () => { const x = CALLS.rows.find((y) => y.r === +b.dataset.rqno); if (!x) return; b.disabled = true; noteRelance(x, { relance: 'NON' }, (x.nom || x.dossier) + ' : pas de relance'); });
+  v.querySelectorAll('[data-rqno]').forEach((b) => b.onclick = () => { const x = CALLS.rows.find((y) => y.r === +b.dataset.rqno); if (!x) return; b.disabled = true; noteRelance(x, { relance: 'NON', relanceLe: 'Pas besoin' }, (x.nom || x.dossier) + ' : pas de relance'); });
   v.querySelectorAll('[data-relck]').forEach((c) => c.addEventListener('change', () => { // case « Relancé » : date du jour, ou effacée si on décoche
     const d = CALLS.draft; if (!d) return; const n = new Date();
     if (remRel(d)) d.com = (String(d.com || '').trim() + ' ' + remRel(d)).trim(); // le commentaire noté dans « Relancé le » rejoint les remarques
