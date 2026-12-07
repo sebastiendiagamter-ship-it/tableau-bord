@@ -117,7 +117,7 @@ nav.tabs button.on{color:var(--ord);font-weight:750}
 .wk small{font-size:9px;font-weight:600}
 .day.today{box-shadow:inset 0 0 0 2.5px var(--or)}
 .gauge{display:block;width:100%;max-width:250px;margin:0 auto}.gauge .gv{font-size:36px;font-weight:800;fill:var(--ink)}.gauge .gs{font-size:20px;font-weight:700;fill:var(--mut)}.gauge .gl{font-size:12.5px;fill:var(--mut)}
-.meteo{padding:7px 10px}.meteo .mi{font-size:18px;line-height:1}.meteo .mf{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.meteo .mf>b{font-size:13.5px;margin-right:3px}.meteo .mc{font-size:11.5px;line-height:1.3;padding:3px 8px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600}.meteo .mc.ok{background:var(--okbg);color:var(--okink)}.meteo .mc.ko{background:var(--kobg);color:var(--bad)}.meteo .mc[data-go]{cursor:pointer}
+.meteo{padding:7px 10px}.meteo .mi{font-size:18px;line-height:1}.meteo .mf{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none}.meteo .mf::-webkit-scrollbar{display:none}.meteo .mf>*{flex:none;white-space:nowrap}@media (max-width:420px){.meteo .mc{font-size:11px;padding:3px 7px}.meteo .mf>b{font-size:13px}.meteo .mi{font-size:16px}}.meteo .mf>b{font-size:13.5px;margin-right:3px}.meteo .mc{font-size:11.5px;line-height:1.3;padding:3px 8px;border-radius:12px;background:var(--soft);color:var(--ink);font-weight:600}.meteo .mc.ok{background:var(--okbg);color:var(--okink)}.meteo .mc.ko{background:var(--kobg);color:var(--bad)}.meteo .mc[data-go]{cursor:pointer}
 .sim .simh{display:flex;justify-content:space-between;align-items:center;background:none;border:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}.sim .simh b{font-size:15px}.sim .simr{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px}.sim .simr b{color:var(--ord);font-variant-numeric:tabular-nums}.sim input[type=range]{width:100%;accent-color:var(--or);margin:0;height:28px}
 .simt{display:flex;flex-direction:column}.simt>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.simt .r{text-align:right;white-space:nowrap}.simt .r b{font-size:16px;font-variant-numeric:tabular-nums}.simt .r small{font-size:12.5px}
 .sauts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.sauts button{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;border-radius:14px;background:var(--card);color:var(--ord);font:inherit;font-size:11.5px;font-weight:700;padding:8px 4px 7px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}.sauts button:active{transform:scale(.96)}.sauts button.on{background:var(--ord);color:#fff;box-shadow:0 2px 8px rgba(224,98,20,.28)}#s-courbes,#s-carte,#s-appo,#s-vel{scroll-margin-top:calc(env(safe-area-inset-top) + 86px)}.vel .vbars{display:flex;align-items:flex-end;gap:3px;height:104px;padding-top:4px}.vel .vb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.vel .vb i{display:block;width:100%;max-width:22px;background:var(--or);border-radius:4px 4px 1px 1px}.vel .vb small{font-size:9px;color:var(--mut);font-weight:700;white-space:nowrap}.vel .vb span{font-size:10px;color:var(--mut);font-weight:700}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v217'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v218'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1212,25 +1212,25 @@ function meteo() {
   const L = landing();
   if (L && L.objM) {
     const r = L.month / L.objM, p = Math.round(r * 100);
-    if (r >= 1) { sc += 2; f.push({ ok: 1, t: `CA prévu ${p} %` }); }
-    else if (r >= 0.9) { sc += 1; f.push({ ok: 1, t: `CA prévu ${p} %` }); }
-    else if (r >= 0.75) f.push({ ok: 0, t: `CA prévu ${p} %` });
-    else { sc -= 2; f.push({ ok: -1, t: `CA prévu ${p} %` }); }
+    if (r >= 1) { sc += 2; f.push({ ok: 1, t: `CA ${p} %`, l: `CA prévu ${p} % de l’objectif` }); }
+    else if (r >= 0.9) { sc += 1; f.push({ ok: 1, t: `CA ${p} %`, l: `CA prévu ${p} % de l’objectif` }); }
+    else if (r >= 0.75) f.push({ ok: 0, t: `CA ${p} %`, l: `CA prévu ${p} % de l’objectif` });
+    else { sc -= 2; f.push({ ok: -1, t: `CA ${p} %`, l: `CA prévu ${p} % de l’objectif` }); }
   }
   const oa = objAvis();
   if (oa) {
-    if (oa.fait >= oa.obj) { sc += 2; f.push({ ok: 1, t: `avis ${oa.fait}/${oa.obj} atteint`, go: 'avis' }); }
+    if (oa.fait >= oa.obj) { sc += 2; f.push({ ok: 1, t: `avis ${oa.fait}/${oa.obj} ✓`, l: 'objectif d’avis atteint', go: 'avis' }); }
     else if (oa.fait >= Math.floor(oa.obj * oa.jour / oa.nbJ)) { sc += 1; f.push({ ok: 1, t: `avis ${oa.fait}/${oa.obj}`, go: 'avis' }); }
-    else { sc -= 1; f.push({ ok: -1, t: `avis ${oa.fait}/${oa.obj} en retard`, go: 'avis' }); }
+    else { sc -= 1; f.push({ ok: -1, t: `avis ${oa.fait}/${oa.obj}`, l: 'avis en retard sur l’objectif', go: 'avis' }); }
   }
   const okR = new Set(SEO.avisOk || []); let sr = 0;
   [['g', SEO.avis], ['av', SEO.avisAV], ['tp', SEO.avisTP]].forEach(([k, d]) => ((d && d.l) || []).forEach((x) => { if (!x[2] && !okR.has(k + '|' + x[0] + '|' + x[3])) sr++; }));
-  if (sr) { sc -= 1; f.push({ ok: -1, t: `${sr} sans réponse`, go: 'avis' }); }
+  if (sr) { sc -= 1; f.push({ ok: -1, t: `${sr} sans rép.`, l: `${sr} avis sans réponse`, go: 'avis' }); }
   if (SEO.mots && SEO.hist) {
     let a = 0, b = 0, n = 0; const p1 = (p) => p > 0 && p <= 10;
     SEO.mots.forEach((k) => { const h = SEO.hist[k.id] || []; if (h.length < 2) return; n++; if (p1(h[h.length - 1][1])) a++; if (p1(h[h.length - 2][1])) b++; });
-    if (n && a > b) { sc += 1; f.push({ ok: 1, t: `+${a - b} en 1re page`, go: 'mots' }); }
-    else if (n && a < b) { sc -= 1; f.push({ ok: -1, t: `−${b - a} en 1re page`, go: 'mots' }); }
+    if (n && a > b) { sc += 1; f.push({ ok: 1, t: `+${a - b} 1re page`, l: `+${a - b} mot${a - b > 1 ? 's' : ''} clé${a - b > 1 ? 's' : ''} en 1re page`, go: 'mots' }); }
+    else if (n && a < b) { sc -= 1; f.push({ ok: -1, t: `−${b - a} 1re page`, l: `−${b - a} mot${b - a > 1 ? 's' : ''} clé${b - a > 1 ? 's' : ''} en 1re page`, go: 'mots' }); }
   }
   if (!f.length) return null;
   const W = sc >= 4 ? ['☀️', 'Grand soleil'] : sc >= 2 ? ['🌤️', 'Beau temps'] : sc >= 0 ? ['⛅', 'Éclaircies'] : sc >= -2 ? ['🌧️', 'Averses'] : ['⛈️', 'Orage'];
@@ -1251,7 +1251,7 @@ function marieBandeau() {
 function meteoCarte() {
   if (!D || D.role === 'assistant') return '';
   const m = meteo(); if (!m) return '';
-  return `<section class="card meteo" aria-label="Météo de ton activité : ${m.t}"><div class="mf"><span class="mi" aria-hidden="true">${m.ic}</span><b>${m.t}</b>${m.f.map((x) => `<span class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}"${x.go ? ` data-go="seo" data-sv2="${x.go}"` : ''}>${x.t}</span>`).join('')}</div></section>`;
+  return `<section class="card meteo" aria-label="Météo de ton activité : ${m.t}"><div class="mf"><span class="mi" aria-hidden="true">${m.ic}</span><b>${m.t}</b>${m.f.map((x) => `<span class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}"${x.go ? ` data-go="seo" data-sv2="${x.go}"` : ''}${x.l ? ` title="${x.l}"` : ''}>${x.t}</span>`).join('')}</div></section>`;
 }
 // ---- Simulateur « et si… » : missions en plus par semaine et prix moyen, effet sur le mois, l'année et 12 mois ----
 const SIM = { open: false, plus: 0, prix: 0 };
