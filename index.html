@@ -320,7 +320,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .fld .seg+.seg{margin-top:2px}
 .nbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center}
 nav.tabs button[data-tab=calls]{position:relative}
-.mbox{gap:8px;box-shadow:0 0 0 2px var(--ord) inset}
+.mbox{gap:8px;box-shadow:0 0 0 2px var(--ord) inset}.mzone{display:flex;flex-direction:column;gap:8px}.mzone .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}.call.mq,.call.mq.open{box-shadow:inset 0 0 0 4px var(--mar),0 4px 14px rgba(224,86,155,.18);background:color-mix(in srgb,var(--mar) 7%,var(--card))}.mqd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 0;font-size:12.5px;color:var(--marink);font-weight:600}.mqd>span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.call.mq .crem.vide{display:none}.call.mq .chd .cnm{min-height:0}.mzone .mhd .btn2{white-space:nowrap;flex:none}.mqd .btn2{flex:none}
 .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhd b{font-size:15px}
 .sm2{min-height:34px;padding:0 14px;font-size:14px}
 .mlist{display:flex;flex-direction:column}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v220'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v221'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3070,7 +3070,8 @@ function vCalls() {
   const n = { todo: 0, review: 0, done: 0 }; let sum = 0, cnt = 0;
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
   const flt = { todo: (x) => callKind(x) === 'todo', rel: (x) => RQS.has(x.r), review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
-  const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q));
+  const MQ = !A && !q ? (CALLS.marie || []).slice().reverse() : [], MQS = new Set(MQ.map((m) => m.r)); // fiches modifiées par Marie : affichées en haut tant que tu ne les as pas vues
+  const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
   const choix = (k, d) => { const vals = (k === 'contact' && CALLS.opt.contact && CALLS.opt.contact.length ? CALLS.opt.contact : Object.keys(LIBC[k])); return `<div class="chs">${vals.map((o) => { const m = (LIBC[k] && LIBC[k][up(o)]) || [o, '', 'mid'], on = up(d[k]) === up(o); return `<button type="button" class="cho${on ? ' on ' + m[2] : ''}" aria-pressed="${on}" data-set="${k}" data-v="${esc(o)}">${m[1] ? `<span class="ic" aria-hidden="true">${m[1]}</span>` : ''}${esc(m[0])}</button>`; }).join('')}</div>`; };
@@ -3099,8 +3100,9 @@ function vCalls() {
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
     const lect = false; // Marie peut compléter toutes les fiches après coup (plus de lecture seule)
-    return `<article class="call${open ? ' open' : ''}${callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">
-      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
+    const mq = MQS.has(x.r) ? MQ.find((m) => m.r === x.r) : null;
+    return `<article class="call${open ? ' open' : ''}${mq ? ' mq' : callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">${mq ? `<div class="mqd"><span>✍️ ${esc(mDesc(mq.c))} · <span class="nw">${esc(fdate(mq.at).replace(/^le /, ''))}</span></span><button type="button" class="btn2 sm2" data-mvu1="${x.r}" ${CALLS.mBusy ? 'disabled' : ''}>Vu ✓</button></div>` : ''}
+      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && !MQS.has(x.r) && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}</button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<button type="button" class="btn2 cpm" data-cpmail="${esc(x.mail)}" title="Copier l’adresse">${CALLS.cp === x.r ? '✓ Adresse copiée' : 'Envoyer un mail ' + esc(x.mail)}</button>` : ''}</div>
@@ -3127,11 +3129,8 @@ function vCalls() {
     </section>`;
   const LIB = { contact: 'Tél.', avis: 'Mail', satisf: 'Satisfait', com: '', relance: 'Relance', nom: 'Nom', tel: 'Tél.', mail: 'E-mail' };
   const mDesc = (c) => c.nouveau ? 'Nouveau dossier' : Object.keys(c).map((k) => k === 'com' ? (stars(c[k]) !== null ? '★'.repeat(stars(c[k])) : c[k] ? '« ' + c[k] + ' »' : 'commentaire effacé') : LIB[k] + ' ' + (c[k] || '—')).join(' · ');
-  const mList = !A && CALLS.marie && CALLS.marie.length ? CALLS.marie.slice().reverse() : null;
-  const marieBox = mList ? `<section class="card mbox">
-      <div class="mhd"><b>✍️ Marie a complété ${plur(mList.length, 'fiche')}</b><button class="btn2 sm2" data-mvu ${CALLS.mBusy ? 'disabled' : ''}>${CALLS.mBusy ? '…' : 'Vu ✓'}</button></div>
-      <div class="mlist">${mList.map((m) => `<button class="mrow" data-mgo="${m.r}"><span class="cnm"><b>${esc(m.n || '(sans nom)')}</b><span class="sub">${esc(mDesc(m.c))}</span></span><span class="sub nw">${esc(fdate(m.at).replace(/^le /, ''))}</span></button>`).join('')}</div>
-    </section>` : '';
+  const marieBox = MQ.length ? `<div class="mzone"><div class="mhd"><b>✍️ Modifiées par Marie · ${plur(MQ.length, 'fiche')}</b><button class="btn2 sm2" data-mvu ${CALLS.mBusy ? 'disabled' : ''}>${CALLS.mBusy ? '…' : 'Tout vu ✓'}</button></div>
+      <div class="clist">${MQ.map((m) => CALLS.rows.find((y) => y.r === m.r)).filter(Boolean).map(card).join('')}</div></div>` : '';
   const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
   const T = A ? null : tauxAppels(CALLS.rows, LIENS);
   const tauxBox = T && T.N ? `<section class="card tx"><div class="row"><b>📈 Taux de transformation</b></div>
@@ -3280,6 +3279,11 @@ function bindCalls(v) {
     CALLS.nBusy = false; render();
   };
   v.querySelectorAll('[data-mgo]').forEach((b) => b.onclick = () => { const r = +b.dataset.mgo, x = CALLS.rows.find((y) => y.r === r); if (!x) return; CALLS.open = r; CALLS.draft = Object.assign({}, x); CALLS.msg = null; CALLS.q = ''; render(); const el = document.querySelector('.call.open'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  v.querySelectorAll('[data-mvu1]').forEach((b) => b.onclick = async () => { // une fiche vue : elle quitte la zone « Modifiées par Marie »
+    const r = +b.dataset.mvu1; CALLS.mBusy = true; render();
+    try { const j = await (await fetch(callUrl('&vuMarie=' + r), { cache: 'no-store', redirect: 'follow' })).json(); if (j && j.ok) { CALLS.marie = (CALLS.marie || []).filter((m) => m.r !== r); if (CALLS.open === r) CALLS.open = null; } } catch (e) {}
+    CALLS.mBusy = false; callsBadge(); render();
+  });
   const mv = v.querySelector('[data-mvu]');
   if (mv) mv.onclick = async () => {
     CALLS.mBusy = true; render();
