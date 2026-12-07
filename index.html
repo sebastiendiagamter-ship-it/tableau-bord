@@ -363,10 +363,10 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 :root[data-theme=dark] .pl.star{background:#3a2f12}:root[data-theme=dark] .pl.star .st0{color:#5a4a20}
 .notif{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-4px}.nbtn{padding:0 16px}.nbtn.arm{background:var(--ord);color:#fff;border-color:var(--ord)}
 .lnk{border:none;background:none;color:var(--ord);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;white-space:nowrap}
-.ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ctiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ctiles [data-cf=all]{grid-column:1/-1}
 .ct{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
 .ct b{font-size:22px;font-weight:800}.ct small{font-size:12px;color:var(--ord)}.ct.on{border-color:var(--ord);background:var(--soft)}
-.call{background:var(--card);border-radius:14px;overflow:hidden}.call.urg,.ct.urg{box-shadow:inset 0 0 0 4px var(--ord),0 4px 14px rgba(226,96,12,.22)}.call.urg{background:var(--soft)}.call.urg .chd .pl.none{background:var(--ord);color:#fff}.ct.urg .lab{color:var(--ord)}.ct.urg.on{border-color:transparent}
+.call{background:var(--card);border-radius:14px;overflow:hidden}.call.urg,.ct.urg{box-shadow:inset 0 0 0 4px var(--ord),0 4px 14px rgba(226,96,12,.22)}.call.urg{background:var(--soft)}.call.urg .chd .pl.none{background:var(--ord);color:#fff}.ct.urg .lab{color:var(--ord)}.ct.urg.on{border-color:transparent}.call.rq,.ct.rq{box-shadow:inset 0 0 0 4px var(--blue),0 4px 14px rgba(42,110,200,.18)}.call.rq{background:color-mix(in srgb,var(--blue) 8%,var(--card))}.ct.rq .lab{color:var(--blue)}.ct.rq.on{border-color:transparent;background:color-mix(in srgb,var(--blue) 10%,var(--card))}.pl.rqp{background:var(--blue);color:#fff}
 .call.open{box-shadow:0 0 0 2px var(--ord)}
 .chd{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .cnm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cnm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -422,7 +422,7 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-
 .ckpi .sub{font-size:11px}
 /* ---- tablette ---- */
 @media (min-width:600px){
-  .ctiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ctiles{grid-template-columns:repeat(5,minmax(0,1fr))}.ctiles [data-cf=all]{grid-column:auto}
   #app{max-width:760px}
   .day{height:64px;font-size:14px}.day small{font-size:11px}
   .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 66px}
@@ -469,7 +469,7 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-
   .cfoot{flex-direction:row;align-items:center;justify-content:flex-end}.cfoot .btn{min-width:280px;width:auto}
   .call.open .ced>.cact,.call.open .ced>.btn,.call.open .ced>.msg{grid-column:1/-1}
   .call.open .ced>.btn{justify-self:end;min-width:260px}
-  .ctiles{gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}.ct{padding:14px 18px}.ct b{font-size:26px}
+  .ctiles{gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}.ct{padding:14px 18px}.ct b{font-size:26px}
   main.curves{display:flex;flex-direction:column;align-items:stretch;max-width:1036px;width:100%;margin:0 auto}
   main.curves>.det{position:static}
   main.curves>.hint{text-align:center}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v195'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v196'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -826,7 +826,7 @@ function nvAller(x) { // ouvre l'écran qui correspond à la nouveauté
   nvLu(x.id); nvFermer();
   if (x.k === 'rdv' && x.d) { state.tab = 'cal'; state.calMonth = x.d.slice(0, 7); state.calDay = String(+x.d.slice(8)); }
   else if (x.k === 'avis') { state.tab = 'seo'; SEO.vue = 'avis'; }
-  else if (x.k === 'relance') { state.tab = 'calls'; CALLS.rqOuv = true; }
+  else if (x.k === 'relance') { state.tab = 'calls'; CALLS.f = 'rel'; CALLS.open = null; }
   else if (x.k === 'conges') { state.tab = 'set'; state.setPage = 'off'; OFFD = { d: '', f: '', l: '', msg: null, saving: false, qui: 'marie' }; }
   else if (x.k === 'marie') { state.tab = 'calls'; const r = (CALLS.rows || []).find((y) => y.r === x.r); if (r) { CALLS.f = 'all'; CALLS.open = r.r; CALLS.draft = Object.assign({}, r); } }
   else return;
@@ -1018,7 +1018,7 @@ function render() {
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo, off: vOff })[state.tab]();
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
-  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; if (b.dataset.sv2) SEO.vue = b.dataset.sv2; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) { CALLS.f = 'rel'; CALLS.open = null; } if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; if (b.dataset.sv2) SEO.vue = b.dataset.sv2; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
   v.querySelectorAll('[data-year]').forEach((b) => b.onclick = () => { state.year = +b.dataset.year; state.cm = null; render(); });
@@ -3028,9 +3028,10 @@ function vCalls() {
   if (!CALLS.avisTente) { CALLS.avisTente = 1; if (A) { if (!SEO.aLu) loadAvisA(); } else if (!SEO.avis) loadSeo(); } // une seule tentative : pas de boucle si le script ne répond pas
   const LIENS = lierAvis(CALLS.rows);
   const rows = CALLS.rows.slice().reverse(), q = norm(CALLS.q);
+  const RQ = aRelancer(CALLS.rows), RQS = new Set(RQ.map((o) => o.x.r)); // clients à relancer (aussi pour Marie)
   const n = { todo: 0, review: 0, done: 0 }; let sum = 0, cnt = 0;
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
-  const flt = { todo: (x) => callKind(x) === 'todo', review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
+  const flt = { todo: (x) => callKind(x) === 'todo', rel: (x) => RQS.has(x.r), review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
   const list = rows.filter((x) => q || x.r === CALLS.open || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
@@ -3059,10 +3060,10 @@ function vCalls() {
   };
   const card = (x) => {
     const open = CALLS.open === x.r, d = open && CALLS.draft ? CALLS.draft : x, st = stars(x.com);
-    const lect = A && callKind(x) !== 'todo'; // Marie : seuls les clients « À appeler » sont modifiables
-    return `<article class="call${open ? ' open' : ''}${callKind(x) === 'todo' ? ' urg' : ''}">
+    const lect = A && callKind(x) !== 'todo' && !RQS.has(x.r); // Marie : clients « À appeler », et relance des clients « À relancer »
+    return `<article class="call${open ? ' open' : ''}${callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
-        <span class="pls">${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}</button>
+        <span class="pls">${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : '<span class="pl none">À appeler</span>'}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}</button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<button type="button" class="btn2 cpm" data-cpmail="${esc(x.mail)}" title="Copier l’adresse">${CALLS.cp === x.r ? '✓ Adresse copiée' : 'Envoyer un mail ' + esc(x.mail)}</button>` : ''}</div>
         ${lect ? `<div class="ro">${[['Appel', libC('contact', x.contact)], ['Mail de demande d’avis', libC('avis', x.avis)], ['Client satisfait', libC('satisf', x.satisf)], ['Avis reçu', st !== null ? platOf(x) + ' · ' + '★'.repeat(st) : ''], ['Remarques', remarques(x)], ['Relance', libC('relance', x.relance)]].map(([l, v]) => `<div><span class="lab">${l}</span><b>${esc(v || '—')}</b></div>`).join('')}</div>
@@ -3100,23 +3101,18 @@ function vCalls() {
       <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` (<b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail)` : ''}${T.med !== null ? `, en général <b>${plur(T.med, 'jour')}</b> après l’intervention` : ''}.</span>
       ${(T.J && T.nJ) || T.R ? `<span class="sub">${T.J && T.nJ ? `Joints au téléphone (${pc(T.J, T.N)} %) : <b>${pc(T.avJ, T.J)} %</b> d’avis, contre ${pc(T.avNJ, T.nJ)} % sinon` : ''}${T.J && T.nJ && T.R ? ' · ' : ''}${T.R >= 3 ? `relances : <b>${T.avR} avis récupérés sur ${T.R}</b> clients sans réponse au 1er mail (${pc(T.avR, T.R)} %)` : T.R ? `relances : visible dès 3 (${T.R} pour l’instant)` : ''}.</span>` : ''}
     </section>` : '';
-  const RQ = aRelancer(CALLS.rows); // visible aussi par Marie
-  const relBox = RQ.length ? `<section class="card rbox"><div class="row"><b>📨 À relancer aujourd’hui · ${RQ.length}</b><button class="tlink" data-rqtog>${CALLS.rqOuv ? 'Réduire' : 'Voir'}</button></div>
-      <span class="sub">Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis.</span>
-      ${CALLS.rqMsg ? `<span class="msg ${CALLS.rqMsg.c}" role="status">${esc(CALLS.rqMsg.t)}</span>` : ''}
-      ${CALLS.rqOuv ? RQ.map(({ x, j }) => `<div class="rq"><div class="rqh"><b>${esc(x.nom || x.dossier)}</b><span class="sub">${esc(x.dossier)} · il y a ${j} j</span></div>
-        <div class="rqa">${x.mail ? [['Monsieur', 'Monsieur'], ['Madame', 'Madame'], ['M. et Mme', 'Monsieur et Madame']].map(([l, c]) => `<a class="mcb" data-rq="${x.r}" data-civ="${esc(c)}" href="${esc(mailRelance(x, c).complet)}">${l}</a>`).join('') : x.tel ? `<a class="mcb" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler</a>` : '<span class="sub">Pas d’e-mail</span>'}<button class="tlink" data-rqno="${x.r}" title="Ne pas relancer ce client">Pas besoin</button></div></div>`).join('') : ''}
-    </section>` : '';
+  const relBox = ''; // les clients à relancer sont maintenant des cases bleues (filtre « À relancer »)
   return `<main class="narrow calls">
     <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${relBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}${n.todo ? ' urg' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
+      <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
       <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
       <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé : avis Google à vérifier' : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : '<p class="hint" style="text-align:center">Aucun dossier ici.</p>'}
     ${tauxBox}
     <section class="card" style="gap:10px">
