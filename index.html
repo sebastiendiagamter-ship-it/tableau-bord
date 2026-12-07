@@ -144,7 +144,7 @@ nav.tabs button.on{color:var(--ord);font-weight:750}
 .day.hol{background:var(--hol);color:#fff}
 .day.off{background:var(--offbg);color:var(--offink)}
 .day{position:relative}.day.mo{overflow:hidden;padding-bottom:12px}.day.mo::after{content:'Marie';position:absolute;left:0;right:0;bottom:0;height:13px;line-height:13px;background:var(--mar);color:#fff;font-size:9px;font-weight:800;letter-spacing:.02em;text-align:center}
-:root{--mar:#E0569B;--marbg:#FDE7F1;--marink:#A5245F;--cbni:#E5484D;--cbig:#3B82F6;--cpros:#12A594;--csans:#DCD3C9}:root[data-theme=dark]{--csans:#57504A;--mar:#E86BA9;--marbg:#3A1C2B;--marink:#F6A9CF}
+:root{--mar:#E0569B;--marbg:#FDE7F1;--marink:#A5245F;--cbni:#E5484D;--cbig:#3B82F6;--cpros:#8B5CF6;--csans:#DCD3C9}:root[data-theme=dark]{--csans:#57504A;--mar:#E86BA9;--marbg:#3A1C2B;--marink:#F6A9CF}
 .mband{display:flex;align-items:center;gap:10px;background:var(--marbg);color:var(--marink);border-left:5px solid var(--mar);border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.35}.mband b{color:var(--marink)}.mband .ic{font-size:20px}
 .day.sel{outline:3px solid var(--ink);outline-offset:-3px}
 .day.empty{background:transparent;cursor:default}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v209'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v210'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
