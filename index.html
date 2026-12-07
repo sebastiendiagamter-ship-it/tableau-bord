@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v177'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v178'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -751,7 +751,7 @@ function start() {
   state.month = keys.includes(t) ? t : keys[keys.length - 1];
   state.calMonth = state.month; state.year = +state.month.slice(0, 4);
   // un onglet s'ouvre toujours sur son 1er sous-onglet
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { const t = b.dataset.tab; if (t === 'set') state.setPage = null; if (t === 'curves') { state.caVue = 'courbes'; try { localStorage.setItem('tb-cavue', 'courbes'); } catch (e) {} } if (t === 'seo') SEO.vue = 'avis'; if (t === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } state.tab = t; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { const t = b.dataset.tab; if (t === 'set') state.setPage = null; if (t === 'curves') { state.caVue = 'courbes'; try { localStorage.setItem('tb-cavue', 'courbes'); } catch (e) {} } if (t === 'seo') { SEO.vue = 'avis'; SEO.gm = null; SEO.gpick = false; SEO.gy = null; } if (t === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } state.tab = t; render(); window.scrollTo(0, 0); });
   splash();
   render();
   goLive();
@@ -1982,7 +1982,7 @@ function seoGbpBloc() {
   const g = SEO.gbp;
   if (!g || !g.mois || !Object.keys(g.mois).length) return '<section class="card" style="gap:6px"><b style="font-size:14px">Fiche Google</b><span class="sub">Pas encore de chiffres importés depuis la fiche d’établissement.</span></section>';
   const ks = Object.keys(g.mois).sort(), cur = nowParts().iso.slice(0, 7), fini = ks.filter((k) => k < cur);
-  const sel = SEO.gm || fini[fini.length - 1] || ks[ks.length - 1];
+  const sel = SEO.gm || (g.mois[cur] ? cur : fini[fini.length - 1] || ks[ks.length - 1]); // par défaut : le mois en cours (s'il a déjà des chiffres)
   // tous les mois depuis le début de l'activité (sept. 2025) jusqu'au mois en cours
   const tous = []; for (let d = new Date(+(ks[0] < '2025-09' ? ks[0] : '2025-09').slice(0, 4), +(ks[0] < '2025-09' ? ks[0] : '2025-09').slice(5, 7) - 1, 1); ; d.setMonth(d.getMonth() + 1)) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); if (k > cur) break; tous.push(k); }
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -2575,7 +2575,7 @@ function bindSeo(v) {
   const aqx = v.querySelector('[data-aqx]'); if (aqx) aqx.onclick = () => { SEO.aq = ''; SEO.af = ''; render(); };
   const ca = v.querySelector('[data-call]'); if (ca) ca.onclick = () => { SEO.cAll = true; render(); };
   bindAuto(v);
-  v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
+  v.querySelectorAll('[data-sv]').forEach((b) => b.onclick = () => { SEO.vue = b.dataset.sv; SEO.open = null; SEO.gm = null; SEO.gpick = false; SEO.gy = null; try { localStorage.setItem('tb-seo-vue', SEO.vue); } catch (e) {} render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-gm]').forEach((b) => b.onclick = () => { SEO.gm = b.dataset.gm; SEO.gpick = false; SEO.gy = null; render(); });
   const gpk = v.querySelector('[data-gpick]'); if (gpk) gpk.onclick = () => { SEO.gpick = !SEO.gpick; SEO.gy = null; render(); };
   const gtb = v.querySelector('[data-gtab]'); if (gtb) gtb.onclick = () => { SEO.gtab = !SEO.gtab; try { localStorage.setItem('tb-gbp-tab', SEO.gtab ? '1' : ''); } catch (e) {} render(); };
