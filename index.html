@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v203'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v204'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2165,6 +2165,7 @@ function prPreset(k) {
   const P = SEO.prescr, x = prPresets().find((z) => z[0] === k) || prPresets()[2];
   PR.per = x[0]; PR.du = P.mois[x[2]]; PR.au = P.mois[x[3]]; PR.pick = null;
 }
+const estWeb = (x) => /web\s*site|site\s*web/i.test(x && (x.n || x.nom || x.l || '')) ? 1 : 0; // « WEB Site (Diagamter (Site Web)) » : pas un apporteur, rangé en dernier
 function prCalc() {
   const P = SEO.prescr; if (!P || !P.mois || !P.l) return null;
   const n = P.mois.length, cur = nowParts().key, fin = P.mois[n - 1] === cur ? n - 1 : n; // le mois en cours est incomplet (données à J-15)
@@ -2177,7 +2178,7 @@ function prCalc() {
     // endormi : apporteur régulier (au moins 3 commandes sur 2 mois différents en 12 mois) sans commande sur les 2 derniers mois complets
     const endormi = vol12 >= 3 && actifs >= 2 && der < fin - 2;
     return { nom, nb: som(vol, deb, end), ca: som(val, deb, end), der, derK: der >= 0 ? P.mois[der] : null, vol12, endormi };
-  }).filter((x) => x.nb || x.ca || x.endormi).sort((a, b) => b.ca - a.ca || b.nb - a.nb);
+  }).filter((x) => x.nb || x.ca || x.endormi).sort((a, b) => estWeb(a) - estWeb(b) || b.ca - a.ca || b.nb - a.nb); // le site web en dernier
   return { l, endormis: P.l.length ? l.filter((x) => x.endormi).sort((a, b) => b.vol12 - a.vol12) : [], tot: l.reduce((s, x) => s + x.ca, 0), totNb: l.reduce((s, x) => s + x.nb, 0), lu: P.lu, deb: P.mois[deb], fin: P.mois[end - 1] };
 }
 function apporteursCarte() {
@@ -2208,7 +2209,7 @@ function apporteursCarte() {
       ${per}${choix}
       <div class="prsum"><div><b>${c.deb === c.fin ? cap(MOIS[+c.deb.slice(5, 7) - 1]) + ' ' + c.deb.slice(0, 4) : mc(c.deb) + ' – ' + mc(c.fin)}</b><span class="sub">${plur(c.totNb, 'commande')} · ${plur(c.l.filter((x) => x.nb || x.ca).length, 'apporteur')}</span></div><b class="prst">${eur(c.tot * TVA, 0)}<small> TTC</small></b></div>
       ${vueSeg}
-      ${PR.vue === 'ranger' ? prRanger() : PR.vue === 'club' ? prParClub(c) : `${c.l.slice(0, lim).map(ligne).join('')}
+      ${PR.vue === 'ranger' ? prRanger() : PR.vue === 'club' ? prParClub(c) : `${[...c.l.filter((x) => !estWeb(x)).slice(0, lim), ...c.l.filter(estWeb)].map(ligne).join('')}
       ${c.l.length > lim ? `<button class="tlink" data-prall style="align-self:center">Voir les ${c.l.length} apporteurs</button>` : ''}
       ${endo}`}
       <span class="sub">Source : DiagPilot › Prescripteurs (commandes ; montants HT convertis en TTC, TVA 20 %), dernier import ${prLu()}. DiagPilot publie ses chiffres chaque dimanche, avec 15 jours de décalage.${a > PR_JOURS ? ' <b style="color:var(--bad)">À mettre à jour.</b>' : ''}</span>
