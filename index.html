@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v181'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v182'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2404,9 +2404,10 @@ function objAvisCarte() {
     : o.fait >= Math.floor(att) ? `<div class="pace"><b>Dans le rythme · encore ${reste} avis</b><span>${fin}</span></div>`
     : `<div class="pace ko"><b>En retard sur le rythme · encore ${reste} avis</b><span>${fin} · il en faudrait ${Math.floor(att)} à ce jour</span></div>`;
   const p = o.prec;
-  return `<section class="card" style="gap:10px"><div class="row"><b style="font-size:15px">🎯 Objectif d’avis de ${o.mois}</b><span class="sub">${atteint ? '100 %' : Math.round(o.fait / o.obj * 100) + ' %'}</span></div>
+  const doux = (h) => D && D.role === 'assistant' ? h.replace('Objectif d’avis de ', 'Les avis de ').replace('Objectif atteint', 'Repère atteint').replace('Objectif annuel', 'Repère annuel').replace(/un objectif de /g, 'un repère de ') : h; // vue de Marie : pas le mot « objectif »
+  return doux(`<section class="card" style="gap:10px"><div class="row"><b style="font-size:15px">🎯 Objectif d’avis de ${o.mois}</b><span class="sub">${atteint ? '100 %' : Math.round(o.fait / o.obj * 100) + ' %'}</span></div>
     ${svg}${pace}
-    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Détail du mois : ${o.par.map((z) => z[0] + ' ' + z[1]).join(' · ')}.<br>Objectif annuel : ${AVIS_AN} avis (Google, Avis Vérifiés et Trustpilot), répartis selon la saisonnalité ${D && D.role === 'assistant' ? 'de l’activité' : 'de ton chiffre d’affaires'} (${o.mois}\u00a0: ×${o.coef.toFixed(2).replace('.', ',')}). En\u00a0${o.an}\u00a0: ${o.faitAn} avis sur ${AVIS_AN}.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`;
+    <span class="sub">${atteint ? '' : 'Le petit rond indique où il faudrait en être aujourd’hui. '}Détail du mois : ${o.par.map((z) => z[0] + ' ' + z[1]).join(' · ')}.<br>Objectif annuel : ${AVIS_AN} avis (Google, Avis Vérifiés et Trustpilot), répartis selon la saisonnalité ${D && D.role === 'assistant' ? 'de l’activité' : 'de ton chiffre d’affaires'} (${o.mois}\u00a0: ×${o.coef.toFixed(2).replace('.', ',')}). En\u00a0${o.an}\u00a0: ${o.faitAn} avis sur ${AVIS_AN}.${p ? `<br>${cap(p.mois)}\u00a0: ${p.fait} avis pour un objectif de ${p.obj}${p.fait >= p.obj ? ' ✅' : ''}.` : ''}</span></section>`);
 }
 function seoAvisBloc() {
   const g = SEO.avis, av = SEO.avisAV, tp = SEO.avisTP, c = SEO.concur, cur = nowParts().iso.slice(0, 7), auto = SEO.auto || {};
