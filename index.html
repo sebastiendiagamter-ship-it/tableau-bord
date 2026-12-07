@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v200'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v201'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2737,7 +2737,7 @@ const paraMail = (t) => '<p style="margin:0">' + t + '</p>', LIGNE_VIDE = '<p st
 // Marie envoie ses mails depuis son PC avec Outlook dans Edge : sur ordinateur, son mail s'ouvre dans Outlook sur le web (nouvel onglet) au lieu de l'appli de messagerie
 const surPC = () => !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 function ouvreMail(u) {
-  if (!(D && D.role === 'assistant' && surPC())) { location.href = u; return; }
+  if (!(D && D.role === 'assistant' && !VUE_PATRON && surPC())) { location.href = u; return; } // toi (même en aperçu « comme Marie ») : Outlook du PC via le lien mailto
   const [dest, q] = String(u).replace(/^mailto:/, '').split('?'), p = new URLSearchParams(q || '');
   const w = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(decodeURIComponent(dest || '')) + '&subject=' + encodeURIComponent(p.get('subject') || '') + (p.get('body') ? '&body=' + encodeURIComponent(p.get('body')) : '');
   const f = window.open(w, '_blank'); if (!f) location.href = w;
