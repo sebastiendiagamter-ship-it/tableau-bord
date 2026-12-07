@@ -376,7 +376,7 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 .ced{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
 .cact{display:flex;gap:8px;flex-wrap:wrap}.cact a{display:inline-flex;align-items:center;text-decoration:none}
 #apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
-body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-tab=off]){display:none}body.assist nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}body:not(.assist) nav.tabs button[data-tab=off]{display:none}.cgnow{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--ord);border-radius:6px;padding:1px 6px}
+body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-tab=off]){display:none}body.assist nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}body:not(.assist) nav.tabs button[data-tab=off]{display:none}.cgcal{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 22px}.cgnav{display:flex;align-items:center;justify-content:space-between}.cgnav button{border:none;background:var(--dayb);color:var(--ink);width:36px;height:36px;border-radius:12px;font-size:18px;cursor:pointer}.cgt{display:block;text-align:center;font-size:15px;font-weight:700;margin:0 0 6px}.cgt::first-letter{text-transform:uppercase}.cgg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cgg .h{font-size:11px;color:var(--mut);text-align:center;font-weight:600;padding-bottom:2px}.cgg button{aspect-ratio:1;border:none;border-radius:10px;background:none;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;position:relative;padding:0}.cgg button.we{color:var(--mut);opacity:.7}.cgg button.fer::after{content:'';position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:var(--hol)}.cgg button.seb{background:color-mix(in srgb,var(--blue) 24%,transparent);color:var(--ink);opacity:1}.cgg button.mar{background:color-mix(in srgb,var(--violet) 26%,transparent);color:var(--ink);opacity:1}.cgg button.seb.mar{background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,transparent) 50%,color-mix(in srgb,var(--violet) 32%,transparent) 50%)}.cgg button.auj{box-shadow:inset 0 0 0 2px var(--ink);font-weight:800}.cgg button.sel{background:var(--ord);color:#fff;opacity:1}.cgg button.on{box-shadow:inset 0 0 0 2.5px var(--ord);font-weight:800}.cgleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut)}.cgleg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px}.cgjour{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}.cgli{display:flex;align-items:center;gap:10px;font-size:14px}.cgli i{flex:none;width:10px;height:10px;border-radius:5px}.cgli span{flex:1}.cgli button{border:none;background:none;color:var(--bad);font-weight:700;font:inherit;font-weight:700;cursor:pointer}
 .slist{display:flex;flex-direction:column;gap:14px}
 .sgrp{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .sgrp:not(.ouv) .sgh{border-bottom:none}
@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v186'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v187'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -729,7 +729,7 @@ function startAssist() {
   if (D.logo) document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
   document.body.classList.add('assist'); ordreMarie(true);
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = ['seo', 'off'].includes(b.dataset.tab) ? b.dataset.tab : 'calls'; if (state.tab === 'off') { CG.msg = null; CG.state = 'idle'; } if (state.tab === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = ['seo', 'off'].includes(b.dataset.tab) ? b.dataset.tab : 'calls'; if (state.tab === 'off') Object.assign(CG, { msg: null, state: 'idle', jour: null, m: null, d: '', f: '', choix: false }); if (state.tab === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } render(); window.scrollTo(0, 0); });
   state.tab = 'calls';
   splash();
   render();
@@ -2763,7 +2763,7 @@ function mailRelance(x, civ) { // mail de relance pour l'avis Google (même prin
   return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
 }
 // ===== Congés (vue de Marie) : elle voit ceux de Sébastien et gère les siens =====
-const CG = { state: 'idle', conges: null, congesMarie: null, d: '', f: '', l: '', msg: null, saving: false };
+const CG = { state: 'idle', conges: null, congesMarie: null, d: '', f: '', l: '', msg: null, saving: false, m: null, jour: null };
 async function cgAppel(q) {
   const c = callsCfg(); if (!c) throw new Error('lien avec le script absent : reconnecte-toi');
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
@@ -2778,19 +2778,40 @@ async function cgAppel(q) {
   } finally { clearTimeout(tm); }
 }
 function cgCharger() { CG.state = 'loading'; cgAppel('lire').catch((e) => { CG.state = 'err'; CG.msg = { c: 'ko', t: 'Congés illisibles : ' + e.message }; }).then(() => { if (state.tab === 'off') render(); }); }
+function cgMois(ym, today) { // une grille de mois : congés de Sébastien (bleu), de Marie (violet), fériés (point rouge)
+  const [y, m] = ym.split('-').map(Number), fer = holidays(y), nbJ = new Date(y, m, 0).getDate(), dec = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const dans = (l, iso) => (l || []).some((p) => p.d <= iso && p.f >= iso), sd = CG.d, sf = CG.f || CG.d;
+  let h = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<span class="h">${x}</span>`).join('') + '<span></span>'.repeat(dec);
+  for (let d = 1; d <= nbJ; d++) {
+    const iso = `${y}-${pad2(m)}-${pad2(d)}`, wd = (dec + d - 1) % 7, c = [];
+    if (wd >= 5) c.push('we'); if (fer.has(`${m}-${d}`)) c.push('fer');
+    if (dans(CG.conges, iso)) c.push('seb'); if (dans(CG.congesMarie, iso)) c.push('mar');
+    if (iso === today) c.push('auj'); if (sd && iso >= sd && iso <= sf) c.push('sel'); if (CG.jour === iso) c.push('on');
+    h += `<button type="button" class="${c.join(' ')}" data-cgj="${iso}" aria-label="${d} ${MOIS[m - 1]}">${d}</button>`;
+  }
+  return `<div><span class="cgt">${MOIS[m - 1]} ${y}</span><div class="cgg">${h}</div></div>`;
+}
 function vOff() {
   if (CG.state === 'idle') cgCharger();
-  const today = nowParts().iso, tri = (l) => (l || []).slice().sort((a, b) => a.d < b.d ? -1 : 1);
-  const ligne = (p, suppr) => { const now = p.d <= today && p.f >= today, n = ouvresM(p);
-    return `<div class="cg"${p.f < today ? ' style="opacity:.55"' : ''}><div><b>${esc(cap(fper(p)))}${now ? '<span class="cgnow">en ce moment</span>' : ''}</b><span class="sub">${p.l ? esc(p.l) + ' · ' : ''}${plur(n, 'jour')} ouvré${n > 1 ? 's' : ''}${p.f < today ? ' · passé' : ''}</span></div>${suppr ? `<button data-cgdel="${esc(p.d + '|' + p.f)}" ${CG.saving ? 'disabled' : ''}>Supprimer</button>` : ''}</div>`; };
+  const today = nowParts().iso;
   const att = `<section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>Lecture des congés…</b></div></section>`;
   if (!CG.conges) return `<main class="narrow"><h2 class="hcal">🌴 Congés</h2>${CG.state === 'err' ? `<section class="card"><span class="msg ko">${esc(CG.msg ? CG.msg.t : 'Congés illisibles')}</span><button class="btn sm" data-cgmaj>Réessayer</button></section>` : att}</main>`;
-  const seb = tri(CG.conges).filter((p) => p.f >= today), moi = tri(CG.congesMarie).filter((p) => p.f >= today || p.f >= String(+today.slice(0, 4) - 1) + today.slice(4));
+  const m0 = CG.m || today.slice(0, 7), [y, m] = m0.split('-').map(Number), m1 = m === 12 ? `${y + 1}-01` : `${y}-${pad2(m + 1)}`;
+  const j = CG.jour, sur = (l) => (l || []).filter((p) => p.d <= j && p.f >= j);
+  const det = j ? (() => { const a = sur(CG.conges), b = sur(CG.congesMarie), dt = new Date(j + 'T12:00:00');
+    const titre = cap(dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + (holidays(dt.getFullYear()).has(`${dt.getMonth() + 1}-${dt.getDate()}`) ? ' · férié' : '');
+    const li = (p, qui, coul, del) => `<div class="cgli"><i style="background:${coul}"></i><span><b>${qui}</b> · ${esc(fper(p))}${p.l ? ' · ' + esc(p.l) : ''}</span>${del ? `<button data-cgdel="${esc(p.d + '|' + p.f)}" ${CG.saving ? 'disabled' : ''}>Supprimer</button>` : ''}</div>`;
+    return `<div class="cgjour"><b style="font-size:14px">${titre}</b>${a.map((p) => li(p, 'Sébastien', 'var(--blue)', false)).join('')}${b.map((p) => li(p, 'Toi', 'var(--violet)', true)).join('')}${!a.length && !b.length ? '<span class="sub">Tout le monde travaille ce jour-là.</span>' : ''}</div>`; })() : '';
   return `<main class="narrow"><h2 class="hcal">🌴 Congés</h2>
-    <section class="card" style="gap:4px"><b style="font-size:15px">Congés de Sébastien</b>${seb.length ? seb.map((p) => ligne(p, false)).join('') : '<span class="sub">Aucun congé prévu pour l’instant.</span>'}</section>
-    <section class="card" style="gap:4px"><b style="font-size:15px">Mes congés</b>${moi.length ? moi.map((p) => ligne(p, true)).join('') : '<span class="sub">Aucun congé enregistré.</span>'}</section>
+    <section class="card" style="gap:12px">
+      <div class="cgnav"><button type="button" data-cgm="-1" aria-label="Mois précédent">‹</button><span class="sub" style="${CG.choix ? 'color:var(--ord);font-weight:700' : ''}">${CG.choix === 'debut' ? 'Touche le 1er jour de ton congé' : CG.choix === 'fin' ? 'Touche le dernier jour' : 'Touche un jour pour le détail'}</span><button type="button" data-cgm="1" aria-label="Mois suivant">›</button></div>
+      <div class="cgcal">${cgMois(m0, today)}${cgMois(m1, today)}</div>
+      <div class="cgleg"><span><i style="background:color-mix(in srgb,var(--blue) 45%,transparent)"></i>Sébastien</span><span><i style="background:color-mix(in srgb,var(--violet) 45%,transparent)"></i>Toi</span><span><i style="background:var(--hol);width:6px;height:6px;border-radius:3px;vertical-align:1px"></i>Férié</span><span><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>Aujourd’hui</span></div>
+      ${det}
+    </section>
     <section class="card" style="gap:10px">
       <b style="font-size:15px">Ajouter un congé</b>
+      <button type="button" class="btn2 sm" data-cgchoix>${CG.choix ? 'Annuler le choix sur l’agenda' : '📅 Choisir les jours sur l’agenda'}</button>
       <div class="dates"><label><span class="lab">Du</span><input class="inp txt" type="date" id="cgd" value="${esc(CG.d)}"></label><label><span class="lab">Au</span><input class="inp txt" type="date" id="cgf" value="${esc(CG.f)}"></label></div>
       <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Libellé (facultatif)</span><input class="inp txt" id="cgl" maxlength="40" placeholder="ex. Vacances de février" value="${esc(CG.l)}"></label>
       <button class="btn sm" data-cgadd ${CG.saving ? 'disabled' : ''}>${CG.saving ? 'Enregistrement…' : 'Ajouter'}</button>
@@ -2799,10 +2820,10 @@ function vOff() {
     </section></main>`;
 }
 function bindOff(v) {
-  [['cgd', 'd'], ['cgf', 'f'], ['cgl', 'l']].forEach(([id, k]) => { const el = v.querySelector('#' + id); if (el) el.addEventListener('input', () => { CG[k] = el.value; if (k === 'd' && (!CG.f || CG.f < el.value)) { CG.f = el.value; const f = v.querySelector('#cgf'); if (f) f.value = el.value; } }); });
+  [['cgd', 'd'], ['cgf', 'f'], ['cgl', 'l']].forEach(([id, k]) => { const el = v.querySelector('#' + id); if (el) el.addEventListener('change', () => { CG[k] = el.value; if (k === 'd' && (!CG.f || CG.f < el.value)) CG.f = el.value; if (k !== 'l') render(); }); });
   const save = async (liste, ok) => {
     CG.saving = true; CG.msg = null; render();
-    try { await cgAppel(btoa(unescape(encodeURIComponent(JSON.stringify(liste))))); Object.assign(CG, { d: '', f: '', l: '', msg: { c: 'ok', t: ok } }); jrn('Saisie', ok.replace(/^✓ /, '')); }
+    try { await cgAppel(btoa(unescape(encodeURIComponent(JSON.stringify(liste))))); Object.assign(CG, { d: '', f: '', l: '', choix: false, msg: { c: 'ok', t: ok } }); jrn('Saisie', ok.replace(/^✓ /, '')); }
     catch (e) { CG.msg = { c: 'ko', t: 'Non enregistré : ' + e.message }; }
     CG.saving = false; render();
   };
@@ -2812,6 +2833,14 @@ function bindOff(v) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{4}-\d{2}-\d{2}$/.test(f) || f < d) { CG.msg = { c: 'ko', t: 'Choisis une date de début et une date de fin (fin après le début).' }; render(); return; }
     save((CG.congesMarie || []).concat([{ d, f, l: CG.l.trim() }]), '✓ Congé ajouté ' + fper({ d, f }));
   };
+  v.querySelectorAll('[data-cgj]').forEach((b) => b.onclick = () => { // détail du jour + choix de la période : 1er jour puis dernier
+    const iso = b.dataset.cgj; CG.msg = null;
+    if (!CG.choix) { CG.jour = CG.jour === iso ? null : iso; render(); return; } // hors choix : détail du jour
+    if (CG.choix === 'fin' && iso >= CG.d) { CG.f = iso; CG.choix = false; } else { CG.d = iso; CG.f = iso; CG.choix = 'fin'; }
+    render();
+  });
+  const ch = v.querySelector('[data-cgchoix]'); if (ch) ch.onclick = () => { CG.choix = CG.choix ? false : 'debut'; CG.jour = null; render(); if (CG.choix) { const c = v.querySelector('.cgcal'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+  v.querySelectorAll('[data-cgm]').forEach((b) => b.onclick = () => { const [y, m] = (CG.m || nowParts().iso.slice(0, 7)).split('-').map(Number), t = new Date(y, m - 1 + +b.dataset.cgm, 1); CG.m = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}`; render(); });
   v.querySelectorAll('[data-cgdel]').forEach((b) => b.onclick = () => { const [d, f] = b.dataset.cgdel.split('|'); if (!confirm('Supprimer ce congé ?')) return; save((CG.congesMarie || []).filter((p) => !(p.d === d && p.f === f)), '✓ Congé supprimé'); });
   const mj = v.querySelector('[data-cgmaj]'); if (mj) mj.onclick = () => { CG.msg = null; cgCharger(); render(); };
 }
