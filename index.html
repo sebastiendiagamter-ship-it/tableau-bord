@@ -376,7 +376,7 @@ input[data-auto]{border-color:var(--ord)!important;background:var(--soft)!import
 .ced{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
 .cact{display:flex;gap:8px;flex-wrap:wrap}.cact a{display:inline-flex;align-items:center;text-decoration:none}
 #apercu{display:none}body.apercu #apercu{display:flex;position:sticky;top:0;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}#apercu button{border:none;border-radius:10px;background:var(--ord);color:#fff;font:inherit;font-size:13px;padding:8px 12px;cursor:pointer;white-space:nowrap}
-body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]){display:none}body.assist nav.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-tab=off]){display:none}body.assist nav.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}body:not(.assist) nav.tabs button[data-tab=off]{display:none}.cgnow{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--ord);border-radius:6px;padding:1px 6px}
 .slist{display:flex;flex-direction:column;gap:14px}
 .sgrp{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .sgrp:not(.ouv) .sgh{border-bottom:none}
@@ -536,6 +536,7 @@ try{var k=JSON.parse(localStorage.getItem('tb-key-v1')||'null');if(k&&!document.
     <button data-tab="seo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.6 9.1l5.8-.8z"/></svg>Visibilité<span class="nbadge" id="seoBadge" hidden>!</span></button>
     <button data-tab="calls"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appels<span class="nbadge" id="callsBadge" hidden></span></button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
+    <button data-tab="off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11c-1.5-3-5-4-8-2.5 2-1 5 0 6.5 2.5"/><path d="M12 11c1.5-3 5-4 8-2.5-2-1-5 0-6.5 2.5"/><path d="M12 11c-.5-3.5-3-6-6.5-6.5 3 .5 5.5 3 6.5 6.5zM12 11c.5-3.5 3-6 6.5-6.5-3 .5-5.5 3-6.5 6.5"/><path d="M6 21h12"/></svg>Congés</button>
   </nav>
 </div>
 
@@ -702,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v185'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v186'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -728,7 +729,7 @@ function startAssist() {
   if (D.logo) document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
   document.body.classList.add('assist'); ordreMarie(true);
-  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab === 'seo' ? 'seo' : 'calls'; if (state.tab === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = ['seo', 'off'].includes(b.dataset.tab) ? b.dataset.tab : 'calls'; if (state.tab === 'off') { CG.msg = null; CG.state = 'idle'; } if (state.tab === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } render(); window.scrollTo(0, 0); });
   state.tab = 'calls';
   splash();
   render();
@@ -826,6 +827,7 @@ function nvAller(x) { // ouvre l'écran qui correspond à la nouveauté
   if (x.k === 'rdv' && x.d) { state.tab = 'cal'; state.calMonth = x.d.slice(0, 7); state.calDay = String(+x.d.slice(8)); }
   else if (x.k === 'avis') { state.tab = 'seo'; SEO.vue = 'avis'; }
   else if (x.k === 'relance') { state.tab = 'calls'; CALLS.rqOuv = true; }
+  else if (x.k === 'conges') { state.tab = 'set'; state.setPage = 'off'; OFFD = { d: '', f: '', l: '', msg: null, saving: false, qui: 'marie' }; }
   else if (x.k === 'marie') { state.tab = 'calls'; const r = (CALLS.rows || []).find((y) => y.r === x.r); if (r) { CALLS.f = 'all'; CALLS.open = r.r; CALLS.draft = Object.assign({}, r); } }
   else return;
   render(); window.scrollTo(0, 0);
@@ -1013,7 +1015,7 @@ function render() {
   const v = document.getElementById('view');
   const fa = document.activeElement, fid = fa && fa.id && v.contains(fa) && /^(INPUT|TEXTAREA)$/.test(fa.tagName) ? fa.id : null, fpos = fid ? [fa.selectionStart, fa.selectionEnd] : null; // garde la saisie en cours si l'écran se redessine
   const tk0 = v.querySelector('.tick .tr'), tkT = tk0 && tk0.getAnimations ? ((tk0.getAnimations()[0] || {}).currentTime ?? null) : null; // le bandeau défilant ne repart pas au début quand l'écran se met à jour
-  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo })[state.tab]();
+  v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo, off: vOff })[state.tab]();
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) CALLS.rqOuv = true; if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; if (b.dataset.sv2) SEO.vue = b.dataset.sv2; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
@@ -1033,6 +1035,7 @@ function render() {
   if (state.tab === 'calls') bindCalls(v);
   if (state.tab === 'curves') { carteInit(v); bindPresc(v); bindSauts(v); }
   if (state.tab === 'seo') bindSeo(v);
+  if (state.tab === 'off') bindOff(v);
   if (state.tab === 'home') bindSim(v);
   if (fid) { const n = document.getElementById(fid); if (n && document.activeElement !== n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(fpos[0], fpos[1]); } catch (e) {} } }
   v.querySelectorAll('[data-hdet]').forEach((b) => b.onclick = () => { state.hdet = state.hdet === b.dataset.hdet ? null : b.dataset.hdet; render(); });
@@ -2758,6 +2761,59 @@ function mailRelance(x, civ) { // mail de relance pour l'avis Google (même prin
   const texte = P.map((t) => t.replace('\n@@LIEN@@', '\r\n' + lienT)).join('\r\n\r\n');
   const a = 'mailto:' + encodeURIComponent(x.mail || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Juste une petite minute pour nous ?');
   return { html, texte, vide: a, complet: a + '&body=' + encodeURIComponent(texte) };
+}
+// ===== Congés (vue de Marie) : elle voit ceux de Sébastien et gère les siens =====
+const CG = { state: 'idle', conges: null, congesMarie: null, d: '', f: '', l: '', msg: null, saving: false };
+async function cgAppel(q) {
+  const c = callsCfg(); if (!c) throw new Error('lien avec le script absent : reconnecte-toi');
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(c.url + (c.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(c.key) + '&conges=' + encodeURIComponent(q) + '&t=' + Date.now(), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' });
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error(j && j.erreur ? j.erreur : 'réponse invalide');
+    CG.conges = j.conges || []; CG.congesMarie = j.congesMarie || []; CG.state = 'ok';
+    if (D && D.role !== 'assistant' && REG) setReg(Object.assign({}, REG, { conges: CG.conges, congesMarie: CG.congesMarie }));
+  } catch (e) {
+    throw new Error(e && e.name === 'AbortError' ? 'pas de réponse' : e && e.message === 'Failed to fetch' ? 'pas de connexion' : (e && e.message) || 'erreur');
+  } finally { clearTimeout(tm); }
+}
+function cgCharger() { CG.state = 'loading'; cgAppel('lire').catch((e) => { CG.state = 'err'; CG.msg = { c: 'ko', t: 'Congés illisibles : ' + e.message }; }).then(() => { if (state.tab === 'off') render(); }); }
+function vOff() {
+  if (CG.state === 'idle') cgCharger();
+  const today = nowParts().iso, tri = (l) => (l || []).slice().sort((a, b) => a.d < b.d ? -1 : 1);
+  const ligne = (p, suppr) => { const now = p.d <= today && p.f >= today, n = ouvresM(p);
+    return `<div class="cg"${p.f < today ? ' style="opacity:.55"' : ''}><div><b>${esc(cap(fper(p)))}${now ? '<span class="cgnow">en ce moment</span>' : ''}</b><span class="sub">${p.l ? esc(p.l) + ' · ' : ''}${plur(n, 'jour')} ouvré${n > 1 ? 's' : ''}${p.f < today ? ' · passé' : ''}</span></div>${suppr ? `<button data-cgdel="${esc(p.d + '|' + p.f)}" ${CG.saving ? 'disabled' : ''}>Supprimer</button>` : ''}</div>`; };
+  const att = `<section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>Lecture des congés…</b></div></section>`;
+  if (!CG.conges) return `<main class="narrow"><h2 class="hcal">🌴 Congés</h2>${CG.state === 'err' ? `<section class="card"><span class="msg ko">${esc(CG.msg ? CG.msg.t : 'Congés illisibles')}</span><button class="btn sm" data-cgmaj>Réessayer</button></section>` : att}</main>`;
+  const seb = tri(CG.conges).filter((p) => p.f >= today), moi = tri(CG.congesMarie).filter((p) => p.f >= today || p.f >= String(+today.slice(0, 4) - 1) + today.slice(4));
+  return `<main class="narrow"><h2 class="hcal">🌴 Congés</h2>
+    <section class="card" style="gap:4px"><b style="font-size:15px">Congés de Sébastien</b>${seb.length ? seb.map((p) => ligne(p, false)).join('') : '<span class="sub">Aucun congé prévu pour l’instant.</span>'}</section>
+    <section class="card" style="gap:4px"><b style="font-size:15px">Mes congés</b>${moi.length ? moi.map((p) => ligne(p, true)).join('') : '<span class="sub">Aucun congé enregistré.</span>'}</section>
+    <section class="card" style="gap:10px">
+      <b style="font-size:15px">Ajouter un congé</b>
+      <div class="dates"><label><span class="lab">Du</span><input class="inp txt" type="date" id="cgd" value="${esc(CG.d)}"></label><label><span class="lab">Au</span><input class="inp txt" type="date" id="cgf" value="${esc(CG.f)}"></label></div>
+      <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Libellé (facultatif)</span><input class="inp txt" id="cgl" maxlength="40" placeholder="ex. Vacances de février" value="${esc(CG.l)}"></label>
+      <button class="btn sm" data-cgadd ${CG.saving ? 'disabled' : ''}>${CG.saving ? 'Enregistrement…' : 'Ajouter'}</button>
+      ${CG.msg ? `<span class="msg ${CG.msg.c}" role="status">${esc(CG.msg.t)}</span>` : ''}
+      <span class="hint" style="padding:0">Sébastien est prévenu quand tu ajoutes un congé, et il le voit dans son calendrier.</span>
+    </section></main>`;
+}
+function bindOff(v) {
+  [['cgd', 'd'], ['cgf', 'f'], ['cgl', 'l']].forEach(([id, k]) => { const el = v.querySelector('#' + id); if (el) el.addEventListener('input', () => { CG[k] = el.value; if (k === 'd' && (!CG.f || CG.f < el.value)) { CG.f = el.value; const f = v.querySelector('#cgf'); if (f) f.value = el.value; } }); });
+  const save = async (liste, ok) => {
+    CG.saving = true; CG.msg = null; render();
+    try { await cgAppel(btoa(unescape(encodeURIComponent(JSON.stringify(liste))))); Object.assign(CG, { d: '', f: '', l: '', msg: { c: 'ok', t: ok } }); jrn('Saisie', ok.replace(/^✓ /, '')); }
+    catch (e) { CG.msg = { c: 'ko', t: 'Non enregistré : ' + e.message }; }
+    CG.saving = false; render();
+  };
+  const ad = v.querySelector('[data-cgadd]');
+  if (ad) ad.onclick = () => {
+    const d = CG.d, f = CG.f || CG.d;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{4}-\d{2}-\d{2}$/.test(f) || f < d) { CG.msg = { c: 'ko', t: 'Choisis une date de début et une date de fin (fin après le début).' }; render(); return; }
+    save((CG.congesMarie || []).concat([{ d, f, l: CG.l.trim() }]), '✓ Congé ajouté ' + fper({ d, f }));
+  };
+  v.querySelectorAll('[data-cgdel]').forEach((b) => b.onclick = () => { const [d, f] = b.dataset.cgdel.split('|'); if (!confirm('Supprimer ce congé ?')) return; save((CG.congesMarie || []).filter((p) => !(p.d === d && p.f === f)), '✓ Congé supprimé'); });
+  const mj = v.querySelector('[data-cgmaj]'); if (mj) mj.onclick = () => { CG.msg = null; cgCharger(); render(); };
 }
 function pill(label, v) {
   const u = up(v), cls = u === 'OUI' ? 'ok' : u === 'NON' ? 'ko' : u ? 'mid' : 'none';
