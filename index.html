@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v202'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v203'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1547,13 +1547,13 @@ function villesHtml(keys, titre) {
   const map = {}; let tot = 0;
   ms.forEach((x) => { const v = +x.v || 0, k = x.ville ? VILLE(x.ville) : 'Non renseignée'; const o = map[k] || (map[k] = { ca: 0, n: 0 }); o.ca += v; o.n++; tot += v; });
   const rows = Object.entries(map).map(([k, o]) => ({ k, ...o })).sort((a, b) => b.ca - a.ca), top = rows.slice(0, 10), hi = Math.max(1, ...top.map((r) => r.ca));
-  return `<div class="stats"><section class="card st"><div class="row"><b>CA par ville</b><span class="sub">${titre}</span></div>
-    ${top.map((r) => `<div class="hb"><div class="row"><span class="hbl">${esc(r.k)} <small>${plur(r.n, 'dossier')}</small></span><b class="nw">${eur(r.ca, 0)} <small>${tot ? Math.round(r.ca / tot * 100) : 0} %</small></b></div><div class="hbar"><i style="width:${(r.ca / hi * 100).toFixed(1)}%"></i></div></div>`).join('')}
-    ${rows.length > top.length ? `<span class="sub">+ ${plur(rows.length - top.length, 'autre ville')} : ${eur(rows.slice(top.length).reduce((a, r) => a + r.ca, 0), 0)}</span>` : ''}
-  </section>
-  <section class="card st" id="s-carte"><div class="row"><b>Carte des interventions</b><span class="sub">${titre}</span></div>
+  return `<div class="stats"><section class="card st" id="s-carte"><div class="row"><b>Carte des interventions</b><span class="sub">${titre}</span></div>
     <div class="carte" id="carte" data-k="${esc(titre + '|' + ms.length + '|' + Math.round(tot))}"></div>
     <span class="sub">Taille du rond = chiffre d’affaires · touche une commune pour le détail</span>
+  </section>
+  <section class="card st"><div class="row"><b>CA par ville</b><span class="sub">${titre}</span></div>
+    ${top.map((r) => `<div class="hb"><div class="row"><span class="hbl">${esc(r.k)} <small>${plur(r.n, 'dossier')}</small></span><b class="nw">${eur(r.ca, 0)} <small>${tot ? Math.round(r.ca / tot * 100) : 0} %</small></b></div><div class="hbar"><i style="width:${(r.ca / hi * 100).toFixed(1)}%"></i></div></div>`).join('')}
+    ${rows.length > top.length ? `<span class="sub">+ ${`${rows.length - top.length} autre${rows.length - top.length > 1 ? 's' : ''} ville${rows.length - top.length > 1 ? 's' : ''}`} : ${eur(rows.slice(top.length).reduce((a, r) => a + r.ca, 0), 0)}</span>` : ''}
   </section></div>`;
 }
 
