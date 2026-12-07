@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v193'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v194'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3130,7 +3130,14 @@ function vCalls() {
     ${A ? (VUE_PATRON ? '<button class="btn" data-quitmarie style="align-self:center;padding:0 22px;width:auto">↩ Revenir à ma vue</button>' : '<button class="btn2" data-logout style="border-color:var(--bad);color:var(--bad);align-self:center;padding:0 22px">Se déconnecter</button>') : ''}
   </main>`;
 }
+function egaliserCartes() { // toutes les cases fermées de la liste ont la même hauteur (celle de la plus haute)
+  const cs = [...document.querySelectorAll('.clist .call:not(.open)')]; if (!cs.length) return;
+  cs.forEach((c) => { c.style.minHeight = ''; });
+  const h = Math.max(...cs.map((c) => c.getBoundingClientRect().height)); cs.forEach((c) => { c.style.minHeight = Math.ceil(h) + 'px'; });
+}
+window.addEventListener('resize', () => { clearTimeout(window.__egT); window.__egT = setTimeout(egaliserCartes, 150); });
 function bindCalls(v) {
+  requestAnimationFrame(egaliserCartes);
   const cq = v.querySelector('#cq');
   if (cq) cq.addEventListener('input', () => { CALLS.q = cq.value; const pos = cq.selectionStart; render(); const n2 = document.getElementById('cq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
   v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
