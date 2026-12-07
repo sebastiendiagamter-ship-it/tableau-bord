@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v192'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v193'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2706,7 +2706,7 @@ const auJour = () => { const n = new Date(); return `${pad2(n.getDate())}/${pad2
 function aRelancer(rows) { // mail d'avis envoyé il y a 7 à 15 jours, pas d'avis, client pas mécontent, pas encore relancé (le « non » donné le jour de l'appel ne compte pas)
   const lim = new Date(); lim.setHours(0, 0, 0, 0); lim.setDate(lim.getDate() - RELANCE_J - 1); const lim2 = new Date(lim); lim2.setDate(lim2.getDate() - (RELANCE_MAX - RELANCE_J - 2)); // plus de 7 jours et moins de 15
   return (rows || []).filter((x) => { const d = jourDe(x.date); return callKind(x) === 'review' && up(x.satisf) !== 'NON' && !pasBesoin(x) && !estRelance(x) && d && d <= lim && d >= lim2; })
-    .map((x) => ({ x, j: Math.round((Date.now() - jourDe(x.date)) / 864e5) })).sort((a, b) => b.j - a.j);
+    .map((x) => ({ x, j: Math.round((lim - jourDe(x.date)) / 864e5) + RELANCE_J + 1 })).sort((a, b) => b.j - a.j);
 }
 function tauxAppels(rows, LIENS) {
   const N = rows.length, J = rows.filter((x) => up(x.contact) === 'OUI'), M = rows.filter((x) => up(x.avis) === 'OUI'), Av = rows.filter((x) => stars(x.com) !== null);
