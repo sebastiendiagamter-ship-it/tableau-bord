@@ -702,7 +702,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v178'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v179'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
@@ -2803,6 +2803,12 @@ function lireCoord(texte) {
   const T = String(texte || '').replace(/[|«»]/g, ' ').replace(/[ \t]+/g, ' '), L = T.split(/\n/).map((x) => x.trim()).filter(Boolean), o = {};
   const em = T.match(/[A-Za-z0-9._%+\-]+\s?@\s?[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}/); if (em) o.mail = em[0].replace(/\s/g, '').toLowerCase();
   const ds = T.match(/\b[A-Z]{2,5}\s?[-–—]\s?[A-Z0-9]{2,8}\s?[-–—]\s?\d{4}\s?[-–—]\s?\d{2,4}\b/); if (ds) o.dossier = ds[0].replace(/\s/g, '').replace(/[–—]/g, '-');
+  { // date de téléchargement du rapport : « téléchargé le 05/12/2026 », « date de téléchargement : 5 décembre 2026 »
+    const MO = ['janv', 'f[ée]v', 'mars', 'avr', 'mai', 'juin', 'juil', 'ao[uû]', 'sept', 'oct', 'nov', 'd[ée]c'];
+    const m1 = T.match(/t[ée]l[ée]charg\w*[^\d\n]{0,40}(\d{1,2})\s?[\/.\-]\s?(\d{1,2})\s?[\/.\-]\s?(\d{2,4})/i), m2 = !m1 && T.match(new RegExp('t[ée]l[ée]charg\\w*[^\\d\\n]{0,40}(\\d{1,2})(?:er)?\\s+(' + MO.join('|') + ')\\S*\\s+(\\d{4})', 'i'));
+    let j, mo, an; if (m1) { [j, mo, an] = [+m1[1], +m1[2], +m1[3]]; } else if (m2) { j = +m2[1]; mo = MO.findIndex((x) => new RegExp('^' + x, 'i').test(m2[2])) + 1; an = +m2[3]; }
+    if (j && mo >= 1 && mo <= 12 && j <= 31) { if (an < 100) an += 2000; const iso = an + '-' + pad2(mo) + '-' + pad2(j); if (iso <= nowParts().iso && an >= 2025) o.date = iso; }
+  }
   const tels = trouverTels(T); if (tels.length) o.tel = tels.find((t) => /^0[67]/.test(t)) || tels[0];
   // nom : d'abord une ligne étiquetée, puis une civilité, puis la ligne au-dessus de l'e-mail ou du téléphone
   const ETQ = /^(?:nom(?:\s+et\s+pr[ée]nom)?|client|propri[ée]taire|contact|interlocuteur|donneur d['’]ordre|acqu[ée]reur|vendeur|bailleur|locataire|personne\s+[àa]\s+contacter|demandeur|commanditaire)\b[^:\n]{0,25}[:\-–]?\s*(.*)$/i;
@@ -3012,7 +3018,7 @@ function vCalls() {
           <div class="ocrb"><button type="button" class="btn2" data-ocrpaste ${CALLS.ocr && CALLS.ocr.c === 'wait' ? 'disabled' : ''}>Coller l’image</button><label class="btn2" role="button">Choisir une image<input type="file" accept="image/*" data-ocrfile hidden></label></div>
           ${CALLS.ocr ? `<div class="ocrr">${CALLS.ocr.img ? `<img src="${CALLS.ocr.img}" alt="Capture collée">` : ''}<span class="msg ${CALLS.ocr.c}" role="status">${CALLS.ocr.c === 'wait' ? '<span class="ring sm" aria-hidden="true"></span> ' : ''}${esc(CALLS.ocr.t)}</span></div>${CALLS.ocr.txt ? `<details class="ocrt"><summary>Voir le texte lu sur l’image</summary><pre>${esc(CALLS.ocr.txt.trim())}</pre></details>` : ''}` : ''}
         </div>
-        <div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}"${(CALLS.auto || []).includes('dossier') ? ' data-auto' : ''} placeholder="DIA-SML01-…"></label><label><span class="lab">Date d’envoi</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"></label></div>
+        <div class="dates"><label><span class="lab">Dossier</span><input class="inp txt" data-nv="dossier" value="${esc(nv.dossier)}"${(CALLS.auto || []).includes('dossier') ? ' data-auto' : ''} placeholder="DIA-SML01-…"></label><label><span class="lab">Date de téléchargement</span><input class="inp txt" type="date" data-nv="date" value="${esc(nv.date)}"${(CALLS.auto || []).includes('date') ? ' data-auto' : ''}></label></div>
         <label style="display:flex;flex-direction:column;gap:4px"><span class="lab">Personne à contacter</span><input class="inp txt" data-nv="nom" value="${esc(nv.nom)}"${(CALLS.auto || []).includes('nom') ? ' data-auto' : ''}></label>
         <div class="dates"><label><span class="lab">Téléphone</span><input class="inp txt" type="tel" data-nv="tel" value="${esc(nv.tel)}"${(CALLS.auto || []).includes('tel') ? ' data-auto' : ''}></label><label><span class="lab">E-mail</span><input class="inp txt" type="email" data-nv="mail" value="${esc(nv.mail)}"${(CALLS.auto || []).includes('mail') ? ' data-auto' : ''}></label></div>
         <button class="btn sm" data-cnew ${CALLS.saving ? 'disabled' : ''}>Ajouter au fichier</button>` : ''}
