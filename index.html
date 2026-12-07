@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v224'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v225'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2828,13 +2828,12 @@ function cgMois(ym, today) { // même présentation que le calendrier de Sébast
     const iso = `${y}-${pad2(m)}-${pad2(d)}`, wd = (dec + d - 1) % 7, hn = holName(y, m, d), a = dans(CG.conges, iso), b = dans(CG.congesMarie, iso);
     let cls = 'day' + (wd >= 5 ? ' we' : ''), lab = '';
     if (hn) { cls = 'day hol'; lab = 'férié'; }
-    else if (a && b) { cls = 'day deux'; lab = 'vous 2'; }
-    else if (a) { cls = 'day off'; lab = 'Sébastien'; }
-    else if (b) { cls = 'day mar'; lab = 'toi'; }
+    else if (a) { cls = 'day off'; lab = 'Sébastien'; } // même rendu que le calendrier de Sébastien : case bleutée pour lui, pastille « M » pour Marie
+    if (b && !hn && wd < 5) cls += ' mo';
     if (iso === today) { cls += ' today'; if (!lab) lab = 'auj.'; }
     if (CG.choix && sd && iso >= sd && iso <= sf) cls += ' pick';
     if (CG.jour === iso) cls += ' sel';
-    h += `<button type="button" class="${cls}" data-cgj="${iso}" aria-label="${d} ${MOIS[m - 1]}${lab ? ', ' + lab : ''}">${d}<small class="fit"><span>${lab}</span></small></button>`;
+    h += `<button type="button" class="${cls}" data-cgj="${iso}" aria-label="${d} ${MOIS[m - 1]}${lab ? ', ' + lab : ''}${cls.includes(' mo') ? ', tu es en congé' : ''}">${d}<small class="fit"><span>${lab}</span></small></button>`;
   }
   return `<div class="cal cal7">${h}</div>`;
 }
@@ -2854,7 +2853,7 @@ function vOff() {
       <div class="cgnav"><button type="button" data-cgm="-1" aria-label="Mois précédent">‹</button><b>${MOIS[m - 1]} ${y}</b><button type="button" data-cgm="1" aria-label="Mois suivant">›</button></div>
       <span class="sub" style="text-align:center;${CG.choix ? 'color:var(--ord);font-weight:700' : ''}">${CG.choix === 'debut' ? 'Touche le 1er jour de ton congé' : CG.choix === 'fin' ? 'Touche le dernier jour' : 'Touche un jour pour le détail'}</span>
       <div class="cgcal">${cgMois(m0, today)}</div>
-      <div class="legend"><span><i class="sw" style="background:var(--offbg)"></i>Sébastien</span><span><i class="sw" style="background:color-mix(in srgb,var(--mar) 35%,var(--card))"></i>Toi</span><span><i class="sw" style="background:linear-gradient(135deg,var(--offbg) 50%,color-mix(in srgb,var(--mar) 35%,var(--card)) 50%)"></i>Tous les deux</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span></div>
+      <div class="legend"><span><i class="sw" style="background:var(--offbg)"></i>Sébastien en congé</span><span><i class="sw" style="background:var(--mar);border-radius:50%;color:#fff;font-size:9px;font-weight:800;font-style:normal;display:inline-flex;align-items:center;justify-content:center">M</i>Toi en congé</span><span><i class="sw" style="background:var(--hol)"></i>Férié</span></div>
       ${det}
     </section>
     <section class="card" style="gap:10px">
