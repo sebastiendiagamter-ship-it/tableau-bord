@@ -702,19 +702,23 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v180'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v181'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
+function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
+  const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
+  if (on) n.insertBefore(a, v); else n.insertBefore(v, a);
+}
 function voirMarie() {
   if (VUE_PATRON || !D || D.role === 'assistant') return;
   VUE_PATRON = { D, tab: state.tab };
   D = Object.assign({}, D, { role: 'assistant', live: liveCfg() }); // même affichage et mêmes droits que Marie ; ses saisies ne déclenchent pas d'alerte « Marie a complété »
-  document.body.classList.add('assist', 'apercu'); CALLS.open = null; CALLS.f = 'todo';
-  state.tab = 'seo'; hdr(); render(); window.scrollTo(0, 0);
+  document.body.classList.add('assist', 'apercu'); ordreMarie(true); CALLS.open = null; CALLS.f = 'todo';
+  state.tab = 'calls'; hdr(); render(); window.scrollTo(0, 0);
 }
 function quitterMarie() {
   if (!VUE_PATRON) return;
   D = VUE_PATRON.D; VUE_PATRON = null; CALLS.open = null;
-  document.body.classList.remove('assist', 'apercu');
+  document.body.classList.remove('assist', 'apercu'); ordreMarie(false);
   state.tab = 'set'; state.setPage = 'marie'; hdr(); callsBadge(); render(); window.scrollTo(0, 0);
 }
 document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-quitmarie]')) quitterMarie(); });
@@ -723,7 +727,7 @@ function startAssist() {
   document.getElementById('app').classList.remove('hidden');
   if (D.logo) document.getElementById('logo').src = D.logo;
   document.getElementById('logo').alt = 'Logo';
-  document.body.classList.add('assist');
+  document.body.classList.add('assist'); ordreMarie(true);
   document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => { state.tab = b.dataset.tab === 'seo' ? 'seo' : 'calls'; if (state.tab === 'calls') { CALLS.f = 'todo'; CALLS.open = null; } render(); window.scrollTo(0, 0); });
   state.tab = 'calls';
   splash();
