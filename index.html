@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v226'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v227'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2051,7 +2051,7 @@ function seoGbpBloc() {
     <div class="gterm">${T.l.slice(0, tLim).map((r, i) => `<div><span>${i + 1}.</span><span>${esc(r[0])}</span><span class="${r[1] == null ? 'lo' : ''}">${r[1] == null ? '< 15' : r[1]}</span><span>${suivis.has(seoNorm(r[0])) ? '<em>suivi</em>' : `<button class="tlink" data-gadd="${esc(r[0])}">+ Suivre</button>`}</span></div>`).join('')}</div>
     ${T.l.length > tLim ? `<button class="tlink" data-tall style="align-self:center">Voir les ${T.l.length} recherches</button>` : ''}
   </section>` : ''}
-  <span class="sub" style="padding:0 4px">Source : « Performances » de la fiche d’établissement Google${g.lu ? ', relevé le ' + fdate(g.lu.slice(0, 10), false).replace(/^le /, '') : ''}. Google ne garde que 6 mois : l’application conserve l’historique au fil des relevés mensuels.</span>`;
+  <span class="sub" style="padding:0 4px">Source : « Performances » de la fiche d’établissement Google${g.lu ? ', relevé le ' + fdate(g.lu.slice(0, 10), false).replace(/^le /, '') : ''}. Google ne garde que 6 mois : relevé automatique chaque matin ; l’application conserve l’historique au-delà.</span>`;
 }
 function bdBloc() {
   const a = SEO.auto; if (!a) return '';
