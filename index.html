@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v229'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v230'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2188,7 +2188,7 @@ function apporteursCarte() {
   const c = prCalc(), a = prAge(), msg = PR.msg ? `<span class="msg ${PR.msg.c}" role="status">${esc(PR.msg.t)}</span>` : '';
   const mk = (k) => k ? cap(MOIS[+k.slice(5, 7) - 1]) + ' ' + k.slice(0, 4) : '—', mc = (k) => k ? MCOURT[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) : '—';
   const favori = prBouton();
-  const aide = `<span class="sub"><b>Une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome. <b>Pour mettre à jour</b> (chaque semaine, DiagPilot se met à jour le dimanche) : ouvre <a href="https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs" target="_blank" rel="noopener">DiagPilot › Prescripteurs</a>, puis clique sur le favori. Ton mot de passe n’est enregistré nulle part.</span>`;
+  const aide = `<span class="sub"><b>Mise à jour automatique chaque lundi vers 7h</b> (ordinateur allumé, Chrome ouvert et connecté à l’extranet). Pour la faire toi-même à un autre moment : <b>une seule fois, sur l’ordinateur :</b> fais glisser ce bouton dans ta barre de favoris de Chrome. <b>Pour mettre à jour</b> (chaque semaine, DiagPilot se met à jour le dimanche) : ouvre <a href="https://www.diagamter.com/monDiagamter/DiagPilot/prescripteurs" target="_blank" rel="noopener">DiagPilot › Prescripteurs</a>, puis clique sur le favori. Ton mot de passe n’est enregistré nulle part.</span>`;
   if (!c) return `<section class="card" id="s-appo" style="gap:10px"><b style="font-size:15px">🤝 Tes apporteurs</b><span class="sub">Le classement de tes apporteurs (commandes et chiffre d’affaires TTC par prescripteur) vient de DiagPilot.</span>${favori}${aide}${msg}</section>`;
   const P = SEO.prescr, d = prDernier(), i0 = P.mois.indexOf(c.deb), i1 = P.mois.indexOf(c.fin);
   const ANS = prSync(), iA = ANS.indexOf(PR.an), iM = P.mois.indexOf(PR.m);
