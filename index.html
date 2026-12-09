@@ -703,7 +703,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v230'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v231'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2297,7 +2297,7 @@ function prRanger(inSet) {
   const P = SEO.prescr, m = prClubs(), som = (a) => a.reduce((t, v) => t + (+v || 0), 0);
   const l = P.l.filter((x) => x[1].some((v) => v > 0) || x[2].some((v) => v > 0)).map((x) => ({ nom: x[0], ca: som(x[2]) })).sort((a, b) => (m[b.nom] === undefined) - (m[a.nom] === undefined) || b.ca - a.ca); // à ranger d'abord, puis par CA
   const ch = (x) => CLUBS.concat([['', 'Aucun']]).map(([k, nom]) => `<button class="${m[x.nom] === k ? 'on' : ''}" data-prset="${esc(x.nom)}" data-club="${k}">${k === 'PROS' ? 'Pros de l’Immo' : nom}</button>`).join('');
-  return `<div class="row"><span class="sub">Touche le club de chaque apporteur. C’est enregistré tout de suite.</span>${inSet ? '' : '<button class="btn2 sm" data-prvue="club">Terminé</button>'}</div>
+  return `<div class="row"><span class="sub">${prLu() ? `<b style="color:var(--ink)">Dernière mise à jour DiagPilot : ${prLu()}</b><br>` : ''}Touche le club de chaque apporteur. C’est enregistré tout de suite.</span>${inSet ? '' : '<button class="btn2 sm" data-prvue="club">Terminé</button>'}</div>
       ${PR.cMsg ? `<span class="msg ${PR.cMsg.c}" role="status" id="prcmsg">${esc(PR.cMsg.t)}</span>` : '<span id="prcmsg" hidden></span>'}
       ${l.map((x) => `<div class="prrl${m[x.nom] === undefined ? ' nv' : ''}"><div class="row"><b>${esc(x.nom)}</b><span class="sub nw">${eur(x.ca * TVA, 0)}</span></div><div class="prrc">${ch(x)}</div></div>`).join('')}`;
 }
