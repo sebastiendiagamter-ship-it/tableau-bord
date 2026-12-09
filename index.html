@@ -489,6 +489,14 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-
   .wk{font-size:14px;height:76px}
   .hint{font-size:13px}
 }
+
+/* Plus d'orange (demande du 9 déc.) : onglet actif plein orange sur ordinateur, accents orange sur l'Accueil */
+@media (min-width:960px){nav.tabs .tpill{background:var(--ord);box-shadow:0 6px 16px -6px rgba(226,96,12,.7)}nav.tabs button.on{background:var(--ord);color:#fff;text-shadow:none;box-shadow:0 6px 16px -6px rgba(226,96,12,.7)}}
+main[data-swipe=home]>section.card:not(.hero),main[data-swipe=home] .grid2>.card,main[data-swipe=home] .hdet{border-top:4px solid var(--or)}
+main[data-swipe=home] .grid2>.card>.val,main[data-swipe=home] .hdet>.val,main[data-swipe=home] .land .val{color:var(--ord)}
+main[data-swipe=home] .land>div{background:color-mix(in srgb,var(--or) 9%,var(--card))}
+main[data-swipe=home] .mhead .nav-btn:not(:disabled){background:var(--ord);color:#fff;border-color:transparent}
+main[data-swipe=home] .hchev{color:var(--ord)}
 </style>
 </head>
 <body>
@@ -703,7 +711,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v231'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v232'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
