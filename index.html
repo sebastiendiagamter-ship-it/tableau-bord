@@ -712,7 +712,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v236'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v237'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2175,7 +2175,7 @@ async function importPR() {
     const c = liveCfg(); if (!c) throw new Error('lien avec l’agenda absent');
     const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ k: c.key, prescr: d }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow' });
     const j = await r.json(); if (!j || !j.ok) throw new Error((j && j.erreur) || 'réponse invalide');
-    SEO.prescr = j.prescr; try { const x = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (x) { x.prescr = j.prescr; localStorage.setItem('tb-seo', JSON.stringify(x)); } } catch (e) {}
+    SEO.prescr = j.prescr; if (PR.cmdL && SEO.prescr) SEO.prescr.cmd = PR.cmdL; try { const x = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (x) { x.prescr = j.prescr; localStorage.setItem('tb-seo', JSON.stringify(x)); } } catch (e) {}
     PR.msg = { c: 'ok', t: '✓ DiagPilot mis à jour : ' + plur(j.prescr.l.length, 'apporteur') + ', ' + plur(j.prescr.l.reduce((a, x) => a + x[1].reduce((s, v) => s + v, 0), 0), 'commande') + (j.prescr.vel ? ' et ta vente en ligne' : '') + '.' };
   } catch (e) { PR.msg = { c: 'ko', t: 'Apporteurs non enregistrés : ' + e.message }; }
   render();
@@ -2209,6 +2209,7 @@ async function importPRC() { // #prc=… : liste des commandes envoyée par la t
   if (!/[#&]pr=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); // sinon importPR() efface l'adresse juste après
   if (!D || D.role === 'assistant') return;
   let l; try { l = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); } catch (e) { return; }
+  PR.cmdL = l; // gardée si l'import DiagPilot (lancé en même temps) répond après
   state.tab = 'curves'; state.caVue = 'appo'; PR.msg2 = { c: 'wait', t: 'Enregistrement des commandes une par une…' }; render();
   try {
     const c = liveCfg(); if (!c) throw new Error('lien avec l’agenda absent');
