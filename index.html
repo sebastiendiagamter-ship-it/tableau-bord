@@ -298,6 +298,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .tprap{background:var(--kobg);color:var(--bad);border-radius:14px;padding:12px 14px;font-size:14px;gap:10px;align-items:center}.tprap b{white-space:nowrap}
 .mpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mpick button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}.mpick button.nd{font-weight:500;color:var(--mut)}.mpick button.on{background:var(--ord);border-color:var(--ord);color:#fff}.mpick button:disabled{opacity:.35;cursor:default}
 .mtog{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex:none}.mtog button{border:none;background:none;border-radius:8px;min-height:32px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}.mtog button.on{background:var(--ord);color:#fff}
+.gnouv{display:flex;flex-direction:column;gap:3px;background:var(--soft);border-left:4px solid var(--or);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}.gnouv b{color:var(--cum);font-weight:800}
 .gtot.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gtot small{font-size:11.5px;font-weight:800}.gtot small.up{color:var(--okink)}.gtot small.dn{color:var(--bad)}.gtot small.eq{color:var(--mut)}
 .gbch{width:100%;max-width:560px;height:auto;display:block;align-self:center}.gbch text{font-size:11px;fill:var(--mut);font-family:inherit}.gbch text.v{fill:var(--ink);font-weight:800}
 .gplat{display:flex;flex-direction:column;gap:8px}.gplat>div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:4px 10px;align-items:center;font-size:13.5px}.gplat i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.gplat i b{display:block;height:100%;background:var(--or);border-radius:4px}.gplat span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.gplat span:nth-child(2) b{color:var(--ink)}
@@ -711,7 +712,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v232'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v233'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1851,6 +1852,18 @@ const SEO = { mots: null, hist: {}, state: 'off', busy: false, f: 'all', open: n
 try { SEO.gtab = localStorage.getItem('tb-gbp-tab') === '1'; } catch (e) {}
 try { const v = localStorage.getItem('tb-seo-vue'); if (['mots', 'fiche', 'avis', 'gsc'].includes(v)) SEO.vue = v; } catch (e) {}
 try { const c = JSON.parse(localStorage.getItem('tb-seo') || 'null'); if (c && c.mots) { SEO.mots = c.mots; SEO.hist = c.hist || {}; SEO.gsc = c.gsc || null; SEO.gbp = c.gbp || null; SEO.avis = c.avis || null; SEO.concur = c.concur || null; SEO.avisAV = c.avisAV || null; SEO.avisTP = c.avisTP || null; SEO.avisOk = c.avisOk || []; SEO.prescr = c.prescr || null; } } catch (e) {}
+// Fiche Google : le script Google ne garde que le dernier relevé, donc chaque appareil mémorise le relevé précédent pour afficher ce qui a changé depuis
+function gbpSnap() {
+  const g = SEO.gbp; SEO.gprec = null; if (!g || !g.lu || !g.mois) return;
+  let s = null; try { s = JSON.parse(localStorage.getItem('tb-gbp-snap') || 'null'); } catch (e) {}
+  const ks = Object.keys(g.mois).sort().slice(-3), cur = { lu: g.lu, mois: {} }; ks.forEach((k) => { cur.mois[k] = g.mois[k]; });
+  if (!s || !s.der || !s.der.lu) s = { der: cur, prec: null };
+  else if (s.der.lu < g.lu) s = { der: cur, prec: s.der }; // nouveau relevé : l'ancien devient la référence
+  else if (s.der.lu === g.lu) s.der = cur; // même relevé (ou refait le même jour) : on garde la référence
+  try { localStorage.setItem('tb-gbp-snap', JSON.stringify(s)); } catch (e) {}
+  SEO.gprec = s.prec && s.prec.lu < g.lu ? s.prec : null;
+}
+gbpSnap();
 const seoNorm = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const seoGsc = (mot) => { const g = SEO.gsc; if (!g || !g.rows) return null; const m = seoNorm(mot); return g.rows.find((r) => seoNorm(r[0]) === m) || null; };
 const seoMoisG = () => { const g = SEO.gsc; if (!g || !g.debut) return ''; const d = new Date(g.debut + 'T12:00'); return MOIS[d.getMonth()] + ' ' + d.getFullYear(); };
@@ -1888,7 +1901,7 @@ function vAvisA() {
   if (SEO.aState !== 'ok') loadAvisA();
   return `<main class="narrow calls seo"><h2>Avis clients</h2>${seoAvisBloc()}</main>`;
 }
-function seoSet(j) { SEO.prescr = j.prescr || null; SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; SEO.textes = j.textes || SEO.textes || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], textes: j.textes || {}, prescr: j.prescr || null })); } catch (e) {} }
+function seoSet(j) { SEO.prescr = j.prescr || null; SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; gbpSnap(); SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; SEO.textes = j.textes || SEO.textes || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], textes: j.textes || {}, prescr: j.prescr || null })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -2009,7 +2022,14 @@ function seoGbpBloc() {
       <span class="sub">En gras : mois avec des chiffres Google.</span>
     </section>` : '');
   const m = g.mois[sel], ix = ks.indexOf(sel), p = ix > 0 && sel < cur ? g.mois[ks[ix - 1]] : null, enCours = sel >= cur;
-  const tile = (lab, v, pv) => `<div><span class="lab">${lab}</span><b>${v ?? '—'}</b>${p ? gbpEvo(v, pv) : ''}</div>`;
+  // évolution depuis le relevé précédent (mémorisé sur cet appareil)
+  const q = SEO.gprec, qm = q && q.mois && q.mois[sel], qLib = q ? fdate(q.lu.slice(0, 10), false).replace(/^le /, '').replace(/ \d{4}$/, '') : '';
+  const dRel = (k) => { if (!qm || m == null || m[k] == null || qm[k] == null || (k === 'r' && (m.rl || qm.rl))) return 0; return m[k] - qm[k]; };
+  const DR = [['v', 'personne', 'personnes'], ['i', 'interaction', 'interactions'], ['r', 'recherche', 'recherches'], ['s', 'clic vers le site', 'clics vers le site'], ['a', 'appel', 'appels'], ['it', 'itinéraire', 'itinéraires']].map(([k, s1, s2]) => ({ k, d: dRel(k), s1, s2 })).filter((x) => x.d);
+  const dTile = (k) => { const d = enCours ? dRel(k) : 0; return d ? `<small class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</small>` : ''; };
+  const tile = (lab, v, pv, k) => `<div><span class="lab">${lab}</span><b>${v ?? '—'}</b>${p ? gbpEvo(v, pv) : dTile(k)}</div>`;
+  const bande = qm && (DR.length || enCours) ? `<div class="gnouv"><span class="lab">Depuis le relevé du ${qLib}</span>${DR.length ? `<span>${DR.map((x) => `<b>${x.d > 0 ? '+' : '−'}${Math.abs(x.d)}</b> ${Math.abs(x.d) > 1 ? x.s2 : x.s1}`).join(' · ')}</span>` : '<span>Pas de changement.</span>'}</div>`
+    : !q && enCours ? '<span class="sub">Dès le prochain relevé, tu verras ici ce qui a changé depuis le précédent.</span>' : '';
   // graphique : interactions empilées par mois
   const vis = ks.slice(-12), W = 340, H = 150, top = 18, bot = 128, max = Math.max(1, ...vis.map((k) => g.mois[k].i || 0));
   const bw = Math.min(34, (W - 10) / vis.length * 0.62), step = (W - 10) / vis.length, y = (v) => (bot - top) * v / max;
@@ -2035,7 +2055,8 @@ function seoGbpBloc() {
   return `${nav}
   <section class="card" style="gap:10px">
     <div class="row"><b style="font-size:15px" class="l1">Fiche Google${enCours ? '' : ' · ' + gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
-    <div class="gtot g3">${tile('Impressions', m.v, p && p.v)}${tile('Interactions', m.i, p && p.i)}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null)}${tile('Site web', m.s, p && p.s)}${tile('Appels', m.a, p && p.a)}${tile('Itinéraires', m.it, p && p.it)}</div>
+    ${bande}
+    <div class="gtot g3">${tile('Impressions', m.v, p && p.v, 'v')}${tile('Interactions', m.i, p && p.i, 'i')}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null, 'r')}${tile('Site web', m.s, p && p.s, 's')}${tile('Appels', m.a, p && p.a, 'a')}${tile('Itinéraires', m.it, p && p.it, 'it')}</div>
     <span class="sub">« Impressions » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
   </section>
   <section class="card" style="gap:8px">
