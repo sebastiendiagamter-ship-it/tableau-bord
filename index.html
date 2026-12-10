@@ -722,7 +722,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v244'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v245'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1188,7 +1188,7 @@ function vHome() {
       <div class="row"><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
       <span class="big">${eur(m.ca)}</span>
       ${heroBarre(k, m, st)}
-      ${m.obj ? `<div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
+      ${m.obj ? `<div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}${st === 'current' && landing() ? `<span class="sub" style="font-size:12px">${landDetail(landing())}</span>` : ''}
     </section>
     ${state.hdet ? hdetListe(k, m) : ''}
     <div class="kpis${st === 'current' ? ' cmp' : ''}">
@@ -1324,7 +1324,7 @@ function heroBarre(k, m, st) { // réalisé (plein) + planifié (hachuré) + rep
   const L = st === 'current' ? landing() : null, real = st === 'future' ? 0 : m.real, plan = Math.max(0, m.ca - real);
   const echelle = Math.max(m.obj || 0, m.ca, L ? L.month : 0) || 1, w = (v) => Math.min(100, v / echelle * 100).toFixed(1);
   const repere = (v, cls, t) => `<i class="hbm ${cls}" style="left:${w(v)}%" title="${t}"></i>`;
-  const drapeau = (v) => { const p = +w(v); return `<span class="hbf" style="left:${p}%;transform:translateX(${p < 14 ? '-8px' : p > 86 ? 'calc(-100% + 8px)' : '-50%'})">Atterrissage ≈ ${eur(v, 0)}</span>`; };
+  const drapeau = (v) => { const p = +w(v); return `<span class="hbf" style="left:${p}%;transform:translateX(${p < 14 ? '-8px' : p > 86 ? 'calc(-100% + 8px)' : '-50%'})">Atterrissage ≈ ${eur(v, 0)}${m.obj ? ' · ' + Math.round(v / m.obj * 100) + ' %' : ''}</span>`; };
   return `<div class="hbx${L ? ' wl' : ''}" role="img" aria-label="Réalisé ${eur(real, 0)}, planifié ${eur(plan, 0)}${L ? ', atterrissage estimé ' + eur(L.month, 0) : ''}${m.obj ? ', objectif ' + eur(m.obj, 0) : ''}">
       ${real > 0 ? `<div class="hbs re" style="width:${w(real)}%"></div>` : ''}${plan > 0 ? `<div class="hbs pl" style="width:${w(plan)}%"></div>` : ''}${L ? repere(L.month, 'la', 'Atterrissage estimé ' + eur(L.month, 0)) + drapeau(L.month) : ''}${m.obj && m.obj < echelle ? repere(m.obj, 'ob', 'Objectif ' + eur(m.obj, 0)) : ''}</div>
     <div class="hleg">${st !== 'future' ? `<button type="button" class="hlb${state.hdet === 'real' ? ' on' : ''}" data-hdet="real" aria-expanded="${state.hdet === 'real'}"><i class="sw re"></i>Réalisé <b>${eur(real, 0)}</b> <span class="sub">${plur(m.realNb, 'dossier')} ${state.hdet === 'real' ? '▲' : '▼'}</span></button>` : ''}
@@ -1336,19 +1336,17 @@ function heroLand() {
   const p = L.objM ? Math.round(L.month / L.objM * 100) : null;
   return `<div class="hland"><span>Atterrissage fin ${MOIS[nowParts().m - 1]}</span><b>≈ ${eur(L.month, 0)}${p !== null ? ` <small style="color:${p >= 100 ? 'var(--ok)' : 'var(--mut)'}">${p} %</small>` : ''}</b></div>`;
 }
-function landCard() {
+function landDetail(L) { // d'où vient l'atterrissage du mois
+  const extra = L.flow > L.planned ? L.flow - L.planned : 0, r = 'rythme des ' + (L.used > 1 ? L.used + ' derniers mois' : 'dernier mois');
+  return extra > 0
+    ? `Atterrissage = ${nw('réalisé ' + eur(L.real, 0))} + ${nw('planifié ' + eur(L.planned, 0))} + ${nw('≈ ' + eur(extra, 0) + ' à venir')} ${nw('(' + r + ')')}`
+    : `Atterrissage = ${nw('réalisé ' + eur(L.real, 0))} + ${nw('planifié ' + eur(L.planned, 0))} · le planning dépasse déjà le ${r}`;
+}
+function landCard() { // le mois est déjà sur la barre du CA : ici, seulement la fin d'année
   const L = landing(); if (!L) return '';
-  const n = nowParts(), pc = (v, o) => o ? Math.round(v / o * 100) : null;
-  const pm = pc(L.month, L.objM), py = pc(L.year, L.objY);
-  const tag = (p) => p === null ? '<span class="sub">pas d’objectif</span>' : `<span class="sub" style="color:${p >= 100 ? 'var(--ok)' : 'var(--mut)'};font-weight:600">${p} % de l’objectif</span>`;
-  const extra = L.flow > L.planned ? L.flow - L.planned : 0;
-  const detail = extra > 0
-    ? `${nw('réalisé ' + eur(L.real, 0))} + ${nw('planifié ' + eur(L.planned, 0))} + ${nw('≈ ' + eur(extra, 0) + ' à venir')} ${nw(`sur ${plur(L.left, 'jour')} ouvré${L.left > 1 ? 's' : ''} restant${L.left > 1 ? 's' : ''}`)} (aujourd’hui compris)`
-    : `${nw('réalisé ' + eur(L.real, 0))} + ${nw('planifié ' + eur(L.planned, 0))} · le planning dépasse déjà le rythme habituel`;
-  return `<section class="card" style="gap:8px"><div class="row"><b style="font-size:14px">Atterrissage estimé</b><span class="sub">${nw('rythme des ' + (L.used > 1 ? L.used + ' derniers mois' : 'dernier mois'))}</span></div>
-    <div class="land"><div><span class="lab">Fin ${MOIS[n.m - 1]}</span><span class="val">≈ ${eur(L.month, 0)}</span>${tag(pm)}</div>
-    <div><span class="lab">Fin ${n.y}</span><span class="val">≈ ${eur(L.year, 0)}</span>${tag(py)}</div></div>
-    <span class="sub">${detail}</span></section>`;
+  const n = nowParts(), py = L.objY ? Math.round(L.year / L.objY * 100) : null;
+  return `<section class="card" style="gap:4px"><div class="row"><b style="font-size:14px">Atterrissage fin ${n.y}</b><span class="sub">${nw('rythme des ' + (L.used > 1 ? L.used + ' derniers mois' : 'dernier mois'))}</span></div>
+    <div class="row" style="align-items:baseline"><span class="val" style="font-size:26px;font-weight:800">≈ ${eur(L.year, 0)}</span>${py === null ? '<span class="sub">pas d’objectif</span>' : `<span class="sub" style="color:${py >= 100 ? 'var(--ok)' : 'var(--mut)'};font-weight:600">${py} % de l’objectif ${n.y} (${eur(L.objY, 0)})</span>`}</div></section>`;
 }
 function yearCard(k) {
   const y = +k.slice(0, 4), mo = +k.slice(5), n = nowParts(), st = monthStatus(k);
