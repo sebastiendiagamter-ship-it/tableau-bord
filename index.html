@@ -318,7 +318,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 
 .calls{gap:10px}
 .plogo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:900;line-height:1;margin-right:5px;flex:none;vertical-align:-3px;font-family:Arial,Helvetica,sans-serif;letter-spacing:0}
-.plogo.pgo{background:#fff;color:#4285F4;box-shadow:inset 0 0 0 1.5px #4285F4}.plogo.pav{background:#E4572E;color:#fff}.plogo.ptp{background:#00B67A;color:#fff;border-radius:3px}
+.plogo.pgo{background:#fff;color:#4285F4;box-shadow:inset 0 0 0 1.5px #4285F4}.plogo.pav{background:#1E5BB8;color:#fff}.plogo.ptp{background:#00B67A;color:#fff;border-radius:3px}
 .cavh .plogo{margin-right:6px}.avh .plogo{margin-right:2px}
 .pl.star .plat{margin-left:5px;letter-spacing:0;font-size:10.5px;font-weight:800;color:var(--ink)}
 .fld .seg+.seg{margin-top:2px}
@@ -728,7 +728,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v251'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v252'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2765,7 +2765,7 @@ const estRelance = (x) => relDate(x) || relFaite(x) || up(x.relance) === 'X';
 function normAppels(rows) { (rows || []).forEach((x) => { const t = remRel(x), m = t && /([1-5])\s*(?:[ée]toiles?|\*|★)/i.exec(t); if (m && stars(x.com) === null) x.com = (String(x.com || '').trim() + ' ' + m[0]).trim(); }); return rows; }
 const AVRE = /\s*([1-5])\s*(?:[ée]toiles?|\*|★)(?:\s*(google|avis\s*v[ée]rifi[ée]s|trust?pilot))?\s*(?:·\s*)?/i;
 const platNorm = (t) => /trust?pilot/i.test(t || '') ? 'Trustpilot' : /avis\s*v[ée]rifi/i.test(t || '') ? 'Avis vérifiés' : /google/i.test(t || '') ? 'Google' : null;
-const platLogo = (p) => { p = platNorm(p) || 'Google'; const k = p === 'Trustpilot' ? ['ptp', '★'] : p === 'Avis vérifiés' ? ['pav', '✓'] : ['pgo', 'G']; return `<span class="plogo ${k[0]}" title="Avis ${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}" aria-label="${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}">${k[1]}</span>`; };
+const platLogo = (p) => { p = platNorm(p) || 'Google'; const k = p === 'Trustpilot' ? ['ptp', '★'] : p === 'Avis vérifiés' ? ['pav', 'V'] : ['pgo', 'G']; return `<span class="plogo ${k[0]}" title="Avis ${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}" aria-label="${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}">${k[1]}</span>`; };
 const platFiche = (x, L) => (L && L[x.r] && L[x.r].nomP) || platOf(x); // plateforme de l'avis retrouvé, sinon celle notée par Marie
 const platOf = (x) => { const m = AVRE.exec(x.com || ''); return (m && platNorm(m[2])) || platNorm(x.relance) || 'Google'; };
 const avisCom = (com, k, p) => { const rest = String(com || '').replace(AVRE, ' ').trim(); return k ? k + ' étoile' + (k > 1 ? 's' : '') + (p && p !== 'Google' ? ' ' + p : '') + (rest ? ' · ' + rest : '') : rest; };
