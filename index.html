@@ -493,9 +493,18 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-
 
 /* Plus d'orange (demande du 9 déc.) : onglet actif plein orange sur ordinateur, accents orange sur l'Accueil */
 @media (min-width:960px){nav.tabs .tpill{background:var(--ord);box-shadow:0 6px 16px -6px rgba(226,96,12,.7)}nav.tabs button.on{background:var(--ord);color:#fff;text-shadow:none;box-shadow:0 6px 16px -6px rgba(226,96,12,.7)}}
-main[data-swipe=home]>section.card:not(.hero),main[data-swipe=home] .grid2>.card,main[data-swipe=home] .hdet{border-top:4px solid var(--or)}
-main[data-swipe=home] .grid2>.card>.val,main[data-swipe=home] .hdet>.val,main[data-swipe=home] .land .val{color:var(--ord)}
-main[data-swipe=home] .land>div{background:color-mix(in srgb,var(--or) 9%,var(--card))}
+main[data-swipe=home]>section.card:not(.hero):not(.meteo):not(.hdl){border-top:4px solid var(--or)}
+.hbar{position:relative;height:14px;border-radius:7px;background:var(--track);display:flex;margin-top:4px}
+.hbs{height:100%}.hbs:first-child{border-radius:7px 0 0 7px}.hbs.re{background:var(--or)}.hbs.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 5px,color-mix(in srgb,var(--or) 22%,transparent) 5px 10px)}
+.hbm{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px}.hbm.la{background:var(--ink)}.hbm.ob{background:var(--mut);width:2px;opacity:.6}
+.hleg{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--mut)}
+.hlb{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;padding:3px 0;color:var(--mut)}.hlb b,.hll b{color:var(--ink);font-weight:700}.hlb.on b{color:var(--ord)}.hlb .sub{font-size:12px}
+.hleg .sw{display:inline-block;width:11px;height:11px;border-radius:3px;align-self:center}.hleg .sw.re{background:var(--or)}.hleg .sw.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 3px,color-mix(in srgb,var(--or) 22%,transparent) 3px 6px)}.hleg .sw.la{width:3px;height:13px;background:var(--ink);border-radius:2px}.hll{display:inline-flex;align-items:baseline;gap:5px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.kpi .lab{font-size:12px}.kpi b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.kpi .sub{font-size:11px}
+.meteo .mc{border:none;font-family:inherit;cursor:pointer}
+@media (min-width:960px){main>.kpis{grid-column:2;grid-template-columns:1fr;align-self:stretch;gap:18px}main>.kpis .kpi{border-radius:20px}.kpi b{font-size:26px}.kpi .lab{font-size:14px}.kpi .sub{font-size:13px}}
 main[data-swipe=home] .mhead .nav-btn:not(:disabled){background:var(--ord);color:#fff;border-color:transparent}
 main[data-swipe=home] .hchev{color:var(--ord)}
 </style>
@@ -712,7 +721,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v242'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v243'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1161,8 +1170,8 @@ function vHome() {
   if (m.obj) {
     const rest = m.obj - m.ca;
     if (st === 'current') {
-      const wd = workDaysAfter(y, mo, nowParts().d);
-      pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à trouver</b><span>${nw(`${wd} jour${wd > 1 ? 's' : ''} ouvré${wd > 1 ? 's' : ''} restant${wd > 1 ? 's' : ''}`)}${wd ? ' · ' + nw(`≈ ${eur(rest / wd, 0)}/jour`) : ''}</span></div>`
+      const wd = workDaysAfter(y, mo, nowParts().d - 1); // aujourd'hui compris, comme l'atterrissage
+      pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à trouver</b><span>${nw(`${wd} jour${wd > 1 ? 's' : ''} ouvré${wd > 1 ? 's' : ''} restant${wd > 1 ? 's' : ''}`)} (aujourd’hui compris)${wd ? ' · ' + nw(`≈ ${eur(rest / wd, 0)}/jour`) : ''}</span></div>`
         : `<div class="pace ok"><b>Objectif atteint</b><span>+ ${eur(-rest, 0)} au-dessus</span></div>`;
     } else if (st === 'future') pace = rest > 0 ? `<div class="pace"><b>Reste ${eur(rest, 0)} à planifier</b><span>${m.nb ? plur(m.nb, 'dossier') + ' déjà au planning' : 'Aucun dossier au planning'}</span></div>` : `<div class="pace ok"><b>Objectif déjà couvert</b><span>par le planning</span></div>`;
     else pace = `<div class="pace ${rest <= 0 ? 'ok' : 'ko'}"><b>${rest <= 0 ? 'Objectif dépassé' : 'Objectif manqué'}</b><span>${rest <= 0 ? '+' : '−'} ${eur(Math.abs(rest), 0)}</span></div>`;
@@ -1177,18 +1186,18 @@ function vHome() {
       ${off}
       <div class="row"><span class="lab">CA TTC${st === 'future' ? ' planifié' : ''}</span></div>
       <span class="big">${eur(m.ca)}</span>
-      ${m.obj ? `<div class="bar"><div style="width:${Math.min(pct, 100).toFixed(1)}%"></div></div>
-      <div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}${st === 'current' ? heroLand() : ''}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
+      ${heroBarre(k, m, st)}
+      ${m.obj ? `<div class="row" style="font-size:13px;color:var(--mut)"><b style="color:var(--ord)">${pct.toFixed(1).replace('.', ',')} % de l'objectif</b><span>Objectif ${eur(m.obj, 0)}</span></div>${pace}` : `<span class="sub">Pas d'objectif pour ce mois</span>`}
     </section>
-    <div class="grid2${st === 'current' ? ' cmp' : ''}">
-      <button class="card hdet${state.hdet === 'real' ? ' on' : ''}" data-hdet="real" aria-expanded="${state.hdet === 'real'}"><span class="lab">Réalisé</span><span class="val">${eur(m.real)}</span><span class="sub">${plur(m.realNb, 'dossier')}<i class="hchev" aria-hidden="true">${state.hdet === 'real' ? '▲' : '▼'}</i></span></button>
-      <button class="card hdet${state.hdet === 'avenir' ? ' on' : ''}" data-hdet="avenir" aria-expanded="${state.hdet === 'avenir'}"><span class="lab">À venir</span><span class="val">${eur(m.ca - m.real)}</span><span class="sub">${plur(m.nb - m.realNb, 'dossier')}<i class="hchev" aria-hidden="true">${state.hdet === 'avenir' ? '▲' : '▼'}</i></span></button>
-      ${state.hdet ? hdetListe(k, m) : ''}
-      <section class="card"><span class="lab">Prix moyen</span><span class="val">${m.nb ? eur(m.ca / m.nb) : '—'}</span><span class="sub">${plur(m.nb, 'dossier')}</span></section>
-      <section class="card"><span class="lab">vs année précédente</span><span class="val" style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</span><span class="sub">${st === 'current' && cmp.cur != null ? `${nw(eur(cmp.cur, 0) + ' vs ' + eur(cmp.pr, 0))} ${nw('à date égale')}` : (cmp.note ? cmp.note.replace(/^./, (c) => c.toUpperCase()) + '<br>' : '') + cmp.sub}</span></section>
+    ${state.hdet ? hdetListe(k, m) : ''}
+    <div class="kpis${st === 'current' ? ' cmp' : ''}">
+      <div class="card kpi"><span class="lab">Prix moyen</span><b>${m.nb ? eur(m.ca / m.nb, 0) : '—'}</b></div>
+      <div class="card kpi"><span class="lab">Dossiers</span><b>${m.nb}</b></div>
+      <div class="card kpi"><span class="lab">vs ${y - 1}</span><b style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</b><span class="sub">${st === 'current' && cmp.cur != null ? nw(eur(cmp.cur, 0) + ' vs ' + eur(cmp.pr, 0)) : esc(cmp.sub || '')}</span></div>
     </div>
-    ${st === 'current' ? landCard() + simCarte() : ''}
+    ${st === 'current' ? landCard() : ''}
     ${yearCard(k)}
+    ${st === 'current' ? simCarte() : ''}
     <button class="btn2" data-recap="${k}" style="align-self:center;padding:0 22px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Partager le récap de ${MOIS[mo - 1]}</button>
   </main>`;
 }
@@ -1260,7 +1269,13 @@ function marieBandeau() {
 function meteoCarte() {
   if (!D || D.role === 'assistant') return '';
   const m = meteo(); if (!m) return '';
-  return `<section class="card meteo" aria-label="Météo de ton activité : ${m.t}"><div class="mf"><span class="mi" aria-hidden="true">${m.ic}</span><b>${m.t}</b>${m.f.map((x) => `<span class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}"${x.go ? ` data-go="seo" data-sv2="${x.go}"` : ''}${x.l ? ` title="${x.l}"` : ''}>${x.t}</span>`).join('')}</div></section>`;
+  const clair = (x) => { const t = x.t;
+    if (/^CA /.test(t)) return '🎯 ' + t.replace(/^CA (\d+) %$/, 'CA prévu : $1 % de l’objectif');
+    if (/^avis /.test(t)) { const a = t.match(/(\d+)\/(\d+)/); return '⭐ ' + (a ? `${a[1]} avis sur ${a[2]} visés${/✓/.test(t) ? ' ✓' : ''}` : t); }
+    if (/sans rép/.test(t)) return '💬 ' + (x.l || t);
+    if (/1re page/.test(t)) return '🔍 ' + (x.l || t);
+    return x.l || t; };
+  return `<section class="card meteo" aria-label="Météo de ton activité : ${m.t}"><div class="mf"><span class="mi" aria-hidden="true">${m.ic}</span><b>${m.t}</b>${m.f.map((x) => `<button type="button" class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}" data-go="${x.go ? 'seo' : 'curves'}"${x.go ? ` data-sv2="${x.go}"` : ''}>${clair(x)}</button>`).join('')}</div></section>`;
 }
 // ---- Simulateur « et si… » : missions en plus par semaine et prix moyen, effet sur le mois, l'année et 12 mois ----
 const SIM = { open: false, plus: 0, prix: 0 };
@@ -1303,6 +1318,16 @@ function bindSim(v) {
   const r1 = v.querySelector('#sim1'), r2 = v.querySelector('#sim2');
   if (r1) { r1.oninput = () => { SIM.plus = +r1.value; maj(); }; r1.onchange = () => render(); }
   if (r2) { r2.oninput = () => { SIM.prix = +r2.value; maj(); }; r2.onchange = () => render(); }
+}
+function heroBarre(k, m, st) { // réalisé (plein) + planifié (hachuré) + repère de l'atterrissage, sur l'échelle de l'objectif
+  const L = st === 'current' ? landing() : null, real = st === 'future' ? 0 : m.real, plan = Math.max(0, m.ca - real);
+  const echelle = Math.max(m.obj || 0, m.ca, L ? L.month : 0) || 1, w = (v) => Math.min(100, v / echelle * 100).toFixed(1);
+  const repere = (v, cls, t) => `<i class="hbm ${cls}" style="left:${w(v)}%" title="${t}"></i>`;
+  return `<div class="hbar" role="img" aria-label="Réalisé ${eur(real, 0)}, planifié ${eur(plan, 0)}${L ? ', atterrissage estimé ' + eur(L.month, 0) : ''}${m.obj ? ', objectif ' + eur(m.obj, 0) : ''}">
+      ${real > 0 ? `<div class="hbs re" style="width:${w(real)}%"></div>` : ''}${plan > 0 ? `<div class="hbs pl" style="width:${w(plan)}%"></div>` : ''}${L ? repere(L.month, 'la', 'Atterrissage estimé ' + eur(L.month, 0)) : ''}${m.obj && m.obj < echelle ? repere(m.obj, 'ob', 'Objectif ' + eur(m.obj, 0)) : ''}</div>
+    <div class="hleg">${st !== 'future' ? `<button type="button" class="hlb${state.hdet === 'real' ? ' on' : ''}" data-hdet="real" aria-expanded="${state.hdet === 'real'}"><i class="sw re"></i>Réalisé <b>${eur(real, 0)}</b> <span class="sub">${plur(m.realNb, 'dossier')} ${state.hdet === 'real' ? '▲' : '▼'}</span></button>` : ''}
+      ${plan > 0 || st === 'current' || st === 'future' ? `<button type="button" class="hlb${state.hdet === 'avenir' ? ' on' : ''}" data-hdet="avenir" aria-expanded="${state.hdet === 'avenir'}"><i class="sw pl"></i>Planifié <b>${eur(plan, 0)}</b> <span class="sub">${plur(m.nb - (st === 'future' ? 0 : m.realNb), 'dossier')} ${state.hdet === 'avenir' ? '▲' : '▼'}</span></button>` : ''}
+      ${L ? `<span class="hll"><i class="sw la"></i>Atterrissage <b>≈ ${eur(L.month, 0)}</b></span>` : ''}</div>`;
 }
 function heroLand() {
   const L = landing(); if (!L) return '';
