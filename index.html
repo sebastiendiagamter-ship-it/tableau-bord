@@ -317,6 +317,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 @media (max-width:420px){.gtot{grid-template-columns:repeat(2,minmax(0,1fr))}.gtab .gh,.gtab .gr{grid-template-columns:minmax(0,1fr) 38px 38px 28px 58px;font-size:12.5px}}
 
 .calls{gap:10px}
+.pfil{display:flex;flex-wrap:wrap;gap:6px}.pfil button{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line,#e6e1da);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.pfil button small{color:var(--mut);font-weight:500;margin-left:4px}.pfil button.on{background:var(--ord);border-color:var(--ord);color:#fff}.pfil button.on small{color:#fff;opacity:.85}
 .plogo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:900;line-height:1;margin-right:5px;flex:none;vertical-align:-3px;font-family:Arial,Helvetica,sans-serif;letter-spacing:0}
 .plogo.pgo{background:#fff;color:#4285F4;box-shadow:inset 0 0 0 1.5px #4285F4}.plogo.pav{background:#1E5BB8;color:#fff}.plogo.ptp{background:#00B67A;color:#fff;border-radius:3px}
 .cavh .plogo{margin-right:6px}.avh .plogo{margin-right:2px}
@@ -728,7 +729,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v252'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v253'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3251,8 +3252,12 @@ function vCalls() {
   const n = { todo: 0, review: 0, done: 0 }; let sum = 0, cnt = 0;
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
   const flt = { todo: (x) => callKind(x) === 'todo', rel: (x) => RQS.has(x.r), review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
+  const platOn = CALLS.plat && (CALLS.f === 'done' || CALLS.f === 'all'); // filtre par plateforme d'avis
+  const nPlat = { Google: 0, 'Avis vérifiés': 0, Trustpilot: 0 }; rows.forEach((x) => { if (stars(x.com) !== null) { const p = platFiche(x, LIENS); if (p in nPlat) nPlat[p]++; } });
+  const platBar = CALLS.f === 'done' || CALLS.f === 'all' ? `<div class="pfil" role="group" aria-label="Filtrer par plateforme"><button type="button" class="${!CALLS.plat ? 'on' : ''}" data-cplat="">Toutes <small>${n.done}</small></button>${[['Google', 'Google'], ['Avis vérifiés', 'Avis Vérifiés'], ['Trustpilot', 'Trustpilot']].filter(([k]) => nPlat[k] || CALLS.plat === k).map(([k, l]) => `<button type="button" class="${CALLS.plat === k ? 'on' : ''}" data-cplat="${k}" aria-pressed="${CALLS.plat === k}">${platLogo(k)}${l} <small>${nPlat[k]}</small></button>`).join('')}</div>` : '';
   const MQ = !A && !q ? marieAVoir().filter((m) => rows.some((y) => y.r === m.r)).reverse() : [], MQS = new Set(MQ.map((m) => m.r)); // fiches modifiées par Marie : affichées en haut tant que tu ne les as pas vues
-  const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r));
+  const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r))
+    .filter((x) => !platOn || (stars(x.com) !== null && platFiche(x, LIENS) === CALLS.plat));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
   const choix = (k, d) => { const vals = (k === 'contact' && CALLS.opt.contact && CALLS.opt.contact.length ? CALLS.opt.contact : Object.keys(LIBC[k])); return `<div class="chs">${vals.map((o) => { const m = (LIBC[k] && LIBC[k][up(o)]) || [o, '', 'mid'], on = up(d[k]) === up(o); return `<button type="button" class="cho${on ? ' on ' + m[2] : ''}" aria-pressed="${on}" data-set="${k}" data-v="${esc(o)}">${m[1] ? `<span class="ic" aria-hidden="true">${m[1]}</span>` : ''}${esc(m[0])}</button>`; }).join('')}</div>`; };
@@ -3331,6 +3336,7 @@ function vCalls() {
       <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
+    ${platBar}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? 'Avis Google notés' : 'Tous les dossiers'} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : `<p class="hint" style="text-align:center">${CALLS.f === 'todo' && !q && RQ.length ? 'Personne à appeler pour l’instant.' : 'Aucun dossier ici.'}</p>`}
     ${CALLS.f === 'todo' && !q && RQ.length ? `<div style="padding:4px 4px 0"><span class="sub" style="color:var(--blue);font-weight:700">📨 À relancer · ${plur(RQ.length, 'dossier')}</span> <span class="sub">· mail reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, sans avis</span></div><div class="clist">${rows.filter((x) => RQS.has(x.r)).map(card).join('')}</div>` : ''}
@@ -3361,6 +3367,7 @@ function bindCalls(v) {
   requestAnimationFrame(egaliserCartes);
   const cq = v.querySelector('#cq');
   if (cq) cq.addEventListener('input', () => { CALLS.q = cq.value; const pos = cq.selectionStart; render(); const n2 = document.getElementById('cq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
+  v.querySelectorAll('[data-cplat]').forEach((b) => b.onclick = () => { CALLS.plat = b.dataset.cplat || null; CALLS.open = null; render(); });
   v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
   v.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const r = +b.dataset.open; CALLS.msg = null; if (CALLS.open === r) { CALLS.open = null; CALLS.draft = null; } else { CALLS.open = r; CALLS.draft = Object.assign({}, CALLS.rows.find((x) => x.r === r)); } render(); });
   v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set, d = CALLS.draft; d[k] = up(d[k]) === up(b.dataset.v) ? '' : b.dataset.v; CALLS.msg = null; render(); });
