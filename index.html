@@ -317,6 +317,9 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 @media (max-width:420px){.gtot{grid-template-columns:repeat(2,minmax(0,1fr))}.gtab .gh,.gtab .gr{grid-template-columns:minmax(0,1fr) 38px 38px 28px 58px;font-size:12.5px}}
 
 .calls{gap:10px}
+.plogo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:900;line-height:1;margin-right:5px;flex:none;vertical-align:-3px;font-family:Arial,Helvetica,sans-serif;letter-spacing:0}
+.plogo.pgo{background:#fff;color:#4285F4;box-shadow:inset 0 0 0 1.5px #4285F4}.plogo.pav{background:#E4572E;color:#fff}.plogo.ptp{background:#00B67A;color:#fff;border-radius:3px}
+.cavh .plogo{margin-right:6px}.avh .plogo{margin-right:2px}
 .pl.star .plat{margin-left:5px;letter-spacing:0;font-size:10.5px;font-weight:800;color:var(--ink)}
 .fld .seg+.seg{margin-top:2px}
 .nbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center}
@@ -725,7 +728,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v250'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v251'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2755,13 +2758,15 @@ const relDate = (x) => /^\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/.test(
 const relFaite = (x) => /^\s*effectu/i.test(String((x && x.relanceLe) || '')); // « Effectuée » : relance faite, date non connue
 const pasBesoin = (x) => /^\s*pas besoin/i.test(String((x && x.relanceLe) || '')); // « Pas besoin » choisi dans la liste des relances
 const remRel = (x) => x && x.relanceLe && !relDate(x) && !relFaite(x) && !pasBesoin(x) ? String(x.relanceLe).trim() : '';
-const remarques = (x) => [String(x.com || '').replace(AVRE, ' ').trim(), remRel(x).replace(AVRE, ' ').trim()].filter(Boolean).join(' · ');
+const remarques = (x) => [String(x.com || '').replace(AVRE, ' ').replace(/\s*\/?\s*\((?:avis [^)]*)?(?:du )?\d\d\/\d\d, trouvé auto\)/g, ' ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim(), remRel(x).replace(AVRE, ' ').trim()].filter(Boolean).join(' · ');
 // relance faite : date dans « Relancé le », ou « X » noté par Marie dans la colonne Relance
 const estRelance = (x) => relDate(x) || relFaite(x) || up(x.relance) === 'X';
 // lecture du fichier : des étoiles notées dans « Relancé le » (avis obtenu après la relance) comptent comme l'avis du client (en mémoire seulement)
 function normAppels(rows) { (rows || []).forEach((x) => { const t = remRel(x), m = t && /([1-5])\s*(?:[ée]toiles?|\*|★)/i.exec(t); if (m && stars(x.com) === null) x.com = (String(x.com || '').trim() + ' ' + m[0]).trim(); }); return rows; }
 const AVRE = /\s*([1-5])\s*(?:[ée]toiles?|\*|★)(?:\s*(google|avis\s*v[ée]rifi[ée]s|trust?pilot))?\s*(?:·\s*)?/i;
 const platNorm = (t) => /trust?pilot/i.test(t || '') ? 'Trustpilot' : /avis\s*v[ée]rifi/i.test(t || '') ? 'Avis vérifiés' : /google/i.test(t || '') ? 'Google' : null;
+const platLogo = (p) => { p = platNorm(p) || 'Google'; const k = p === 'Trustpilot' ? ['ptp', '★'] : p === 'Avis vérifiés' ? ['pav', '✓'] : ['pgo', 'G']; return `<span class="plogo ${k[0]}" title="Avis ${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}" aria-label="${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}">${k[1]}</span>`; };
+const platFiche = (x, L) => (L && L[x.r] && L[x.r].nomP) || platOf(x); // plateforme de l'avis retrouvé, sinon celle notée par Marie
 const platOf = (x) => { const m = AVRE.exec(x.com || ''); return (m && platNorm(m[2])) || platNorm(x.relance) || 'Google'; };
 const avisCom = (com, k, p) => { const rest = String(com || '').replace(AVRE, ' ').trim(); return k ? k + ' étoile' + (k > 1 ? 's' : '') + (p && p !== 'Google' ? ' ' + p : '') + (rest ? ' · ' + rest : '') : rest; };
 const up = (t) => String(t || '').trim().toUpperCase();
@@ -3174,13 +3179,13 @@ function blocAvisLie(x, L) {
   if (!SEO.avis && !SEO.avisAV) return `<div class="avlie"><span class="sub">${SEO.state === 'err' || SEO.aState === 'err' ? 'Avis publiés injoignables pour l’instant.' : 'Lecture des avis publiés…'}</span></div>`;
   if (!c) return '<div class="avlie"><span class="sub">💬 Avis pas retrouvé sur la page Avis : il a sans doute été publié sous un autre nom.</span></div>';
   const r = c.r, t = (SEO.textes || {})[c.cle] || r[4];
-  return `<div class="avlie"><div class="avh"><b>💬 Avis de ${esc(r[3] || 'Anonyme')}</b><span class="avs">${etoiles(r[1])}</span><span class="sub">${fdate(r[0], false).replace(/^le /, '')} · ${c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP}${c.meme ? '' : ' <i>(noté ' + esc(platOf(x)) + ' dans la fiche)</i>'}</span></div>
+  return `<div class="avlie"><div class="avh">${platLogo(c.nomP)}<b>Avis de ${esc(r[3] || 'Anonyme')}</b><span class="avs">${etoiles(r[1])}</span><span class="sub">${fdate(r[0], false).replace(/^le /, '')} · ${c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP}${c.meme ? '' : ' <i>(noté ' + esc(platOf(x)) + ' dans la fiche)</i>'}</span></div>
     ${t ? `<span class="sub avt">« ${esc(t)} »</span>` : '<span class="sub">Note sans commentaire.</span>'}</div>`;
 }
 function avisApercu(x, L) { // aperçu de l'avis publié, sur la fiche fermée
   const c = L && L[x.r]; if (!c || stars(x.com) === null) return '';
   const r = c.r, t = String((SEO.textes || {})[c.cle] || r[4] || '').trim();
-  return `<span class="cavp"><span class="cavh"><span class="avs">${'★'.repeat(r[1] || 0)}</span> <b>${esc(r[3] || 'Anonyme')}</b> · ${fdate(r[0], false).replace(/^le /, '')}${c.nomP !== 'Google' ? ' · ' + (c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP) : ''}</span>${t ? `<span class="cavt">« ${esc(t)} »</span>` : '<span class="cavt sub">Note sans commentaire.</span>'}</span>`;
+  return `<span class="cavp"><span class="cavh">${platLogo(c.nomP)}<span class="avs">${'★'.repeat(r[1] || 0)}</span> <b>${esc(r[3] || 'Anonyme')}</b> · ${fdate(r[0], false).replace(/^le /, '')}${c.nomP !== 'Google' ? ' · ' + (c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP) : ''}</span>${t ? `<span class="cavt">« ${esc(t)} »</span>` : '<span class="cavt sub">Note sans commentaire.</span>'}</span>`;
 }
 // ---- Doublons : même personne, même dossier (ou une des deux fiches sans numéro) → fusion proposée ----
 const nomCle = (n) => norm(n || '').replace(/^(m|mr|mme|madame|monsieur|m\.)\s+/, '').replace(/\s+/g, ' ').trim();
@@ -3279,7 +3284,7 @@ function vCalls() {
     const mq = MQS.has(x.r) ? MQ.find((m) => m.r === x.r) : null;
     return `<article class="call${open ? ' open' : ''}${mq ? ' mq' : callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">${mq ? `<div class="mqd"><span>✍️ ${esc(Object.keys(mq.c || {}).length ? mDesc(mq.c) : mq.txt || 'Fiche modifiée')} · <span class="nw">${esc(fdate(mq.at).replace(/^le /, ''))}</span></span><button type="button" class="btn2 sm2" data-mvu1="${x.r}" ${CALLS.mBusy ? 'disabled' : ''}>Vu ✓</button></div>` : ''}
       <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${!A && !MQS.has(x.r) && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
-        <span class="pls">${/trouvé auto/.test(x.com || '') ? '<span class="pl ok" title="Avis repéré et noté automatiquement">🔎 Avis trouvé auto</span>' : ''}${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : `${!A && CALLS.notif && x.r <= CALLS.notif.row ? `<span class="pl mpv" title="Marie a reçu ce dossier dans le mail « Prévenir Marie »">🔔 Marie prévenue</span>` : ''}<span class="pl none">À appeler</span>`}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platOf(x)} : ${st} étoile${st > 1 ? 's' : ''}">${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span>${platOf(x) !== 'Google' ? `<span class="plat">${platOf(x) === 'Trustpilot' ? 'Trustpilot' : 'Avis vérifiés'}</span>` : ''}</span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : avisApercu(x, LIENS) ? '' : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}${avisApercu(x, LIENS)}</button>
+        <span class="pls">${/trouvé auto/.test(x.com || '') ? '<span class="pl ok" title="Avis repéré et noté automatiquement">🔎 Avis trouvé auto</span>' : ''}${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${(LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]}">${esc(libC('contact', x.contact))}</span>` : `${!A && CALLS.notif && x.r <= CALLS.notif.row ? `<span class="pl mpv" title="Marie a reçu ce dossier dans le mail « Prévenir Marie »">🔔 Marie prévenue</span>` : ''}<span class="pl none">À appeler</span>`}${up(x.avis) === 'OUI' ? '<span class="pl ok">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? `<span class="pl star" title="Avis ${platFiche(x, LIENS)} : ${st} étoile${st > 1 ? 's' : ''}">${platLogo(platFiche(x, LIENS))}${'★'.repeat(st)}<span class="st0">${'★'.repeat(5 - st)}</span></span>${LIENS[x.r] ? '<span class="pl avec" title="Avis écrit par le client">Avis écrit</span>' : ''}` : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : avisApercu(x, LIENS) ? '' : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}${avisApercu(x, LIENS)}</button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>` : ''}${x.mail ? `<button type="button" class="btn2 cpm" data-cpmail="${esc(x.mail)}" title="Copier l’adresse">${CALLS.cp === x.r ? '✓ Adresse copiée' : 'Envoyer un mail ' + esc(x.mail)}</button>` : ''}</div>
         ${edFiche(x)}
