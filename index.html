@@ -318,6 +318,11 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 
 .calls{gap:10px}
 .pl.mar{background:color-mix(in srgb,var(--mar) 15%,var(--card));color:color-mix(in srgb,var(--mar) 72%,var(--ink))} /* actions de Marie : rose, sa couleur */
+.sugav .sugh{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sug{border-top:1px solid var(--line,#eee);padding-top:8px;display:flex;flex-direction:column;gap:4px}.sugl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.sugd{font-size:14px}.sugb{display:flex;gap:8px}.sugb .btn,.sugb .btn2{width:auto;padding:0 16px}
+.txm{display:flex;flex-direction:column;gap:2px;margin-top:6px}.txr{display:grid;grid-template-columns:1.2fr repeat(5,.8fr) 1fr;gap:4px;align-items:center;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 15%,transparent)}.txr span:first-child{text-align:left}.txh{font-size:11.5px;color:var(--mut);font-weight:600}.txh .plogo{margin:0}
+.etl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 15%,transparent)}.etl:last-child{border-bottom:none}.etx{display:flex;flex-direction:column;flex:1;min-width:0}.etx .sub{font-size:12px}.etd{width:10px;height:10px;border-radius:50%;flex:none}.etd.ok{background:var(--ok)}.etd.ko{background:var(--bad)}
+.etq{display:flex;justify-content:space-between;font-size:14px}.qbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.qbar>div{height:100%}
 .pfil{display:flex;flex-wrap:wrap;gap:6px}.pfil button{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line,#e6e1da);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.pfil button small{color:var(--mut);font-weight:500;margin-left:4px}.pfil button.on{background:var(--ord);border-color:var(--ord);color:#fff}.pfil button.on small{color:#fff;opacity:.85}
 .plogo{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:11px;font-weight:900;line-height:1;margin-right:5px;flex:none;vertical-align:-3px;font-family:Arial,Helvetica,sans-serif;letter-spacing:0}
 .plogo.pgo{background:#fff;color:#4285F4;box-shadow:inset 0 0 0 1.5px #4285F4}.plogo.pav{background:#1E5BB8;color:#fff}.plogo.ptp{background:#00B67A;color:#fff;border-radius:3px}
@@ -730,7 +735,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v257'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v258'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1938,7 +1943,7 @@ function vAvisA() {
   if (SEO.aState !== 'ok') loadAvisA();
   return `<main class="narrow calls seo"><h2>Avis clients</h2>${seoAvisBloc()}</main>`;
 }
-function seoSet(j) { SEO.prescr = j.prescr || null; SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; gbpSnap(); SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; SEO.textes = j.textes || SEO.textes || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], textes: j.textes || {}, prescr: j.prescr || null })); } catch (e) {} }
+function seoSet(j) { SEO.avisAuto = j.avisAuto || null; SEO.prescr = j.prescr || null; SEO.mots = j.mots; SEO.hist = j.hist || {}; SEO.gsc = j.gsc || null; SEO.gbp = j.gbp || null; gbpSnap(); SEO.auto = j.auto || null; SEO.avis = j.avis || null; SEO.concur = j.concur || null; SEO.avisAV = j.avisAV || null; SEO.avisTP = j.avisTP || null; SEO.avisOk = j.avisOk || []; SEO.textes = j.textes || SEO.textes || {}; try { localStorage.setItem('tb-seo', JSON.stringify({ mots: j.mots, hist: j.hist, gsc: j.gsc, gbp: j.gbp || null, avis: j.avis || null, concur: j.concur || null, avisAV: j.avisAV || null, avisTP: j.avisTP || null, avisOk: j.avisOk || [], textes: j.textes || {}, prescr: j.prescr || null })); } catch (e) {} }
 async function seoMaj(o) {
   const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   const j = await seoCall('&seoMaj=' + encodeURIComponent(b));
@@ -2824,9 +2829,16 @@ async function loadCalls(force) {
     const j = await (await fetch(callUrl('&appels=1'), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' })).json();
     clearTimeout(tm);
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
-    CALLS.rows = normAppels(j.rows); CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
+    CALLS.rows = normAppels(j.rows); CALLS.ign = j.ign || CALLS.ign || { dbl: [], avis: [] }; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
+  if (CALLS.state === 'ok' && D.role !== 'assistant' && j0Sync()) {} // envois discrets au script (doublons écartés sur cet appareil, saisonnalité)
   CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting()) || (state.tab === 'seo' && (SEO.vue === 'avis' || D.role === 'assistant'))) render();
+}
+function j0Sync() { // une fois par session : remonte au script Google ce qui n'est connu que de cet appareil
+  if (CALLS.synced) return false; CALLS.synced = 1;
+  const srv = new Set((CALLS.ign && CALLS.ign.dbl) || []); dblIgnLoc().filter((k) => !srv.has(k)).slice(0, 30).forEach((k) => ignSet('dbl', k, true));
+  try { const sz = D && D.seasonality && Object.keys(D.seasonality).length === 12 ? JSON.stringify(D.seasonality) : null; if (sz && localStorage.getItem('tb-saison-env') !== sz) fetch(callUrl('&saison=' + encodeURIComponent(sz)), { cache: 'no-store', redirect: 'follow' }).then((r) => r.json()).then((j) => { if (j && j.ok) localStorage.setItem('tb-saison-env', sz); }).catch(() => {}); } catch (e) {}
+  return true;
 }
 function marieAVoir() { // fiches modifiées par Marie pas encore vues : journal + notifications « Marie » non lues
   if (!D || D.role === 'assistant') return [];
@@ -3143,7 +3155,13 @@ async function ocrColler() {
 const MOTS_VIDES = new Set(['et', 'de', 'du', 'la', 'le', 'les', 'des', 'mme', 'mr', 'mlle', 'madame', 'monsieur', 'mademoiselle', 'm', 'sci', 'sarl', 'sas', 'famille']);
 function jourDe(t) { t = String(t || '').trim(); let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t); if (m) return new Date(+m[3], +m[2] - 1, +m[1]); m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 function motsNom(s) { const r = { mots: [], init: [] }; String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z.\s'’-]/g, ' ').split(/[\s'’-]+/).forEach((w) => { const b = w.replace(/\./g, ''); if (!b || MOTS_VIDES.has(b)) return; if (b.length === 1) r.init.push(b); else r.mots.push(b); }); return r; }
-function lierAvis(rows) {
+const LIA = { k: null, v: null };
+function lierAvis(rows) { // mémorisé : recalculé seulement si les fiches ou les avis ont changé
+  const sig = (rows || []).map((x) => x.r + '|' + x.nom + '|' + x.com + '|' + x.date + '|' + x.relance).join('\n') + '#' + [SEO.avis, SEO.avisAV, SEO.avisTP].map((p) => p ? (p.lu || '') + ':' + (p.l || []).length : '-').join(',');
+  if (LIA.k === sig && LIA.v) return LIA.v;
+  LIA.v = lierAvis0(rows); LIA.k = sig; return LIA.v;
+}
+function lierAvis0(rows) {
   const P = [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']], cand = [];
   rows.forEach((x) => {
     const st = stars(x.com); if (st === null) return;
@@ -3184,6 +3202,51 @@ function blocAvisLie(x, L) {
   return `<div class="avlie"><div class="avh">${platLogo(c.nomP)}<b>Avis de ${esc(r[3] || 'Anonyme')}</b><span class="avs">${etoiles(r[1])}</span><span class="sub">${fdate(r[0], false).replace(/^le /, '')} · ${c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP}${c.meme ? '' : ' <i>(noté ' + esc(platOf(x)) + ' dans la fiche)</i>'}</span></div>
     ${t ? `<span class="sub avt">« ${esc(t)} »</span>` : '<span class="sub">Note sans commentaire.</span>'}</div>`;
 }
+// Avis publiés que la vérification automatique n'a pas osé rattacher : proposés à confirmer d'un geste
+const PLAT_LIB = { Google: 'Google', 'Avis vérifiés': 'Avis Vérifiés', Trustpilot: 'Trustpilot' };
+function avisAConfirmer(rows, L) {
+  const P = [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']], pris = new Set(Object.values(L || {}).map((c) => c.cle));
+  const non = new Set((CALLS.ign && CALLS.ign.avis) || []), lim = new Date(Date.now() - 400 * 864e5), out = [];
+  const cible = rows.filter((x) => (callKind(x) === 'review') || (stars(x.com) !== null && !(L && L[x.r]))).map((x) => ({ x, n: motsNom(x.nom), d: jourDe(x.date) }));
+  P.forEach(([k, src, nomP]) => { if (!src || !src.l) return; src.l.forEach((r) => {
+    const cle = k + '|' + r[0] + '|' + r[3], dr = jourDe(r[0]); if (pris.has(cle) || !dr || dr < lim) return;
+    const a = motsNom(r[3]); if (!a.mots.length) return;
+    let best = null;
+    cible.forEach((o) => {
+      if (!o.d) return; const j = (dr - o.d) / 864e5; if (j < -5 || j > 150) return;
+      const ok = a.mots.filter((w) => o.n.mots.some((v) => v === w || (v.length >= 4 && w.length >= 4 && (v.startsWith(w) || w.startsWith(v))))).length; if (!ok) return;
+      const ini = a.init.some((i) => o.n.mots.some((v) => v[0] === i));
+      const sc = ok * 3 + (ini ? 2 : 0) + (j >= 0 && j <= 45 ? 2 : j <= 90 ? 1 : 0) + (stars(o.x.com) !== null && stars(o.x.com) === r[1] ? 1 : 0) + (platOf(o.x) === nomP ? 1 : 0);
+      if (non.has(cle + '>' + (o.x.dossier || o.x.r))) return;
+      if (!best || sc > best.sc) best = { o, sc, j };
+    });
+    if (best) out.push({ k, cle, r, nomP, x: best.o.x, j: best.j, sc: best.sc });
+  }); });
+  const vu = new Set(); return out.sort((a, b) => b.sc - a.sc || (a.r[0] < b.r[0] ? 1 : -1)).filter((s) => { if (vu.has(s.x.r)) return false; vu.add(s.x.r); return true; }).slice(0, 12);
+}
+function tauxMois(rows, L) { // 6 derniers mois (mois du dossier) : fiches, mails d'avis, avis reçus par plateforme
+  const n = nowParts(), M = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(n.y, n.m - 1 - i, 1); M.push({ k: d.getFullYear() + '-' + pad2(d.getMonth() + 1), l: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), f: 0, m: 0, g: 0, av: 0, tp: 0 }); }
+  const idx = Object.fromEntries(M.map((x, i) => [x.k, i]));
+  rows.forEach((x) => { const d = jourDe(x.date); if (!d) return; const o = M[idx[d.getFullYear() + '-' + pad2(d.getMonth() + 1)]]; if (!o) return; o.f++; if (up(x.avis) === 'OUI') o.m++;
+    if (stars(x.com) !== null) { const p = platFiche(x, L); if (p === 'Trustpilot') o.tp++; else if (p === 'Avis vérifiés') o.av++; else o.g++; } });
+  if (!M.some((o) => o.f)) return '';
+  const pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  return `<div class="txm" role="table" aria-label="Avis reçus par mois et par plateforme"><div class="txr txh" role="row"><span role="columnheader">Mois</span><span role="columnheader">Fiches</span><span role="columnheader">Mails</span><span role="columnheader" title="Google">${platLogo('Google')}</span><span role="columnheader" title="Avis Vérifiés">${platLogo('Avis vérifiés')}</span><span role="columnheader" title="Trustpilot">${platLogo('Trustpilot')}</span><span role="columnheader">Taux</span></div>
+    ${M.map((o) => `<div class="txr" role="row"><span role="cell">${o.l}</span><span role="cell">${o.f || '·'}</span><span role="cell">${o.m || '·'}</span><span role="cell">${o.g || '·'}</span><span role="cell">${o.av || '·'}</span><span role="cell">${o.tp || '·'}</span><span role="cell"><b>${pc(o.g + o.av + o.tp, o.m)}</b></span></div>`).join('')}
+    <span class="sub" style="font-size:11.5px">Mois du dossier · taux = avis reçus / mails d’avis envoyés. Les dossiers récents n’ont pas encore eu le temps de recevoir leur avis.</span></div>`;
+}
+function avisConfBox(rows, L) {
+  const S = avisAConfirmer(rows, L); CALLS.sug = S; if (!S.length) return '';
+  const ouvert = CALLS.sugOpen !== false;
+  return `<section class="card sugav" style="gap:8px"><button type="button" class="row sugh" data-sugt aria-expanded="${ouvert}"><b>🔎 Avis à confirmer · ${S.length}</b><span class="sub">${ouvert ? 'Masquer ▲' : 'Voir ▼'}</span></button>
+    ${ouvert ? `<span class="sub">Avis publiés qui ressemblent à un dossier, sans certitude (prénom seul, date éloignée…). Confirme d’un geste : l’avis est noté dans la fiche.</span>
+    ${S.map((s, i) => `<div class="sug"><div class="sugl">${platLogo(s.nomP)}<span class="avs">${'★'.repeat(s.r[1] || 0)}</span> <b>${esc(s.r[3] || 'Anonyme')}</b> <span class="sub">· ${fdate(s.r[0], false).replace(/^le /, '')}</span></div>
+      <div class="sugd">→ <b>${esc(String(s.x.nom || '').trim())}</b> <span class="sub">${esc(s.x.dossier || '')} · ${fdate(isoDe(s.x.date) || '', false).replace(/^le /, '')} · ${stars(s.x.com) !== null ? 'étoiles déjà notées' : 'sans avis'} · ${s.j >= 0 ? 'avis ' + Math.round(s.j) + ' j après' : 'avis avant le dossier'}</span></div>
+      <div class="sugb"><button type="button" class="btn sm" data-sugok="${i}">C’est lui</button><button type="button" class="btn2 sm" data-sugno="${i}">Pas lui</button></div></div>`).join('')}
+    ${CALLS.sugMsg ? `<span class="msg ${CALLS.sugMsg.c}" role="status">${esc(CALLS.sugMsg.t)}</span>` : ''}` : ''}
+  </section>`;
+}
 function avisApercu(x, L) { // aperçu de l'avis publié, sur la fiche fermée
   const c = L && L[x.r]; if (!c || stars(x.com) === null) return '';
   const r = c.r, t = String((SEO.textes || {})[c.cle] || r[4] || '').trim();
@@ -3192,7 +3255,11 @@ function avisApercu(x, L) { // aperçu de l'avis publié, sur la fiche fermée
 // ---- Doublons : même personne, même dossier (ou une des deux fiches sans numéro) → fusion proposée ----
 const nomCle = (n) => norm(n || '').replace(/^(m|mr|mme|madame|monsieur|m\.)\s+/, '').replace(/\s+/g, ' ').trim();
 const ficheScore = (x) => ['dossier', 'date', 'tel', 'mail', 'contact', 'avis', 'satisf', 'com', 'relance', 'relanceLe'].filter((k) => String(x[k] || '').trim()).length;
-const dblIgn = () => { try { return JSON.parse(localStorage.getItem('tb-dbl-ign') || '[]'); } catch (e) { return []; } };
+const dblIgnLoc = () => { try { return JSON.parse(localStorage.getItem('tb-dbl-ign') || '[]'); } catch (e) { return []; } };
+const dblIgn = () => [...new Set(dblIgnLoc().concat((CALLS.ign && CALLS.ign.dbl) || []))]; // écartés sur cet appareil + partagés (script Google)
+async function ignSet(liste, cle, on) { // liste partagée entre l'iPhone, le PC et Marie
+  try { const j = await (await fetch(callUrl('&ign=' + liste + '&cle=' + encodeURIComponent(cle) + '&on=' + (on ? 1 : 0)), { cache: 'no-store', redirect: 'follow' })).json(); if (j && j.ok && j.ign) CALLS.ign = j.ign; return !!(j && j.ok); } catch (e) { return false; }
+}
 const dblCle = (a, b) => [a, b].map((x) => nomCle(x.nom) + '|' + String(x.dossier || '').trim()).sort().join('#');
 function doublons() {
   if (!D || D.role === 'assistant' || document.body.classList.contains('assist')) return [];
@@ -3325,6 +3392,7 @@ function vCalls() {
       <div class="fun">${[['Fiches', T.N, null], ['Mails d’avis', T.M, pc(T.M, T.N)], ['Avis reçus', T.A, pc(T.A, T.M)]].map(([l, n, p], i) => `<div class="fst"><span class="lab">${l}</span><div class="fv"><b>${n}</b>${p !== null ? `<small>${p} %</small>` : ''}</div><i class="fbar"><i style="width:${pc(n, T.N)}%"></i></i></div>`).join('<span class="far" aria-hidden="true">›</span>')}</div>
       <span class="sub">Au total, <b>${pc(T.A, T.N)} %</b> des clients appelés laissent un avis${T.M ? ` (<b>${pc(T.A, T.M)} %</b> de ceux qui reçoivent le mail)` : ''}${T.med !== null ? `, en général <b>${plur(T.med, 'jour')}</b> après l’intervention` : ''}.</span>
       ${(T.J && T.nJ) || T.R ? `<span class="sub">${T.J && T.nJ ? `Joints au téléphone (${pc(T.J, T.N)} %) : <b>${pc(T.avJ, T.J)} %</b> d’avis, contre ${pc(T.avNJ, T.nJ)} % sinon` : ''}${T.J && T.nJ && T.R ? ' · ' : ''}${T.R >= 3 ? `relances : <b>${T.avR} avis récupérés sur ${T.R}</b> clients sans réponse au 1er mail (${pc(T.avR, T.R)} %)` : T.R ? `relances : visible dès 3 (${T.R} pour l’instant)` : ''}.</span>` : ''}
+      ${tauxMois(CALLS.rows, LIENS)}
     </section>` : '';
   const relBox = ''; // les clients à relancer sont maintenant des cases bleues (filtre « À relancer »)
   return `<main class="narrow calls">
@@ -3341,6 +3409,7 @@ function vCalls() {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : `<p class="hint" style="text-align:center">${CALLS.f === 'todo' && !q && RQ.length ? 'Personne à appeler pour l’instant.' : 'Aucun dossier ici.'}</p>`}
     ${CALLS.f === 'todo' && !q && RQ.length ? `<div style="padding:4px 4px 0"><span class="sub" style="color:var(--blue);font-weight:700">📨 À relancer · ${plur(RQ.length, 'dossier')}</span> <span class="sub">· mail reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, sans avis</span></div><div class="clist">${rows.filter((x) => RQS.has(x.r)).map(card).join('')}</div>` : ''}
+    ${!q && CALLS.f !== 'todo' ? avisConfBox(rows, LIENS) : ''}
     ${tauxBox}
     <section class="card" style="gap:10px">
       <button class="btn2" data-cadd>${CALLS.add ? 'Fermer' : '+ Ajouter un dossier'}</button>
@@ -3368,6 +3437,18 @@ function bindCalls(v) {
   requestAnimationFrame(egaliserCartes);
   const cq = v.querySelector('#cq');
   if (cq) cq.addEventListener('input', () => { CALLS.q = cq.value; const pos = cq.selectionStart; render(); const n2 = document.getElementById('cq'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } });
+  v.querySelectorAll('[data-sugt]').forEach((b) => b.onclick = () => { CALLS.sugOpen = CALLS.sugOpen === false; render(); });
+  v.querySelectorAll('[data-sugok]').forEach((b) => b.onclick = async () => {
+    const s = (CALLS.sug || [])[+b.dataset.sugok]; if (!s) return; b.disabled = true;
+    const n = Math.round(+s.r[1] || 0), lib = n + ' étoile' + (n > 1 ? 's' : '') + ' ' + PLAT_LIB[s.nomP] + ' (du ' + s.r[0].slice(8, 10) + '/' + s.r[0].slice(5, 7) + ')';
+    const old = String(s.x.com || '').trim(), reste = old.replace(AVRE, ' ').trim(), com = stars(old) !== null ? lib + (reste ? ' / ' + reste : '') : lib + (old ? ' / ' + old : '');
+    try { await sendCall({ r: s.x.r, dossier: s.x.dossier, champs: { com } }); CALLS.sugMsg = { c: 'ok', t: '✓ Avis noté dans la fiche ' + String(s.x.nom || '').trim() }; await loadCalls(true); } catch (e) { CALLS.sugMsg = { c: 'ko', t: e.message }; }
+    render();
+  });
+  v.querySelectorAll('[data-sugno]').forEach((b) => b.onclick = () => {
+    const s = (CALLS.sug || [])[+b.dataset.sugno]; if (!s) return; const k = s.cle + '>' + (s.x.dossier || s.x.r);
+    CALLS.ign = CALLS.ign || { dbl: [], avis: [] }; CALLS.ign.avis = (CALLS.ign.avis || []).concat(k); CALLS.sugMsg = null; render(); ignSet('avis', k, true);
+  });
   v.querySelectorAll('[data-cplat]').forEach((b) => b.onclick = () => { CALLS.plat = b.dataset.cplat || null; CALLS.open = null; render(); });
   v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
   v.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const r = +b.dataset.open; CALLS.msg = null; if (CALLS.open === r) { CALLS.open = null; CALLS.draft = null; } else { CALLS.open = r; CALLS.draft = Object.assign({}, CALLS.rows.find((x) => x.r === r)); } render(); });
@@ -3491,7 +3572,7 @@ function bindCalls(v) {
   v.querySelectorAll('[data-dblf]').forEach((b) => b.onclick = () => { CALLS.dblC = b.dataset.dblf; CALLS.dblCh = null; CALLS.dblMsg = null; render(); });
   v.querySelectorAll('[data-dblch]').forEach((r) => r.onchange = () => { if (CALLS.dblCh) { CALLS.dblCh[r.dataset.dblch] = r.value; render(); } });
   v.querySelectorAll('[data-dblx]').forEach((b) => b.onclick = () => { CALLS.dblC = null; render(); });
-  v.querySelectorAll('[data-dbli]').forEach((b) => b.onclick = () => { const l = dblIgn(); l.push(b.dataset.dbli); try { localStorage.setItem('tb-dbl-ign', JSON.stringify(l)); } catch (e) {} render(); });
+  v.querySelectorAll('[data-dbli]').forEach((b) => b.onclick = () => { const k = b.dataset.dbli, l = dblIgnLoc(); l.push(k); try { localStorage.setItem('tb-dbl-ign', JSON.stringify(l)); } catch (e) {} CALLS.ign = CALLS.ign || { dbl: [], avis: [] }; CALLS.ign.dbl = (CALLS.ign.dbl || []).concat(k); render(); ignSet('dbl', k, true); });
   v.querySelectorAll('[data-dblok]').forEach((b) => b.onclick = async () => {
     const d = doublons().find((y) => y.k === b.dataset.dblok); if (!d) return;
     CALLS.dblBusy = true; render();
@@ -3540,7 +3621,8 @@ const SETPAGES = [
   { g: 'Mon activité', k: 'obj', t: 'Objectifs', bg: 'var(--or)', ic: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="#fff"/>' },
   { k: 'off', t: 'Congés (toi et Marie)', bg: 'var(--or)', ic: '<circle cx="12" cy="9" r="4"/><path d="M12 2v1.5M12 14.5V16M5 9h1.5M17.5 9H19M7 4l1 1M16 13l1 1M17 4l-1 1M8 13l-1 1M3 21c3-3 6-3 9 0s6 3 9 0"/>' },
   { k: 'clubs', t: 'Clubs d’apporteurs', bg: 'var(--or)', ic: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.7 3 5.7"/>' },
-  { g: 'Sources de données', k: 'google', t: 'Google et avis', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { g: 'Sources de données', k: 'etat', t: 'État des relevés', bg: 'var(--or)', ic: '<path d="M3 12h4l3-8 4 16 3-8h4"/>' },
+  { k: 'google', t: 'Google et avis', bg: 'var(--or)', ic: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
   { k: 'diag', t: 'DiagPilot', bg: 'var(--or)', ic: '<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>' },
   { g: 'Marie', k: 'marie', t: 'Vue de Marie', bg: 'var(--or)', ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>' },
   { k: 'dev', t: 'Activité de Marie', bg: 'var(--or)', ic: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 6l-3 12"/>' },
@@ -3555,7 +3637,31 @@ function objAn(y) { // objectif annuel et réalisé (missions passées) d'une an
   const real = Object.keys(D.months).filter((k) => k.startsWith(y + '-')).reduce((t, k) => t + (D.months[k].real || 0), 0);
   const obj = +a.montant || sm; return { obj, real, pct: obj ? real / obj * 100 : null };
 }
+function etatListe() { // chaque relevé automatique : dernière date et fraîcheur attendue
+  const S = SEO, a = S.auto || {}, j = (t) => t ? (Date.now() - new Date(String(t).length <= 10 ? t + 'T12:00:00' : String(t).slice(0, 16)).getTime()) / 864e5 : null;
+  const L = [
+    ['Fiche Google (chiffres)', S.gbp && S.gbp.lu, 1.6, 'chaque matin vers 7 h (Chrome)'],
+    ['Avis Google', S.avis && S.avis.lu, 1.6, 'chaque matin après 8 h'],
+    ['Avis Vérifiés', S.avisAV && S.avisAV.lu, 1.6, 'chaque matin après 8 h'],
+    ['Trustpilot', S.avisTP && S.avisTP.lu, 1.6, 'chaque matin à 7 h 37 (Chrome)'],
+    ['Rattachement des avis', S.avisAuto && S.avisAuto.at, 1.6, S.avisAuto ? (S.avisAuto.err ? 'erreur : ' + S.avisAuto.err : (S.avisAuto.l || []).length + ' avis rattaché' + ((S.avisAuto.l || []).length > 1 ? 's' : '') + ' au dernier passage') : 'chaque matin après 8 h'],
+    ['Apporteurs DiagPilot', S.prescr && S.prescr.lu, 8, 'chaque lundi (Chrome)'],
+    ['Classement des mots clés', a.dernier, 8, 'chaque lundi vers 5 h'],
+    ['Search Console', S.gsc && S.gsc.lu, 35, 'le 2 de chaque mois (Chrome)'],
+  ];
+  return L.map(([t, d, max, f]) => { const g = j(d); return { t, d, f, g, ok: g !== null && g <= max }; });
+}
+function etatReleves() {
+  if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return '<section class="card"><span class="sub">Lecture…</span></section>'; }
+  const a = SEO.auto || {}, Lst = etatListe(), q = (n, m) => `<div class="qbar"><div style="width:${Math.min(100, n / m * 100).toFixed(0)}%;background:${n / m > .85 ? 'var(--bad)' : 'var(--ok)'}"></div></div>`;
+  return `<section class="card" style="gap:4px">${Lst.map((x) => `<div class="etl"><span class="etd ${x.ok ? 'ok' : 'ko'}" aria-hidden="true"></span><div class="etx"><b>${x.t}</b><span class="sub">${x.d ? fdate(String(x.d).slice(0, 10), false).replace(/^le /, '') + (String(x.d).length > 10 ? ' à ' + String(x.d).slice(11, 16).replace(':', 'h') : '') : 'jamais'} · ${esc(x.f)}</span></div><span class="pl ${x.ok ? 'ok' : 'ko'}">${x.ok ? 'À jour' : 'En retard'}</span></div>`).join('')}</section>
+    <section class="card" style="gap:8px"><b style="font-size:15px">Quotas gratuits du mois</b>
+      <div class="etq"><span>SerpApi (avis Google)</span><b>${a.n || 0} / 250</b></div>${q(a.n || 0, 250)}
+      ${a.bd ? `<div class="etq"><span>Bright Data (classement)</span><b>${a.bdN || 0} / 5 000</b></div>${q(a.bdN || 0, 5000)}` : ''}
+      <span class="sub">Un relevé « en retard » veut souvent dire que le PC ou Chrome était éteint à l’heure prévue : il se rattrape au passage suivant.</span></section>`;
+}
 function setSub(k) {
+  if (k === 'etat') { if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return 'Dernier passage de chaque relevé automatique'; } const r = etatListe().filter((x) => !x.ok).length; return r ? `⚠️ ${r} relevé${r > 1 ? 's' : ''} en retard` : 'Tous les relevés sont à jour'; }
   if (k === 'obj') { const y = nowParts().y, o = objAn(y); return o.obj ? `${y} : ${fnum(o.pct, 0)} % de ${eur(o.obj, 0)} réalisé` : `Objectif ${y} à définir`; }
   if (k === 'off') { const pr = (l) => (l || []).filter((p) => p.f >= nowParts().iso).sort((a, b) => a.d < b.d ? -1 : 1), c = pr(REG && REG.conges), cm = pr(REG && REG.congesMarie); return (c.length ? 'Prochains : ' + fper(c[0]) + (c.length > 1 ? ` (+${c.length - 1})` : '') : 'Aucun congé prévu') + (cm.length ? ' · Marie : ' + fper(cm[0]) : ''); }
   if (k === 'look') return { auto: 'Automatique (suit l’appareil)', light: 'Clair', dark: 'Sombre' }[themePref()];
@@ -3605,6 +3711,7 @@ function totObj() { // contrôle : somme des 12 mois face à l'objectif annuel
   return Math.abs(d) < 1 ? `<div class="otot ok">✓ Total des 12 mois : ${eur(tot, 0)}</div>` : `<div class="otot ecart">Total des 12 mois : ${eur(tot, 0)} · ${d > 0 ? d.toLocaleString('fr-FR') + ' € de plus' : (-d).toLocaleString('fr-FR') + ' € de moins'} que l’objectif annuel</div>`;
 }
 function setPage(k) {
+  if (k === 'etat') return etatReleves();
   if (k === 'dev') {
     if (JRNV.state === 'idle') loadJournal();
     const F = { tout: 'Tout', Connexion: 'Connexions', Saisie: 'Saisies', Fiche: 'Fiches ouvertes' }, f = JRNV.f || 'tout';
