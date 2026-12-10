@@ -712,7 +712,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v241'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v242'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3163,6 +3163,8 @@ function doublons() {
     const a = l[i], b = l[j], da = String(a.dossier || '').trim().toUpperCase(), db = String(b.dossier || '').trim().toUpperCase();
     if (!(da && da === db) && !(!da || !db)) continue; // dossiers différents : autre mission, pas un doublon
     if (ign.has(dblCle(a, b))) continue;
+    const tA = String(a.tel || '').replace(/\D/g, ''), tB = String(b.tel || '').replace(/\D/g, ''), mA = String(a.mail || '').trim().toLowerCase(), mB = String(b.mail || '').trim().toLowerCase();
+    if (tA && tB && tA !== tB && mA && mB && mA !== mB) continue; // téléphone ET e-mail différents : deux personnes (ex. les deux membres d'un couple), pas un doublon
     const [g, x] = ficheScore(a) > ficheScore(b) || (ficheScore(a) === ficheScore(b) && (da || !db) && a.r < b.r) ? [a, b] : [b, a];
     out.push({ g, x, k: dblCle(a, b) });
   } });
