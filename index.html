@@ -735,7 +735,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v258'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v259'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3207,15 +3207,19 @@ const PLAT_LIB = { Google: 'Google', 'Avis vérifiés': 'Avis Vérifiés', Trust
 function avisAConfirmer(rows, L) {
   const P = [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']], pris = new Set(Object.values(L || {}).map((c) => c.cle));
   const non = new Set((CALLS.ign && CALLS.ign.avis) || []), lim = new Date(Date.now() - 400 * 864e5), out = [];
-  const cible = rows.filter((x) => (callKind(x) === 'review') || (stars(x.com) !== null && !(L && L[x.r]))).map((x) => ({ x, n: motsNom(x.nom), d: jourDe(x.date) }));
+  const fam = (nom) => { const w = String(nom || '').trim().split(/\s+/).filter((t) => t.length > 1 && t === t.toUpperCase() && /[A-ZÀ-Ý]/.test(t)); return motsNom(w.length ? w.join(' ') : String(nom || '').trim().split(/\s+/)[0]).mots; };
+  const cible = rows.filter((x) => (callKind(x) === 'review') || (stars(x.com) !== null && !(L && L[x.r]))).map((x) => ({ x, n: motsNom(x.nom), f: fam(x.nom), d: jourDe(x.date) }));
   P.forEach(([k, src, nomP]) => { if (!src || !src.l) return; src.l.forEach((r) => {
     const cle = k + '|' + r[0] + '|' + r[3], dr = jourDe(r[0]); if (pris.has(cle) || !dr || dr < lim) return;
     const a = motsNom(r[3]); if (!a.mots.length) return;
     let best = null;
     cible.forEach((o) => {
       if (!o.d) return; const j = (dr - o.d) / 864e5; if (j < -5 || j > 150) return;
-      const ok = a.mots.filter((w) => o.n.mots.some((v) => v === w || (v.length >= 4 && w.length >= 4 && (v.startsWith(w) || w.startsWith(v))))).length; if (!ok) return;
-      const ini = a.init.some((i) => o.n.mots.some((v) => v[0] === i));
+      const egal = (w, v) => v === w || (w.length >= 4 && v.startsWith(w)); // « Gwenn » pour Gwennaëlle, pas « Lucien » pour Lucie
+      const okW = a.mots.filter((w) => o.n.mots.some((v) => egal(w, v))), ok = okW.length; if (!ok) return;
+      const nomOk = a.mots.some((w) => o.f.some((v) => egal(w, v))), ini = a.init.some((i) => o.f.some((v) => v[0] === i));
+      if (a.init.length && !nomOk && !ini) return; // « Dany S. » : l'initiale doit être celle du nom de famille
+      if (!nomOk && a.mots.length > ok) return; // « Corentin Grellier » : prénom identique mais nom de famille différent
       const sc = ok * 3 + (ini ? 2 : 0) + (j >= 0 && j <= 45 ? 2 : j <= 90 ? 1 : 0) + (stars(o.x.com) !== null && stars(o.x.com) === r[1] ? 1 : 0) + (platOf(o.x) === nomP ? 1 : 0);
       if (non.has(cle + '>' + (o.x.dossier || o.x.r))) return;
       if (!best || sc > best.sc) best = { o, sc, j };
