@@ -494,9 +494,10 @@ body.assist nav.tabs button:not([data-tab=calls]):not([data-tab=seo]):not([data-
 /* Plus d'orange (demande du 9 déc.) : onglet actif plein orange sur ordinateur, accents orange sur l'Accueil */
 @media (min-width:960px){nav.tabs .tpill{background:var(--ord);box-shadow:0 6px 16px -6px rgba(226,96,12,.7)}nav.tabs button.on{background:var(--ord);color:#fff;text-shadow:none;box-shadow:0 6px 16px -6px rgba(226,96,12,.7)}}
 main[data-swipe=home]>section.card:not(.hero):not(.meteo):not(.hdl){border-top:4px solid var(--or)}
-.hbar{position:relative;height:14px;border-radius:7px;background:var(--track);display:flex;margin-top:4px}
+.hbx{position:relative;height:14px;border-radius:7px;background:var(--track);display:flex;margin-top:4px}.hbx.wl{margin-top:34px}
+.hbf{position:absolute;bottom:calc(100% + 9px);white-space:nowrap;background:var(--ink);color:var(--card);font-size:13px;font-weight:700;padding:4px 9px;border-radius:8px;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .hbs{height:100%}.hbs:first-child{border-radius:7px 0 0 7px}.hbs.re{background:var(--or)}.hbs.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 5px,color-mix(in srgb,var(--or) 22%,transparent) 5px 10px)}
-.hbm{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px}.hbm.la{background:var(--ink)}.hbm.ob{background:var(--mut);width:2px;opacity:.6}
+.hbm{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px}.hbm.la{background:var(--ink);width:4px;margin-left:-2px;top:-9px;bottom:-6px;box-shadow:0 0 0 2px var(--card)}.hbm.ob{background:var(--mut);width:2px;opacity:.6}
 .hleg{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--mut)}
 .hlb{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;padding:3px 0;color:var(--mut)}.hlb b,.hll b{color:var(--ink);font-weight:700}.hlb.on b{color:var(--ord)}.hlb .sub{font-size:12px}
 .hleg .sw{display:inline-block;width:11px;height:11px;border-radius:3px;align-self:center}.hleg .sw.re{background:var(--or)}.hleg .sw.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 3px,color-mix(in srgb,var(--or) 22%,transparent) 3px 6px)}.hleg .sw.la{width:3px;height:13px;background:var(--ink);border-radius:2px}.hll{display:inline-flex;align-items:baseline;gap:5px}
@@ -721,7 +722,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v243'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v244'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1323,11 +1324,12 @@ function heroBarre(k, m, st) { // réalisé (plein) + planifié (hachuré) + rep
   const L = st === 'current' ? landing() : null, real = st === 'future' ? 0 : m.real, plan = Math.max(0, m.ca - real);
   const echelle = Math.max(m.obj || 0, m.ca, L ? L.month : 0) || 1, w = (v) => Math.min(100, v / echelle * 100).toFixed(1);
   const repere = (v, cls, t) => `<i class="hbm ${cls}" style="left:${w(v)}%" title="${t}"></i>`;
-  return `<div class="hbar" role="img" aria-label="Réalisé ${eur(real, 0)}, planifié ${eur(plan, 0)}${L ? ', atterrissage estimé ' + eur(L.month, 0) : ''}${m.obj ? ', objectif ' + eur(m.obj, 0) : ''}">
-      ${real > 0 ? `<div class="hbs re" style="width:${w(real)}%"></div>` : ''}${plan > 0 ? `<div class="hbs pl" style="width:${w(plan)}%"></div>` : ''}${L ? repere(L.month, 'la', 'Atterrissage estimé ' + eur(L.month, 0)) : ''}${m.obj && m.obj < echelle ? repere(m.obj, 'ob', 'Objectif ' + eur(m.obj, 0)) : ''}</div>
+  const drapeau = (v) => { const p = +w(v); return `<span class="hbf" style="left:${p}%;transform:translateX(${p < 14 ? '-8px' : p > 86 ? 'calc(-100% + 8px)' : '-50%'})">Atterrissage ≈ ${eur(v, 0)}</span>`; };
+  return `<div class="hbx${L ? ' wl' : ''}" role="img" aria-label="Réalisé ${eur(real, 0)}, planifié ${eur(plan, 0)}${L ? ', atterrissage estimé ' + eur(L.month, 0) : ''}${m.obj ? ', objectif ' + eur(m.obj, 0) : ''}">
+      ${real > 0 ? `<div class="hbs re" style="width:${w(real)}%"></div>` : ''}${plan > 0 ? `<div class="hbs pl" style="width:${w(plan)}%"></div>` : ''}${L ? repere(L.month, 'la', 'Atterrissage estimé ' + eur(L.month, 0)) + drapeau(L.month) : ''}${m.obj && m.obj < echelle ? repere(m.obj, 'ob', 'Objectif ' + eur(m.obj, 0)) : ''}</div>
     <div class="hleg">${st !== 'future' ? `<button type="button" class="hlb${state.hdet === 'real' ? ' on' : ''}" data-hdet="real" aria-expanded="${state.hdet === 'real'}"><i class="sw re"></i>Réalisé <b>${eur(real, 0)}</b> <span class="sub">${plur(m.realNb, 'dossier')} ${state.hdet === 'real' ? '▲' : '▼'}</span></button>` : ''}
       ${plan > 0 || st === 'current' || st === 'future' ? `<button type="button" class="hlb${state.hdet === 'avenir' ? ' on' : ''}" data-hdet="avenir" aria-expanded="${state.hdet === 'avenir'}"><i class="sw pl"></i>Planifié <b>${eur(plan, 0)}</b> <span class="sub">${plur(m.nb - (st === 'future' ? 0 : m.realNb), 'dossier')} ${state.hdet === 'avenir' ? '▲' : '▼'}</span></button>` : ''}
-      ${L ? `<span class="hll"><i class="sw la"></i>Atterrissage <b>≈ ${eur(L.month, 0)}</b></span>` : ''}</div>`;
+</div>`;
 }
 function heroLand() {
   const L = landing(); if (!L) return '';
