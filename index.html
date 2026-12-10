@@ -321,7 +321,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .fld .seg+.seg{margin-top:2px}
 .nbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center}
 nav.tabs button[data-tab=calls]{position:relative}
-.mbox{gap:8px;box-shadow:0 0 0 2px var(--ord) inset}.cavp{display:flex;flex-direction:column;flex:1 0 100%;gap:2px;margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#F5B301 9%,var(--card));border-left:3px solid #F5B301;text-align:left;font-weight:400;grid-column:1/-1;min-width:0}.cavh{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cavh b{color:var(--ink);font-weight:600}.cavh .avs{color:#F5B301;letter-spacing:1px}.cavt{font-size:13.5px;line-height:1.35;color:var(--ink);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.call.open .cavt{-webkit-line-clamp:unset;display:block}.edlnk{align-self:flex-start;font-size:13px;color:var(--mut)}.edf{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;border:1.5px dashed var(--line,#ddd);background:var(--bg2,transparent)}.mzone{display:flex;flex-direction:column;gap:8px}.mzone .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}.call.mq,.call.mq.open{box-shadow:inset 0 0 0 4px var(--mar),0 4px 14px rgba(224,86,155,.18);background:color-mix(in srgb,var(--mar) 7%,var(--card))}.mqd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 0;font-size:12.5px;color:var(--marink);font-weight:600}.mqd>span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.call.mq .crem.vide{display:none}.call.mq .chd .cnm{min-height:0}.mzone .mhd .btn2{white-space:nowrap;flex:none}.mqd .btn2{flex:none}
+.mbox{gap:8px;box-shadow:0 0 0 2px var(--ord) inset}.cavp{display:flex;flex-direction:column;flex:1 0 100%;gap:2px;margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#F5B301 9%,var(--card));border-left:3px solid #F5B301;text-align:left;font-weight:400;grid-column:1/-1;min-width:0}.cavh{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cavh b{color:var(--ink);font-weight:600}.cavh .avs{color:#F5B301;letter-spacing:1px}.cavt{font-size:13.5px;line-height:1.35;color:var(--ink);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.call.open .cavt{-webkit-line-clamp:unset;display:block}.edlnk{align-self:flex-start;font-size:13px;color:var(--mut)}.edf{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;border:1.5px dashed var(--line,#ddd);background:var(--bg2,transparent)}.dblb{gap:10px;box-shadow:inset 0 0 0 2px #E0A100}.dbli{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line,#eee)}.dbli:first-of-type{border-top:none;padding-top:0}.dbla{display:flex;gap:8px;flex-wrap:wrap}.mzone{display:flex;flex-direction:column;gap:8px}.mzone .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px}.call.mq,.call.mq.open{box-shadow:inset 0 0 0 4px var(--mar),0 4px 14px rgba(224,86,155,.18);background:color-mix(in srgb,var(--mar) 7%,var(--card))}.mqd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 0;font-size:12.5px;color:var(--marink);font-weight:600}.mqd>span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.call.mq .crem.vide{display:none}.call.mq .chd .cnm{min-height:0}.mzone .mhd .btn2{white-space:nowrap;flex:none}.mqd .btn2{flex:none}
 .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhd b{font-size:15px}
 .sm2{min-height:34px;padding:0 14px;font-size:14px}
 .mlist{display:flex;flex-direction:column}
@@ -712,7 +712,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v238'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v239'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3150,6 +3150,33 @@ function avisApercu(x, L) { // aperçu de l'avis publié, sur la fiche fermée
   const r = c.r, t = String((SEO.textes || {})[c.cle] || r[4] || '').trim();
   return `<span class="cavp"><span class="cavh"><span class="avs">${'★'.repeat(r[1] || 0)}</span> <b>${esc(r[3] || 'Anonyme')}</b> · ${fdate(r[0], false).replace(/^le /, '')}${c.nomP !== 'Google' ? ' · ' + (c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP) : ''}</span>${t ? `<span class="cavt">« ${esc(t)} »</span>` : '<span class="cavt sub">Note sans commentaire.</span>'}</span>`;
 }
+// ---- Doublons : même personne, même dossier (ou une des deux fiches sans numéro) → fusion proposée ----
+const nomCle = (n) => norm(n || '').replace(/^(m|mr|mme|madame|monsieur|m\.)\s+/, '').replace(/\s+/g, ' ').trim();
+const ficheScore = (x) => ['dossier', 'date', 'tel', 'mail', 'contact', 'avis', 'satisf', 'com', 'relance', 'relanceLe'].filter((k) => String(x[k] || '').trim()).length;
+const dblIgn = () => { try { return JSON.parse(localStorage.getItem('tb-dbl-ign') || '[]'); } catch (e) { return []; } };
+const dblCle = (a, b) => [a, b].map((x) => nomCle(x.nom) + '|' + String(x.dossier || '').trim()).sort().join('#');
+function doublons() {
+  if (!D || D.role === 'assistant' || document.body.classList.contains('assist')) return [];
+  const G = {}, ign = new Set(dblIgn()), out = [];
+  (CALLS.rows || []).forEach((x) => { const k = nomCle(x.nom); if (k) (G[k] = G[k] || []).push(x); });
+  Object.values(G).forEach((l) => { for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const a = l[i], b = l[j], da = String(a.dossier || '').trim().toUpperCase(), db = String(b.dossier || '').trim().toUpperCase();
+    if (!(da && da === db) && !(!da || !db)) continue; // dossiers différents : autre mission, pas un doublon
+    if (ign.has(dblCle(a, b))) continue;
+    const [g, x] = ficheScore(a) > ficheScore(b) || (ficheScore(a) === ficheScore(b) && (da || !db) && a.r < b.r) ? [a, b] : [b, a];
+    out.push({ g, x, k: dblCle(a, b) });
+  } });
+  return out;
+}
+const etatCourt = (x) => [x.contact ? ({ OUI: 'Joint', REP: 'Répondeur', NON: 'Pas joint' }[String(x.contact).toUpperCase()] || x.contact) : '', /^oui/i.test(x.avis || '') ? 'Mail envoyé' : '', stars(x.com) !== null ? 'Avis reçu' : '', String(x.com || '').trim() && stars(x.com) === null ? 'commentaire' : ''].filter(Boolean).join(' · ') || 'vide';
+function dblBox() {
+  const L = doublons(); if (!L.length) return '';
+  return `<section class="card dblb"><b>🔁 ${L.length > 1 ? L.length + ' doublons possibles' : 'Un doublon possible'}</b>
+    ${L.map((d) => { const c = CALLS.dblC === d.k; return `<div class="dbli"><div><b>${esc(d.g.nom)}</b> <span class="sub">${esc(d.g.dossier || 'sans numéro')}${d.x.dossier !== d.g.dossier ? ' / ' + esc(d.x.dossier || 'sans numéro') : ''}</span></div>
+      <span class="sub">On garde la fiche « ${esc(etatCourt(d.g))} » et on y ajoute ce que l’autre (« ${esc(etatCourt(d.x))} ») a en plus${String(d.x.com || '').trim() && String(d.g.com || '').trim() ? ', commentaires réunis' : ''}. L’autre fiche est ensuite supprimée.</span>
+      <div class="dbla">${c ? `<button type="button" class="btn sm2" data-dblok="${esc(d.k)}" ${CALLS.dblBusy ? 'disabled' : ''}>${CALLS.dblBusy ? 'Fusion…' : 'Confirmer la fusion'}</button><button type="button" class="btn2 sm2" data-dblx>Annuler</button>` : `<button type="button" class="btn sm2" data-dblf="${esc(d.k)}">Fusionner</button><button type="button" class="btn2 sm2" data-dbli="${esc(d.k)}">Pas un doublon</button>`}</div></div>`; }).join('')}
+    ${CALLS.dblMsg ? `<span class="msg ${CALLS.dblMsg.c}" role="status">${esc(CALLS.dblMsg.t)}</span>` : ''}</section>`;
+}
 const dossierExiste = (d, sauf) => { const k = String(d || '').trim().toUpperCase(); return k ? (CALLS.rows || []).find((y) => y.r !== sauf && String(y.dossier || '').trim().toUpperCase() === k) : null; };
 function isoDe(t) { const d = jourDe(t); return d ? `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` : ''; }
 function edFiche(x) { // corriger une erreur de saisie (dossier, date, nom, téléphone, e-mail)
@@ -3245,7 +3272,7 @@ function vCalls() {
     </section>` : '';
   const relBox = ''; // les clients à relancer sont maintenant des cases bleues (filtre « À relancer »)
   return `<main class="narrow calls">
-    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${relBox}
+    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${dblBox()}${relBox}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}${n.todo ? ' urg' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
@@ -3403,6 +3430,16 @@ function bindCalls(v) {
     catch (err) { e.busy = false; e.msg = { c: 'ko', t: 'Non enregistré : ' + (err.message === 'Failed to fetch' ? 'pas de connexion' : err.message) }; }
     render();
   };
+  v.querySelectorAll('[data-dblf]').forEach((b) => b.onclick = () => { CALLS.dblC = b.dataset.dblf; CALLS.dblMsg = null; render(); });
+  v.querySelectorAll('[data-dblx]').forEach((b) => b.onclick = () => { CALLS.dblC = null; render(); });
+  v.querySelectorAll('[data-dbli]').forEach((b) => b.onclick = () => { const l = dblIgn(); l.push(b.dataset.dbli); try { localStorage.setItem('tb-dbl-ign', JSON.stringify(l)); } catch (e) {} render(); });
+  v.querySelectorAll('[data-dblok]').forEach((b) => b.onclick = async () => {
+    const d = doublons().find((y) => y.k === b.dataset.dblok); if (!d) return;
+    CALLS.dblBusy = true; render();
+    try { await sendCall({ fusion: { garder: d.g.r, suppr: d.x.r, dg: d.g.dossier || '', ds: d.x.dossier || '' } }); CALLS.msg = { c: 'ok', t: '✓ Fiches fusionnées : ' + d.g.nom }; CALLS.open = null; }
+    catch (err) { CALLS.dblMsg = { c: 'ko', t: 'Fusion non faite : ' + (err.message === 'Failed to fetch' ? 'pas de connexion' : err.message) }; }
+    CALLS.dblBusy = false; CALLS.dblC = null; await loadCalls(true); render();
+  });
   const mv = v.querySelector('[data-mvu]');
   if (mv) mv.onclick = async () => {
     CALLS.mBusy = true; render();
