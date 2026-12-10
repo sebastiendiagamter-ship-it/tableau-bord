@@ -712,7 +712,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v237'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v238'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3150,6 +3150,7 @@ function avisApercu(x, L) { // aperçu de l'avis publié, sur la fiche fermée
   const r = c.r, t = String((SEO.textes || {})[c.cle] || r[4] || '').trim();
   return `<span class="cavp"><span class="cavh"><span class="avs">${'★'.repeat(r[1] || 0)}</span> <b>${esc(r[3] || 'Anonyme')}</b> · ${fdate(r[0], false).replace(/^le /, '')}${c.nomP !== 'Google' ? ' · ' + (c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP) : ''}</span>${t ? `<span class="cavt">« ${esc(t)} »</span>` : '<span class="cavt sub">Note sans commentaire.</span>'}</span>`;
 }
+const dossierExiste = (d, sauf) => { const k = String(d || '').trim().toUpperCase(); return k ? (CALLS.rows || []).find((y) => y.r !== sauf && String(y.dossier || '').trim().toUpperCase() === k) : null; };
 function isoDe(t) { const d = jourDe(t); return d ? `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}` : ''; }
 function edFiche(x) { // corriger une erreur de saisie (dossier, date, nom, téléphone, e-mail)
   const e = CALLS.ed && CALLS.ed.r === x.r ? CALLS.ed : null;
@@ -3394,7 +3395,7 @@ function bindCalls(v) {
   const eds = v.querySelector('[data-eds]'); if (eds) eds.onclick = async () => {
     const e = CALLS.ed, x = e && CALLS.rows.find((y) => y.r === e.r); if (!x) return;
     const ch = {}; ['nom', 'tel', 'mail'].forEach((k) => { if (String(e[k]).trim() !== String(x[k] || '').trim()) ch[k] = String(e[k]).trim(); });
-    if (String(e.dossier).trim() !== String(x.dossier || '').trim()) { if (!String(e.dossier).trim()) { e.msg = { c: 'ko', t: 'Le numéro de dossier ne peut pas être vide.' }; return render(); } ch.dossierNv = String(e.dossier).trim(); }
+    if (String(e.dossier).trim() !== String(x.dossier || '').trim()) { const dbl = dossierExiste(e.dossier, x.r); if (dbl) { e.msg = { c: 'ko', t: `Ce numéro est déjà celui de la fiche ${dbl.nom || ''} : pas de doublon.` }; return render(); } if (!String(e.dossier).trim()) { e.msg = { c: 'ko', t: 'Le numéro de dossier ne peut pas être vide.' }; return render(); } ch.dossierNv = String(e.dossier).trim(); }
     if (e.date && e.date !== isoDe(x.date)) ch.date = e.date;
     if (!Object.keys(ch).length) { CALLS.ed = null; return render(); }
     e.busy = true; e.msg = null; render();
@@ -3412,6 +3413,8 @@ function bindCalls(v) {
   if (nw2) nw2.onclick = async () => {
     const nv = CALLS.nv || {};
     if (!(nv.nom || '').trim() && !(nv.dossier || '').trim()) { CALLS.msg = { c: 'ko', t: 'Indique au moins le dossier ou la personne à contacter.' }; render(); return; }
+    const dbl = dossierExiste(nv.dossier); // pas de doublon : un numéro de dossier = une seule fiche
+    if (dbl) { CALLS.msg = { c: 'ko', t: `Ce dossier existe déjà : ${dbl.nom || dbl.dossier} (${String(dbl.date || '').slice(0, 10)}). Ouvre sa fiche au lieu d’en créer une nouvelle.` }; render(); return; }
     CALLS.saving = true; render();
     try { const row = await sendCall({ nouveau: nv }); CALLS.rows.push(row); CALLS.nv = null; CALLS.add = false; CALLS.ocr = null; CALLS.ocrHist = []; CALLS.auto = null; CALLS.f = 'todo'; CALLS.msg = { c: 'ok', t: '✓ Dossier ajouté au fichier' }; }
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non ajouté : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
