@@ -506,6 +506,8 @@ main[data-swipe=home]>section.card:not(.hero):not(.meteo):not(.hdl){border-top:4
 .kpi{background:var(--card);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .kpi .lab{font-size:12px}.kpi b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.kpi .sub{font-size:11px}
 .meteo .mc{border:none;font-family:inherit;cursor:pointer}
+.meteo .mtk{flex:1 1 auto!important;min-width:0;overflow:hidden}.meteo .mtk .tr{display:inline-flex;gap:5px}.meteo .mtk .mcp{display:inline-flex;gap:5px}
+.meteo .mtk.run{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 18px),transparent)}.meteo .mtk.run .tr{animation:fxDefile var(--d,20s) linear infinite;padding-right:5px}.meteo .mtk.run:active .tr{animation-play-state:paused}
 @media (min-width:960px){main>.kpis{grid-column:2;grid-template-columns:1fr;align-self:stretch;gap:18px}main>.kpis .kpi{border-radius:20px}.kpi b{font-size:26px}.kpi .lab{font-size:14px}.kpi .sub{font-size:13px}}
 main[data-swipe=home] .mhead .nav-btn:not(:disabled){background:var(--ord);color:#fff;border-color:transparent}
 main[data-swipe=home] .hchev{color:var(--ord)}
@@ -723,7 +725,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v247'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v248'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1036,6 +1038,8 @@ function render() {
   const fa = document.activeElement, fid = fa && fa.id && v.contains(fa) && /^(INPUT|TEXTAREA)$/.test(fa.tagName) ? fa.id : null, fpos = fid ? [fa.selectionStart, fa.selectionEnd] : null; // garde la saisie en cours si l'écran se redessine
   const tk0 = v.querySelector('.tick .tr'), tkT = tk0 && tk0.getAnimations ? ((tk0.getAnimations()[0] || {}).currentTime ?? null) : null; // le bandeau défilant ne repart pas au début quand l'écran se met à jour
   v.innerHTML = ({ home: vHome, cal: vCal, curves: vCurves, set: vSet, calls: vCalls, seo: vSeo, off: vOff })[state.tab]();
+  v.querySelectorAll('.meteo .mtk').forEach((k) => { const tr = k.firstElementChild, cp = tr.querySelector('.mcp'), w = tr.scrollWidth - cp.offsetWidth;
+    if (w > k.clientWidth + 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { k.classList.add('run'); tr.style.setProperty('--d', Math.max(12, Math.round(w / 35)) + 's'); } else cp.remove(); });
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) { CALLS.f = 'rel'; CALLS.open = null; } if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; if (b.dataset.sv2) SEO.vue = b.dataset.sv2; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
@@ -1276,7 +1280,8 @@ function meteoCarte() {
     if (/sans rép/.test(t)) return '💬 ' + (x.l || t);
     if (/1re page/.test(t)) return '🔍 ' + (x.l || t);
     return x.l || t; };
-  return `<section class="card meteo" aria-label="Météo de ton activité : ${m.t}"><div class="mf"><span class="mi" aria-hidden="true">${m.ic}</span><b>${m.t}</b>${m.f.map((x) => `<button type="button" class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}" data-go="${x.go ? 'seo' : 'curves'}"${x.go ? ` data-sv2="${x.go}"` : ''}>${clair(x)}</button>`).join('')}</div></section>`;
+  return `<section class="card meteo" aria-label="Météo de ton activité : ${m.t}"><div class="mf"><span class="mi" aria-hidden="true">${m.ic}</span><b>${m.t}</b>${(() => { const ch = (cp) => m.f.map((x) => `<button type="button" class="mc${x.ok > 0 ? ' ok' : x.ok < 0 ? ' ko' : ''}" data-go="${x.go ? 'seo' : 'curves'}"${x.go ? ` data-sv2="${x.go}"` : ''}${cp ? ' aria-hidden="true" tabindex="-1"' : ''}>${clair(x)}</button>`).join('');
+    return `<div class="mtk"><div class="tr">${ch(0)}<span class="mcp">${ch(1)}</span></div></div>`; })()}</div></section>`; // pastilles : défilent en boucle si elles ne tiennent pas sur l'écran
 }
 // ---- Simulateur « et si… » : missions en plus par semaine et prix moyen, effet sur le mois, l'année et 12 mois ----
 const SIM = { open: false, plus: 0, prix: 0 };
