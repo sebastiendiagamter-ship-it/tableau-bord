@@ -735,7 +735,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v259'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v260'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3456,7 +3456,10 @@ function bindCalls(v) {
   v.querySelectorAll('[data-cplat]').forEach((b) => b.onclick = () => { CALLS.plat = b.dataset.cplat || null; CALLS.open = null; render(); });
   v.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { CALLS.f = b.dataset.cf; CALLS.open = null; render(); });
   v.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const r = +b.dataset.open; CALLS.msg = null; if (CALLS.open === r) { CALLS.open = null; CALLS.draft = null; } else { CALLS.open = r; CALLS.draft = Object.assign({}, CALLS.rows.find((x) => x.r === r)); } render(); });
-  v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set, d = CALLS.draft; d[k] = up(d[k]) === up(b.dataset.v) ? '' : b.dataset.v; CALLS.msg = null; render(); });
+  v.querySelectorAll('[data-set]').forEach((b) => b.onclick = () => { const k = b.dataset.set, d = CALLS.draft; d[k] = up(d[k]) === up(b.dataset.v) ? '' : b.dataset.v;
+    if (k === 'relance') { const x = CALLS.rows.find((y) => y.r === CALLS.open), enRel = x && aRelancer([x]).length; // « Pas besoin » sur un client à relancer : il sort de la liste et perd sa pastille
+      if (up(d.relance) === 'NON' && (enRel || pasBesoin(x))) d.relanceLe = 'Pas besoin'; else if (pasBesoin(d) && up(d.relance) !== 'NON') d.relanceLe = (x && !pasBesoin(x) ? x.relanceLe : '') || ''; }
+    CALLS.msg = null; render(); });
   v.querySelectorAll('[data-star]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.com = avisCom(d.com, +b.dataset.star, d.plat || platOf(d)); CALLS.msg = null; render(); });
   v.querySelectorAll('[data-plat]').forEach((b) => b.onclick = () => { const d = CALLS.draft; d.plat = b.dataset.plat; const k = stars(d.com); if (k !== null) d.com = avisCom(d.com, k, d.plat); CALLS.msg = null; render(); });
   const cc = v.querySelector('#ccom'); if (cc) cc.addEventListener('input', () => { const d = CALLS.draft, x = CALLS.rows.find((y) => y.r === CALLS.open); d.com = avisCom(cc.value, stars(d.com), d.plat || platOf(d)); const b = v.querySelector('[data-csave]'); if (b && x && !CALLS.saving) { const ch = ['contact', 'avis', 'satisf', 'com', 'relance'].some((k) => String(d[k] || '') !== String(x[k] || '')); b.disabled = !ch; b.textContent = ch ? 'Enregistrer' : 'Rien à enregistrer pour l’instant'; } });
