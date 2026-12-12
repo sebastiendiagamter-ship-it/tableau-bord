@@ -746,7 +746,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v284'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v285'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2855,7 +2855,7 @@ const relDate = (x) => /^\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/.test(
 const relFaite = (x) => /^\s*effectu/i.test(String((x && x.relanceLe) || '')); // « Effectuée » : relance faite, date non connue
 const pasBesoin = (x) => /^\s*pas besoin/i.test(String((x && x.relanceLe) || '')); // « Pas besoin » choisi dans la liste des relances
 const remRel = (x) => x && x.relanceLe && !relDate(x) && !relFaite(x) && !pasBesoin(x) ? String(x.relanceLe).trim() : '';
-const remarques = (x) => [String(x.com || '').replace(AVRE, ' ').replace(/\s*\/?\s*\((?:avis [^)]*)?(?:du )?\d\d\/\d\d, trouvé auto\)/g, ' ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim(), remRel(x).replace(AVRE, ' ').trim()].filter(Boolean).join(' · ');
+const remarques = (x) => [String(x.com || '').replace(AVRE_G, ' / ').replace(/\s*\/?\s*\((?:avis [^)]*)?(?:du )?\d\d\/\d\d, trouvé auto\)/g, ' ').replace(/(\s*\/\s*)+/g, ' / ').replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim(), remRel(x).replace(AVRE, ' ').trim()].filter(Boolean).join(' · ');
 // relance faite : date dans « Relancé le », ou « X » noté par Marie dans la colonne Relance
 const estRelance = (x) => relDate(x) || relFaite(x) || up(x.relance) === 'X';
 // lecture du fichier : des étoiles notées dans « Relancé le » (avis obtenu après la relance) comptent comme l'avis du client (en mémoire seulement)
@@ -2864,6 +2864,10 @@ const AVRE = /\s*([1-5])\s*(?:[ée]toiles?|\*|★)(?:\s*(google|avis\s*v[ée]rif
 const platNorm = (t) => /trust?pilot/i.test(t || '') ? 'Trustpilot' : /avis\s*v[ée]rifi/i.test(t || '') ? 'Avis vérifiés' : /google/i.test(t || '') ? 'Google' : null;
 const platLogo = (p) => { p = platNorm(p) || 'Google'; const k = p === 'Trustpilot' ? ['ptp', '★'] : p === 'Avis vérifiés' ? ['pav', 'V'] : ['pgo', 'G']; return `<span class="plogo ${k[0]}" title="Avis ${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}" aria-label="${p === 'Avis vérifiés' ? 'Avis Vérifiés' : p}">${k[1]}</span>`; };
 const platFiche = (x, L) => (L && L[x.r] && L[x.r].nomP) || platOf(x); // plateforme de l'avis retrouvé, sinon celle notée par Marie
+// Un client peut laisser plusieurs avis (ex. Google + Trustpilot) : « 4 étoiles Google (du 10/12) / 5 étoiles Trustpilot (du 12/12) »
+const AVRE_G = /\s*([1-5])\s*(?:[ée]toiles?|\*|★)(?:\s*(google|avis\s*v[ée]rifi[ée]s|trust?pilot))?(?:\s*\((?:avis [^)]*)?(?:du )?(\d\d)\/(\d\d)[^)]*\))?\s*(?:·\s*)?/gi;
+const avisNotes = (com) => [...String(com || '').matchAll(AVRE_G)].map((m) => ({ n: +m[1], p: platNorm(m[2]) || 'Google', du: m[3] ? m[4] + '-' + m[3] : '' }));
+const platsFiche = (x, L) => { const c = L && L[x.r], a = c ? [c.nomP] : []; (c && c.plus || []).forEach((p) => a.push(p.nomP)); avisNotes(x.com).forEach((e, i) => { if (!(c && i === 0) && !a.includes(e.p)) a.push(e.p); }); return a.length ? a : [platOf(x)]; };
 const platOf = (x) => { const m = AVRE.exec(x.com || ''); return (m && platNorm(m[2])) || platNorm(x.relance) || 'Google'; };
 const avisCom = (com, k, p) => { const rest = String(com || '').replace(AVRE, ' ').trim(); return k ? k + ' étoile' + (k > 1 ? 's' : '') + (p && p !== 'Google' ? ' ' + p : '') + (rest ? ' · ' + rest : '') : rest; };
 const up = (t) => String(t || '').trim().toUpperCase();
@@ -3270,6 +3274,11 @@ function lierAvis0(rows) {
   });
   cand.sort((a, b) => b.s - a.s); const pris = new Set(), lien = {};
   cand.forEach((c) => { if (!lien[c.row] && !pris.has(c.cle)) { lien[c.row] = c; pris.add(c.cle); } });
+  rows.forEach((x) => { const N = avisNotes(x.com); if (N.length < 2) return; const c0 = lien[x.r], deja = new Set(c0 ? [c0.nomP] : []);
+    N.forEach((e) => { if (deja.has(e.p)) return; const P0 = P.find((p) => p[2] === e.p), src = P0 && P0[1]; if (!src || !src.l) return;
+      const r = src.l.find((r) => r[0] && r[0].slice(5, 10) === e.du && (+r[1] || 0) === e.n && !pris.has(P0[0] + '|' + r[0] + '|' + r[3])); if (!r) return;
+      const c = { row: x.r, cle: P0[0] + '|' + r[0] + '|' + r[3], r, k: P0[0], nomP: e.p, meme: true }; pris.add(c.cle); deja.add(e.p);
+      if (c0) (c0.plus = c0.plus || []).push(c); else lien[x.r] = c; }); });
   return lien;
 }
 // Avis repliés sur 3 lignes : on compare la hauteur repliée et dépliée (fiable sur tous les navigateurs) ; le texte lui-même se touche pour déplier
@@ -3288,6 +3297,9 @@ function blocAvisLie(x, L) {
   const c = L && L[x.r];
   if (!SEO.avis && !SEO.avisAV) return `<div class="avlie"><span class="sub">${SEO.state === 'err' || SEO.aState === 'err' ? 'Avis publiés injoignables pour l’instant.' : 'Lecture des avis publiés…'}</span></div>`;
   if (!c) return '<div class="avlie"><span class="sub">💬 Avis pas retrouvé sur la page Avis : il a sans doute été publié sous un autre nom.</span></div>';
+  return [c].concat(c.plus || []).map((c) => blocAvis1(x, c)).join('');
+}
+function blocAvis1(x, c) {
   const r = c.r, t = (SEO.textes || {})[c.cle] || r[4];
   return `<div class="avlie"><div class="avh">${platLogo(c.nomP)}<b>Avis de ${esc(r[3] || 'Anonyme')}</b><span class="avs">${etoiles(r[1])}</span><span class="sub">${fdate(r[0], false).replace(/^le /, '')} · ${c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP}${c.meme ? '' : ' <i>(noté ' + esc(platOf(x)) + ' dans la fiche)</i>'}</span></div>
     ${t ? `<span class="sub avt">« ${esc(t)} »</span>` : '<span class="sub">Note sans commentaire.</span>'}</div>`;
@@ -3295,7 +3307,7 @@ function blocAvisLie(x, L) {
 // Avis publiés que la vérification automatique n'a pas osé rattacher : proposés à confirmer d'un geste
 const PLAT_LIB = { Google: 'Google', 'Avis vérifiés': 'Avis Vérifiés', Trustpilot: 'Trustpilot' };
 function avisAConfirmer(rows, L) {
-  const P = [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']], pris = new Set(Object.values(L || {}).map((c) => c.cle));
+  const P = [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']], pris = new Set(Object.values(L || {}).flatMap((c) => [c.cle].concat((c.plus || []).map((p) => p.cle))));
   const non = new Set((CALLS.ign && CALLS.ign.avis) || []), lim = new Date(Date.now() - 400 * 864e5), out = [];
   const fam = (nom) => { const w = String(nom || '').trim().split(/\s+/).filter((t) => t.length > 1 && t === t.toUpperCase() && /[A-ZÀ-Ý]/.test(t)); return motsNom(w.length ? w.join(' ') : String(nom || '').trim().split(/\s+/)[0]).mots; };
   const cible = rows.filter((x) => (callKind(x) === 'review') || (stars(x.com) !== null && !(L && L[x.r]))).map((x) => ({ x, n: motsNom(x.nom), f: fam(x.nom), d: jourDe(x.date) }));
@@ -3323,11 +3335,11 @@ function tauxMois(rows, L) { // 6 derniers mois (mois du dossier) : fiches, mail
   for (let i = 5; i >= 0; i--) { const d = new Date(n.y, n.m - 1 - i, 1); M.push({ k: d.getFullYear() + '-' + pad2(d.getMonth() + 1), l: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), f: 0, m: 0, g: 0, av: 0, tp: 0 }); }
   const idx = Object.fromEntries(M.map((x, i) => [x.k, i]));
   rows.forEach((x) => { const d = jourDe(x.date); if (!d) return; const o = M[idx[d.getFullYear() + '-' + pad2(d.getMonth() + 1)]]; if (!o) return; o.f++; if (up(x.avis) === 'OUI') o.m++;
-    if (stars(x.com) !== null) { const p = platFiche(x, L); if (p === 'Trustpilot') o.tp++; else if (p === 'Avis vérifiés') o.av++; else o.g++; } });
+    if (stars(x.com) !== null) { o.a = (o.a || 0) + 1; platsFiche(x, L).forEach((p) => { if (p === 'Trustpilot') o.tp++; else if (p === 'Avis vérifiés') o.av++; else o.g++; }); } });
   if (!M.some((o) => o.f)) return '';
   const pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
   return `<div class="txm" role="table" aria-label="Avis reçus par mois et par plateforme"><div class="txr txh" role="row"><span role="columnheader">Mois</span><span role="columnheader">Fiches</span><span role="columnheader">Mails</span><span role="columnheader" title="Google">${platLogo('Google')}</span><span role="columnheader" title="Avis Vérifiés">${platLogo('Avis vérifiés')}</span><span role="columnheader" title="Trustpilot">${platLogo('Trustpilot')}</span><span role="columnheader">Taux</span></div>
-    ${M.map((o) => `<div class="txr" role="row"><span role="cell">${o.l}</span><span role="cell">${o.f || '·'}</span><span role="cell">${o.m || '·'}</span><span role="cell">${o.g || '·'}</span><span role="cell">${o.av || '·'}</span><span role="cell">${o.tp || '·'}</span><span role="cell"><b>${pc(o.g + o.av + o.tp, o.m)}</b></span></div>`).join('')}
+    ${M.map((o) => `<div class="txr" role="row"><span role="cell">${o.l}</span><span role="cell">${o.f || '·'}</span><span role="cell">${o.m || '·'}</span><span role="cell">${o.g || '·'}</span><span role="cell">${o.av || '·'}</span><span role="cell">${o.tp || '·'}</span><span role="cell"><b>${pc(o.a || 0, o.m)}</b></span></div>`).join('')}
     <span class="sub" style="font-size:11.5px">Mois du dossier · taux = avis reçus / mails d’avis envoyés. Les dossiers récents n’ont pas encore eu le temps de recevoir leur avis.</span></div>`;
 }
 function avisConfBox(rows, L) {
@@ -3341,8 +3353,11 @@ function avisConfBox(rows, L) {
     ${CALLS.sugMsg ? `<span class="msg ${CALLS.sugMsg.c}" role="status">${esc(CALLS.sugMsg.t)}</span>` : ''}` : ''}
   </section>`;
 }
-function avisApercu(x, L) { // aperçu de l'avis publié, sur la fiche fermée
+function avisApercu(x, L) { // aperçu des avis publiés, sur la fiche fermée
   const c = L && L[x.r]; if (!c || stars(x.com) === null) return '';
+  return [c].concat(c.plus || []).map((c) => avisApercu1(c)).join('');
+}
+function avisApercu1(c) {
   const r = c.r, t = String((SEO.textes || {})[c.cle] || r[4] || '').trim();
   return `<span class="cavp"><span class="cavh">${platLogo(c.nomP)}<span class="avs">${'★'.repeat(r[1] || 0)}</span> <b>${esc(r[3] || 'Anonyme')}</b> · ${fdate(r[0], false).replace(/^le /, '')}${c.nomP !== 'Google' ? ' · ' + (c.nomP === 'Avis vérifiés' ? 'Avis Vérifiés' : c.nomP) : ''}</span>${t ? `<span class="cavt">« ${esc(t)} »</span>` : '<span class="cavt sub">Note sans commentaire.</span>'}</span>`;
 }
@@ -3415,11 +3430,11 @@ function vCalls() {
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
   const flt = { todo: (x) => callKind(x) === 'todo', rel: (x) => RQS.has(x.r), review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
   const platOn = CALLS.plat && (CALLS.f === 'done' || CALLS.f === 'all'); // filtre par plateforme d'avis
-  const nPlat = { Google: 0, 'Avis vérifiés': 0, Trustpilot: 0 }; rows.forEach((x) => { if (stars(x.com) !== null) { const p = platFiche(x, LIENS); if (p in nPlat) nPlat[p]++; } });
+  const nPlat = { Google: 0, 'Avis vérifiés': 0, Trustpilot: 0 }; rows.forEach((x) => { if (stars(x.com) !== null) { platsFiche(x, LIENS).forEach((p) => { if (p in nPlat) nPlat[p]++; }); } });
   const platBar = CALLS.f === 'done' || CALLS.f === 'all' ? `<div class="pfil" role="group" aria-label="Filtrer par plateforme"><button type="button" class="${!CALLS.plat ? 'on' : ''}" data-cplat="">Toutes <small>${n.done}</small></button>${[['Google', 'Google'], ['Avis vérifiés', 'Avis Vérifiés'], ['Trustpilot', 'Trustpilot']].map(([k, l]) => `<button type="button" class="${CALLS.plat === k ? 'on' : ''}" data-cplat="${k}" aria-pressed="${CALLS.plat === k}">${platLogo(k)}${l} <small>${nPlat[k]}</small></button>`).join('')}</div>` : '';
   const MQ = !A && !q ? marieAVoir().filter((m) => rows.some((y) => y.r === m.r)).reverse() : [], MQS = new Set(MQ.map((m) => m.r)); // fiches modifiées par Marie : affichées en haut tant que tu ne les as pas vues
   const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r))
-    .filter((x) => !platOn || (stars(x.com) !== null && platFiche(x, LIENS) === CALLS.plat));
+    .filter((x) => !platOn || (stars(x.com) !== null && platsFiche(x, LIENS).includes(CALLS.plat)));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
   const choix = (k, d) => { const vals = (k === 'contact' && CALLS.opt.contact && CALLS.opt.contact.length ? CALLS.opt.contact : Object.keys(LIBC[k])); return `<div class="chs">${vals.map((o) => { const m = (LIBC[k] && LIBC[k][up(o)]) || [o, '', 'mid'], on = up(d[k]) === up(o); return `<button type="button" class="cho${on ? ' on ' + m[2] : ''}" aria-pressed="${on}" data-set="${k}" data-v="${esc(o)}">${m[1] ? `<span class="ic" aria-hidden="true">${m[1]}</span>` : ''}${esc(m[0])}</button>`; }).join('')}</div>`; };
