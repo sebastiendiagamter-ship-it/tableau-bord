@@ -741,7 +741,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v264'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v265'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2382,7 +2382,7 @@ function bindSauts(v) {
 const prBouton = () => `<a class="btn2" href="${esc(prFavori())}" onclick="event.preventDefault();alert('Fais glisser ce bouton dans ta barre de favoris (sur l’ordinateur), puis clique dessus depuis DiagPilot.')" style="align-self:flex-start;padding:0 16px;display:inline-flex;align-items:center;text-decoration:none">🤝 DiagPilot → Tableau de bord</a>`;
 // ---- Réseau : classement des rookies (cabinets de moins de 2 ans, DiagPilot › Facturation) et devis → commandes (DiagPilot › Devis/Commande) ----
 const RK = { v: 'm' };
-const RK_EXCLUS = ['GENEST', 'DUVEAU', 'GRUSELLE']; // cabinets à 2 diagnostiqueurs : retirés du classement (demande de Sébastien, 12/12/2026)
+const RK_EXCLUS = ['GENEST', 'DUVEAU', 'GRUSELLE', 'BOUCHOUX', 'LECOCQ']; // retirés du classement (demande de Sébastien, 12/12/2026) : 2 diagnostiqueurs (Genest, Duveau, Gruselle) ou cabinet fermé (Bouchoux, Lecocq)
 const rkExclu = (n) => RK_EXCLUS.some((k) => String(n || '').toUpperCase().includes(k));
 const moi = (n) => /MALATIER/i.test(n || '');
 function rkCarte() {
@@ -2396,7 +2396,7 @@ function rkCarte() {
       <div class="seg" role="tablist"><button role="tab" aria-selected="${RK.v === 'm'}" class="${RK.v === 'm' ? 'on' : ''}" data-rkv="m">${mN(R.mois)}</button><button role="tab" aria-selected="${RK.v === 'c'}" class="${RK.v === 'c' ? 'on' : ''}" data-rkv="c">Cumul depuis janvier</button></div>
       ${me ? `<div class="rkme"><span class="rkn">${iMoi + 1}<sup>${iMoi ? 'e' : 'er'}</sup></span><div><b>Toi : ${eur(me[1], 0)} HT</b><span class="sub">${iMoi + 1}${iMoi ? 'e' : 'er'} des ${L.length} rookies · ${me[2]}${me[2] > 1 ? 'e' : 'er'} du réseau sur ${N}${iMoi > 0 ? ' · ' + eur(L[iMoi - 1][1] - me[1], 0) + ' derrière ' + esc(L[iMoi - 1][0].split(' ').slice(0, 2).join(' ')) : ''}</span></div></div>` : ''}
       <div class="rkl">${L.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
-      <span class="sub" style="font-size:11.5px">Cabinets à 2 diagnostiqueurs retirés : Quentin GENEST, Kévin DUVEAU, Yoann GRUSELLE / Pascal BERINGER. CA HT facturé, ${RK.v === 'm' ? mN(R.mois).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation (15 jours de décalage), relevé ${lu}.</span></section>`;
+      <span class="sub" style="font-size:11.5px">Retirés : cabinets à 2 diagnostiqueurs (Quentin GENEST, Kévin DUVEAU, Yoann GRUSELLE / Pascal BERINGER) et cabinets fermés (Arnaud BOUCHOUX, Guillaume LECOCQ). CA HT facturé, ${RK.v === 'm' ? mN(R.mois).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation (15 jours de décalage), relevé ${lu}.</span></section>`;
   }
   if (X && X.l && X.l.length) {
     const L = X.l, y = String(nowParts().y), der = L[L.length - 1], an = L.filter((x) => x[0].startsWith(y)), sm = (a, k) => a.reduce((t, x) => t + (+x[k] || 0), 0), mo = (a, k) => { const v = a.filter((x) => x[1] > 0); return v.length ? sm(v, k) / v.length : 0; };
