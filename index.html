@@ -745,7 +745,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v272'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v273'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2423,13 +2423,15 @@ function rkCarte() {
           <span class="sub" style="font-size:11.5px">Attention : ce taux ne concerne que les ventes en ligne (commandes passées sur le site Diagamter), pas tous tes devis (voir au-dessus). C’est le seul taux de transformation que DiagPilot compare au réseau (face aux 10 meilleurs cabinets). Avec quelques ventes par mois, un mois à 100 % ne veut dire que « toutes les ventes en ligne commencées ont abouti ».</span></div>`; })()}
       <span class="sub" style="font-size:11.5px">Tes devis et commandes (montants HT), taux de transformation et d’annulation, délai moyen entre devis et commande · source DiagPilot › Devis/Commande, relevé ${lu}. Le délai et la transformation des devis ne sont pas publiés pour les autres cabinets.</span></section>`;
     if (X.pv && X.pv.n && X.pv.n.length) {
-      const nl = X.l.length, iM = X.l.indexOf(der) >= 0 ? X.l.indexOf(der) : nl - 1, dm = X.l[iM][0], S = X.pv.n.map((n, i) => { const v = X.pv.v[i] || []; const d = ((X.pd || []).find((x) => x[0] === n) || [0, 0])[1], c = ((X.pc || []).find((x) => x[0] === n) || [0, 0])[1]; return { n, m: v[iM] || 0, t: v.reduce((a, b) => a + (+b || 0), 0), d, c }; }).filter((x) => x.t || x.d || x.c).sort((a, b) => b.t - a.t);
+      const nl = X.l.length, iM = X.l.indexOf(der) >= 0 ? X.l.indexOf(der) : nl - 1, dm = X.l[iM][0], S = X.pv.n.map((n, i) => { const v = X.pv.v[i] || []; const d = ((X.pd || []).find((x) => x[0] === n) || [0, 0])[1], c = ((X.pc || []).find((x) => x[0] === n) || [0, 0])[1]; return { n, m: v[iM] || 0, t: v.reduce((a, b) => a + (+b || 0), 0), d, c }; }).filter((x) => x.t || x.d || x.c).sort((a, b) => b.m - a.m || b.t - a.t);
       const T = S.reduce((a, x) => a + x.t, 0) || 1, TM = S.reduce((a, x) => a + x.m, 0) || 1, mx = Math.max(...S.map((x) => x.t)) || 1, PC = ['var(--or)', '#5B8DEF', '#2FA37A', '#E0B100', '#9B6BD3', '#E2600C', '#3BB3C3', '#C45A8A', '#8A8F98'];
+      const nav2 = `<div class="rkmn"><button type="button" class="nav-btn" data-rkm="${iM - 1}" ${iM <= 0 ? 'disabled' : ''} aria-label="Mois précédent">‹</button><b>${mN(dm)} · ${plur(S.reduce((a, x) => a + x.m, 0), 'appel')}</b><button type="button" class="nav-btn" data-rkm="${iM + 1}" ${iM >= nl - 1 ? 'disabled' : ''} aria-label="Mois suivant">›</button></div>`;
       h += `<section class="card" style="gap:10px"><b>📞 Provenance des appels</b>
-        <div class="pvbar" role="img" aria-label="Répartition des appels sur 12 mois">${S.map((x, i) => `<div style="width:${(x.t / T * 100).toFixed(1)}%;background:${PC[i % PC.length]}" title="${esc(x.n)} : ${Math.round(x.t / T * 100)} %"></div>`).join('')}</div>
-        <div class="pvt" role="table"><div class="pvr dch" role="row"><span>Source</span><span>${MCOURT[+dm.slice(5, 7) - 1]}</span><span>12 mois</span><span>Devis</span><span>Commandes</span></div>
+        ${nav2}
+        <div class="pvbar" role="img" aria-label="Répartition des appels de ${mN(dm)}">${S.filter((x) => x.m).map((x) => `<div style="width:${(x.m / TM * 100).toFixed(1)}%;background:${PC[S.indexOf(x) % PC.length]}" title="${esc(x.n)} : ${Math.round(x.m / TM * 100)} %"></div>`).join('')}</div>
+        <div class="pvt" role="table"><div class="pvr dch" role="row"><span>Source</span><span>${MCOURT[+dm.slice(5, 7) - 1]}</span><span>12 mois</span><span>Devis 12 m.</span><span>Cdes 12 m.</span></div>
         ${S.map((x, i) => `<div class="pvr" role="row"><span><i class="pvd" style="background:${PC[i % PC.length]}"></i>${esc(x.n)}</span><span>${x.m || '·'}${x.m ? `<small> ${Math.round(x.m / TM * 100)} %</small>` : ''}</span><span><b>${x.t}</b><small> ${Math.round(x.t / T * 100)} %</small></span><span>${x.d || '·'}</span><span>${x.c || '·'}</span></div>`).join('')}</div>
-        <span class="sub" style="font-size:11.5px">Nombre d’appels par source (DiagPilot › Devis/Commande) : mois choisi en haut et 12 derniers mois, avec la répartition des devis et des commandes sur la même période. Les prescripteurs commandent souvent sans devis, d’où plus de commandes que de devis.</span></section>`;
+        <span class="sub" style="font-size:11.5px">Nombre d’appels par source (DiagPilot › Devis/Commande) : mois choisi (flèches ‹ ›, la barre de couleurs suit ce mois) et 12 derniers mois, avec la répartition des devis et des commandes sur la même période. Les prescripteurs commandent souvent sans devis, d’où plus de commandes que de devis.</span></section>`;
     }
   } else h += `<section class="card"><b>📋 Devis → commandes</b><span class="sub">Taux de transformation, délai et montants transformés : ils arrivent avec le prochain relevé DiagPilot (chaque lundi matin).</span></section>`;
   return h;
