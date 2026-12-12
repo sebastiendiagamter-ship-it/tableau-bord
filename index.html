@@ -746,7 +746,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v274'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v275'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2391,7 +2391,7 @@ const RK = { v: 'm' };
 const RK_EXCLUS = ['GENEST', 'DUVEAU', 'GRUSELLE', 'BOUCHOUX', 'LECOCQ']; // retirés du classement (demande de Sébastien, 12/12/2026) : 2 diagnostiqueurs (Genest, Duveau, Gruselle) ou cabinet fermé (Bouchoux, Lecocq)
 // mois d'ouverture des cabinets rookies : 1re facturation régulière dans DiagPilot (relevé le 12/12/2026) ; Sébastien : 1er septembre 2025
 const RK_OUV = { NOUAR: '2025-07', MALATIER: '2025-09', DEGLETAGNE: '2025-08', LINON: '2025-12', HUGUET: '2026-02', LOUP: '2026-03', 'CHIAPPE': '2026-04', GONZALEZ: '2026-04', GUERET: '2026-06', LECOCQ: '2025-06', BOUCHOUX: '2025-07', GENEST: '2025-06', DUVEAU: '2025-01', GRUSELLE: '2026-01' };
-const rkOuv = (n) => { const k = Object.keys(RK_OUV).find((c) => String(n || '').toUpperCase().includes(c)); if (!k) return ''; const o = RK_OUV[k], p = nowParts(), m = (p.y - +o.slice(0, 4)) * 12 + p.m - +o.slice(5, 7); return `ouvert en ${MCOURT[+o.slice(5, 7) - 1]} ${o.slice(0, 4)} · ${m < 12 ? plur(m, 'mois') : Math.floor(m / 12) + ' an' + (m >= 24 ? 's' : '') + (m % 12 ? ' ' + (m % 12) + ' mois' : '')}`; };
+const rkOuv = (n) => { const k = Object.keys(RK_OUV).find((c) => String(n || '').toUpperCase().includes(c)); if (!k) return ''; const o = RK_OUV[k], p = nowParts(), m = (p.y - +o.slice(0, 4)) * 12 + p.m - +o.slice(5, 7); return `ouvert en ${MCOURT[+o.slice(5, 7) - 1]} ${o.slice(0, 4)} · ${m < 12 ? m + ' mois' : Math.floor(m / 12) + ' an' + (m >= 24 ? 's' : '') + (m % 12 ? ' ' + (m % 12) + ' mois' : '')}`; };
 const rkExclu = (n) => RK_EXCLUS.some((k) => String(n || '').toUpperCase().includes(k));
 const moi = (n) => /MALATIER/i.test(n || '');
 function rkCarte() {
