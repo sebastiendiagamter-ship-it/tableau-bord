@@ -326,7 +326,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .rkcmp{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--mut) 18%,transparent)}.rkcr{display:grid;grid-template-columns:minmax(0,1.3fr) 1.5fr auto;gap:10px;align-items:center;font-size:13.5px}.rkcr b{font-variant-numeric:tabular-nums;text-align:right;min-width:72px}.rkcr.me span,.rkcr.me b{color:var(--ord);font-weight:800}.rkcr.me .rkbar>div{background:var(--or)}
 .dcnet{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--mut) 18%,transparent)}.dcg2 .me b{color:var(--ord)}.dcr3{grid-template-columns:1fr 1fr 1.2fr 1fr}
 .pvbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}.pvbar>div{height:100%}.pvt{display:flex;flex-direction:column}.pvr{display:grid;grid-template-columns:1.6fr .8fr 1fr .8fr 1fr;gap:6px;font-size:13px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent);font-variant-numeric:tabular-nums;align-items:center}.pvr span:not(:first-child){text-align:right}.pvr small{color:var(--mut);font-size:10.5px}.pvd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.rkmn{display:flex;align-items:center;justify-content:space-between;gap:10px}.rkmn b{font-size:16px}.rkmn .nav-btn{width:38px;height:38px}
+.rkmn{display:flex;align-items:center;justify-content:space-between;gap:10px}.rkmn b{font-size:16px}.rkmn .nav-btn{width:38px;height:38px;font-size:20px;font-weight:700;background:color-mix(in srgb,var(--or) 14%,var(--card));color:var(--ord)}.rkmn .nav-btn:disabled{opacity:.35;cursor:default}
 .rkme{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--or) 10%,var(--card))}.rkme>div{display:flex;flex-direction:column}.rkn{font-size:30px;font-weight:800;color:var(--ord);line-height:1}.rkn sup{font-size:14px}
 .rkl{display:flex;flex-direction:column}.rkr{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent)}.rkr:last-child{border-bottom:none}.rkr.me{background:color-mix(in srgb,var(--or) 9%,transparent);border-radius:10px}.rkr.zero{opacity:.55}
 .rki{width:22px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}.rkr.me .rki{color:var(--ord)}.rkb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.rkt{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkbar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}.rkbar>div{height:100%;background:color-mix(in srgb,var(--or) 55%,var(--track))}.rkr.me .rkbar>div{background:var(--or)}
@@ -745,7 +745,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v271'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v272'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
