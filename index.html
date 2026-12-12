@@ -741,7 +741,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v262'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v263'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2393,7 +2393,7 @@ function rkCarte() {
     h += `<section class="card rkc" style="gap:8px"><div class="row"><b>🏁 Rookies du réseau <span class="sub" style="font-weight:400">· moins de 2 ans</span></b></div>
       <div class="seg" role="tablist"><button role="tab" aria-selected="${RK.v === 'm'}" class="${RK.v === 'm' ? 'on' : ''}" data-rkv="m">${mN(R.mois)}</button><button role="tab" aria-selected="${RK.v === 'c'}" class="${RK.v === 'c' ? 'on' : ''}" data-rkv="c">Cumul depuis janvier</button></div>
       ${me ? `<div class="rkme"><span class="rkn">${iMoi + 1}<sup>${iMoi ? 'e' : 'er'}</sup></span><div><b>Toi : ${eur(me[1], 0)} HT</b><span class="sub">${iMoi + 1}${iMoi ? 'e' : 'er'} des ${L.length} rookies · ${me[2]}${me[2] > 1 ? 'e' : 'er'} du réseau sur ${N}${iMoi > 0 ? ' · ' + eur(L[iMoi - 1][1] - me[1], 0) + ' derrière ' + esc(L[iMoi - 1][0].split(' ').slice(0, 2).join(' ')) : ''}</span></div></div>` : ''}
-      <div class="rkl">${L.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>#${x[2] || '–'} réseau</small></span></div>`).join('')}</div>
+      <div class="rkl">${L.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
       <span class="sub" style="font-size:11.5px">CA HT facturé, ${RK.v === 'm' ? mN(R.mois).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation (15 jours de décalage), relevé ${lu}.</span></section>`;
   }
   if (X && X.l && X.l.length) {
