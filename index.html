@@ -746,7 +746,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v281'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v282'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2418,9 +2418,6 @@ function rkRegion(R, mN, lu) {
     ${rkSeg(R)}${rkNav(R, mN)}
     ${me ? `<div class="rkme"><span class="rkn">${iMoi + 1}<sup>${iMoi ? 'e' : 'er'}</sup></span><div><b>Toi : ${eur(me[1], 0)} HT</b><span class="sub">${iMoi + 1}${iMoi ? 'e' : 'er'} des ${G.length} cabinets de la région${moy ? ' · ' + Math.round(me[1] / moy * 100) + ' % de la moyenne régionale' : ''}</span></div></div>` : ''}
     <div class="rkl">${G.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
-    <div class="rkcmp"><b style="font-size:15px">📊 Toi face à la région</b>
-      ${rows.map(([l, v, m]) => `<div class="rkcr${m ? ' me' : ''}"><span>${l}</span><div class="rkbar"><div style="width:${Math.max(0, (v || 0) / mx * 100).toFixed(1)}%"></div></div><b>${eur(v || 0, 0)}</b></div>`).join('')}
-      ${me && moy ? `<span class="sub">${me[1] >= moy ? `Tu es <b>${eur(me[1] - moy, 0)}</b> au-dessus de la moyenne régionale.` : `Il te manque <b>${eur(moy - me[1], 0)}</b> pour atteindre la moyenne régionale.`}</span>` : ''}</div>
     <span class="sub" style="font-size:11.5px">Région Aquitaine telle que DiagPilot la découpe (Gironde, Landes, Pays basque…), rookies compris. Retirés : Grégory NOËL, les 2 cabinets FILHET (Saint-Jean-de-Luz et Capbreton) et Franck PERSE. CA HT facturé, ${RK.v === 'm' ? mN(SE.k).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation, relevé ${lu}.</span></section>`;
 }
 function rkCarte() {
