@@ -746,7 +746,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v280'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v281'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2434,12 +2434,6 @@ function rkCarte() {
       ${rkSeg(R)}${rkNav(R, mN)}
       ${me ? `<div class="rkme"><span class="rkn">${iMoi + 1}<sup>${iMoi ? 'e' : 'er'}</sup></span><div><b>Toi : ${eur(me[1], 0)} HT</b><span class="sub">${iMoi + 1}${iMoi ? 'e' : 'er'} des ${L.length} rookies · ${me[2]}${me[2] > 1 ? 'e' : 'er'} du réseau sur ${N}${iMoi > 0 ? ' · ' + eur(L[iMoi - 1][1] - me[1], 0) + ' derrière ' + esc(L[iMoi - 1][0].split(' ').slice(0, 2).join(' ')) : ''}</span></div></div>` : ''}
       <div class="rkl">${L.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}${rkOuv(x[0]) || rkMoy(R, x[0]) ? `<small class="rko">${[rkOuv(x[0]), rkMoy(R, x[0]) ? 'moyenne <b>' + rkMoy(R, x[0]) + '</b>' : ''].filter(Boolean).map((t) => `<span>${t}</span>`).join('<i> · </i>')}</small>` : ''}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
-      ${(() => { const S = SE.s; if (!S || !S.n) return ''; const lr = L.filter((x) => x[1] > 0), mr = lr.length ? lr.reduce((t, x) => t + x[1], 0) / lr.length : 0;
-        const rows = [['Toi', S.moi, 1], ['Moyenne des rookies', mr], ['Médiane du réseau', S.med], ['Moyenne du réseau', S.moy], ['Top 25 % du réseau', S.p75], ['Top 10 % du réseau', S.p90]], mx = Math.max(...rows.map((r) => r[1] || 0)) || 1;
-        const dessus = S.rang && S.n ? Math.round((1 - S.rang / S.n) * 100) : null;
-        return `<div class="rkcmp"><b style="font-size:15px">📊 Toi face au réseau</b>
-          ${rows.map(([l, v, me]) => `<div class="rkcr${me ? ' me' : ''}"><span>${l}</span><div class="rkbar"><div style="width:${Math.max(0, (v || 0) / mx * 100).toFixed(1)}%"></div></div><b>${eur(v || 0, 0)}</b></div>`).join('')}
-          <span class="sub">${S.med ? `Tu fais <b>${Math.round((S.moi || 0) / S.med * 100)} %</b> de la médiane du réseau` : ''}${dessus !== null ? ` · tu es devant <b>${dessus} %</b> des ${S.n} cabinets` : ''}.</span></div>`; })()}
       <span class="sub" style="font-size:11.5px">Date d’ouverture : 1re facturation régulière dans DiagPilot. Moyenne par mois : CA depuis janvier ÷ mois d’activité jusqu’à fin ${mN(R.mois).toLowerCase()} (depuis l’ouverture pour ceux ouverts en cours d’année). Retirés : cabinets à 2 diagnostiqueurs (Quentin GENEST, Kévin DUVEAU, Yoann GRUSELLE / Pascal BERINGER) et cabinets fermés (Arnaud BOUCHOUX, Guillaume LECOCQ). CA HT facturé, ${RK.v === 'm' ? mN(SE.k).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation (15 jours de décalage), relevé ${lu}.</span></section>`;
     h += rkRegion(R, mN, lu);
   }
