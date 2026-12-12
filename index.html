@@ -746,7 +746,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v282'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v283'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2418,7 +2418,7 @@ function rkRegion(R, mN, lu) {
     ${rkSeg(R)}${rkNav(R, mN)}
     ${me ? `<div class="rkme"><span class="rkn">${iMoi + 1}<sup>${iMoi ? 'e' : 'er'}</sup></span><div><b>Toi : ${eur(me[1], 0)} HT</b><span class="sub">${iMoi + 1}${iMoi ? 'e' : 'er'} des ${G.length} cabinets de la région${moy ? ' · ' + Math.round(me[1] / moy * 100) + ' % de la moyenne régionale' : ''}</span></div></div>` : ''}
     <div class="rkl">${G.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
-    <span class="sub" style="font-size:11.5px">Région Aquitaine telle que DiagPilot la découpe (Gironde, Landes, Pays basque…), rookies compris. Retirés : Grégory NOËL, les 2 cabinets FILHET (Saint-Jean-de-Luz et Capbreton) et Franck PERSE. CA HT facturé, ${RK.v === 'm' ? mN(SE.k).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation, relevé ${lu}.</span></section>`;
+    </section>`;
 }
 function rkCarte() {
   const P = SEO.prescr; if (!P) { if (SEO.state !== 'err') loadSeo(); return '<section class="card"><span class="sub">Lecture des données DiagPilot…</span></section>'; }
@@ -2431,7 +2431,7 @@ function rkCarte() {
       ${rkSeg(R)}${rkNav(R, mN)}
       ${me ? `<div class="rkme"><span class="rkn">${iMoi + 1}<sup>${iMoi ? 'e' : 'er'}</sup></span><div><b>Toi : ${eur(me[1], 0)} HT</b><span class="sub">${iMoi + 1}${iMoi ? 'e' : 'er'} des ${L.length} rookies · ${me[2]}${me[2] > 1 ? 'e' : 'er'} du réseau sur ${N}${iMoi > 0 ? ' · ' + eur(L[iMoi - 1][1] - me[1], 0) + ' derrière ' + esc(L[iMoi - 1][0].split(' ').slice(0, 2).join(' ')) : ''}</span></div></div>` : ''}
       <div class="rkl">${L.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}${rkOuv(x[0]) || rkMoy(R, x[0]) ? `<small class="rko">${[rkOuv(x[0]), rkMoy(R, x[0]) ? 'moyenne <b>' + rkMoy(R, x[0]) + '</b>' : ''].filter(Boolean).map((t) => `<span>${t}</span>`).join('<i> · </i>')}</small>` : ''}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
-      <span class="sub" style="font-size:11.5px">Date d’ouverture : 1re facturation régulière dans DiagPilot. Moyenne par mois : CA depuis janvier ÷ mois d’activité jusqu’à fin ${mN(R.mois).toLowerCase()} (depuis l’ouverture pour ceux ouverts en cours d’année). Retirés : cabinets à 2 diagnostiqueurs (Quentin GENEST, Kévin DUVEAU, Yoann GRUSELLE / Pascal BERINGER) et cabinets fermés (Arnaud BOUCHOUX, Guillaume LECOCQ). CA HT facturé, ${RK.v === 'm' ? mN(SE.k).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation (15 jours de décalage), relevé ${lu}.</span></section>`;
+      </section>`;
     h += rkRegion(R, mN, lu);
   }
   if (X && X.l && X.l.length) {
@@ -2445,8 +2445,8 @@ function rkCarte() {
         const cmp = (t, x) => { const d = x[6] != null ? x[5] - x[6] : null; return `<div class="dck"><span class="lab">${t}</span><div class="dcg dcg2"><div class="me"><b>${fnum(x[5], 1)} %</b><small>toi · ${eur(x[1], 0)} HT en ligne</small></div><div><b>${x[6] != null ? fnum(x[6], 1) + ' %' : '—'}</b><small>10 meilleurs du réseau</small></div>${d !== null ? `<div><b style="color:${d >= 0 ? 'var(--ok)' : 'var(--bad)'}">${d > 0 ? '+' : ''}${fnum(d, 1)} pt</b><small>écart</small></div>` : ''}</div></div>`; };
         return `<div class="dcnet"><b style="font-size:15px">🌐 Vente en ligne : transformation face au réseau</b>
           ${last ? (last[5] > 0 || last[6] > 0 ? cmp(mN(last[0]), last) : `<span class="sub">${mN(der[0])} : aucune vente en ligne.</span>`) : ''}${an && an[5] != null ? cmp('12 derniers mois (depuis ' + MCOURT[+an[0].slice(5, 7) - 1] + ' ' + an[0].slice(0, 4) + ')', an) : ''}
-          <span class="sub" style="font-size:11.5px">Attention : ce taux ne concerne que les ventes en ligne (commandes passées sur le site Diagamter), pas tous tes devis (voir au-dessus). C’est le seul taux de transformation que DiagPilot compare au réseau (face aux 10 meilleurs cabinets). Avec quelques ventes par mois, un mois à 100 % ne veut dire que « toutes les ventes en ligne commencées ont abouti ».</span></div>`; })()}
-      <span class="sub" style="font-size:11.5px">Tes devis et commandes (montants HT), taux de transformation et d’annulation, délai moyen entre devis et commande · source DiagPilot › Devis/Commande, relevé ${lu}. Le délai et la transformation des devis ne sont pas publiés pour les autres cabinets.</span></section>`;
+          </div>`; })()}
+      </section>`;
     if (X.pv && X.pv.n && X.pv.n.length) {
       const nl = X.l.length, iM = X.l.indexOf(der) >= 0 ? X.l.indexOf(der) : nl - 1, dm = X.l[iM][0], S = X.pv.n.map((n, i) => { const v = X.pv.v[i] || []; const d = ((X.pd || []).find((x) => x[0] === n) || [0, 0])[1], c = ((X.pc || []).find((x) => x[0] === n) || [0, 0])[1]; return { n, m: v[iM] || 0, t: v.reduce((a, b) => a + (+b || 0), 0), d, c }; }).filter((x) => x.t || x.d || x.c).sort((a, b) => b.m - a.m || b.t - a.t);
       const T = S.reduce((a, x) => a + x.t, 0) || 1, TM = S.reduce((a, x) => a + x.m, 0) || 1, mx = Math.max(...S.map((x) => x.t)) || 1, PC = ['var(--or)', '#5B8DEF', '#2FA37A', '#E0B100', '#9B6BD3', '#E2600C', '#3BB3C3', '#C45A8A', '#8A8F98'];
@@ -2456,7 +2456,7 @@ function rkCarte() {
         <div class="pvbar" role="img" aria-label="Répartition des appels de ${mN(dm)}">${S.filter((x) => x.m).map((x) => `<div style="width:${(x.m / TM * 100).toFixed(1)}%;background:${PC[S.indexOf(x) % PC.length]}" title="${esc(x.n)} : ${Math.round(x.m / TM * 100)} %"></div>`).join('')}</div>
         <div class="pvt" role="table"><div class="pvr dch" role="row"><span>Source</span><span>${MCOURT[+dm.slice(5, 7) - 1]}</span><span>12 mois</span><span>Devis 12 m.</span><span>Cdes 12 m.</span></div>
         ${S.map((x, i) => `<div class="pvr" role="row"><span><i class="pvd" style="background:${PC[i % PC.length]}"></i>${esc(x.n)}</span><span>${x.m || '·'}${x.m ? `<small> ${Math.round(x.m / TM * 100)} %</small>` : ''}</span><span><b>${x.t}</b><small> ${Math.round(x.t / T * 100)} %</small></span><span>${x.d || '·'}</span><span>${x.c || '·'}</span></div>`).join('')}</div>
-        <span class="sub" style="font-size:11.5px">Nombre d’appels par source (DiagPilot › Devis/Commande) : mois choisi (flèches ‹ ›, la barre de couleurs suit ce mois) et 12 derniers mois, avec la répartition des devis et des commandes sur la même période. Les prescripteurs commandent souvent sans devis, d’où plus de commandes que de devis.</span></section>`;
+        </section>`;
     }
   } else h += `<section class="card"><b>📋 Devis → commandes</b><span class="sub">Taux de transformation, délai et montants transformés : ils arrivent avec le prochain relevé DiagPilot (chaque lundi matin).</span></section>`;
   return h;
