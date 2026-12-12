@@ -746,7 +746,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v278'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v279'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2403,10 +2403,13 @@ const rkSeg = (R) => `<div class="seg" role="tablist"><button role="tab" aria-se
 const rkExclu = (n) => RK_EXCLUS.some((k) => String(n || '').toUpperCase().includes(k));
 const moi = (n) => /MALATIER/i.test(n || '');
 // 📍 Toi face aux cabinets de la région (Aquitaine, au sens DiagPilot)
+// cabinets retirés de la comparaison régionale (à la demande de Sébastien, 12/12/2026)
+const RG_EXCLUS = ['NOËL', 'NOEL', 'FILHET', 'PERSE'];
+const rgExclu = (n) => RG_EXCLUS.some((c) => String(n || '').toUpperCase().includes(c));
 function rkRegion(R, mN, lu) {
-  const SE = rkSel(R), G = (SE.g || []).slice().sort((a, b) => b[1] - a[1]);
+  const SE = rkSel(R), G = (SE.g || []).filter((x) => !rgExclu(x[0])).sort((a, b) => b[1] - a[1]);
   if (!R.gC) return `<section class="card"><b>📍 Toi face à la région</b><span class="sub">La comparaison avec les cabinets d’Aquitaine arrive avec le prochain relevé DiagPilot (lundi matin), ou tout de suite avec le favori « Apporteurs ».</span></section>`;
-  const nb = (R.gC || []).length, iMoi = G.findIndex((x) => moi(x[0])), me = G[iMoi], act = G.filter((x) => x[1] > 0), max = G.length ? G[0][1] || 1 : 1;
+  const nb = (R.gC || []).filter((x) => !rgExclu(x[0])).length, iMoi = G.findIndex((x) => moi(x[0])), me = G[iMoi], act = G.filter((x) => x[1] > 0), max = G.length ? G[0][1] || 1 : 1;
   const sm = act.reduce((t, x) => t + x[1], 0), moy = act.length ? sm / act.length : 0, V = act.map((x) => x[1]).sort((a, b) => a - b), med = V.length ? (V.length % 2 ? V[(V.length - 1) / 2] : (V[V.length / 2 - 1] + V[V.length / 2]) / 2) : 0;
   const rows = [['Toi', me ? me[1] : 0, 1], ['Moyenne de la région', moy], ['Médiane de la région', med], ['1er de la région', G.length ? G[0][1] : 0]], mx = Math.max(...rows.map((r) => r[1] || 0)) || 1;
   return `<section class="card rkc" style="gap:8px"><div class="row"><b>📍 Toi face à la région <span class="sub" style="font-weight:400">· Aquitaine, ${nb} cabinets</span></b></div>
@@ -2416,7 +2419,7 @@ function rkRegion(R, mN, lu) {
     <div class="rkcmp"><b style="font-size:15px">📊 Toi face à la région</b>
       ${rows.map(([l, v, m]) => `<div class="rkcr${m ? ' me' : ''}"><span>${l}</span><div class="rkbar"><div style="width:${Math.max(0, (v || 0) / mx * 100).toFixed(1)}%"></div></div><b>${eur(v || 0, 0)}</b></div>`).join('')}
       ${me && moy ? `<span class="sub">${me[1] >= moy ? `Tu es <b>${eur(me[1] - moy, 0)}</b> au-dessus de la moyenne régionale.` : `Il te manque <b>${eur(moy - me[1], 0)}</b> pour atteindre la moyenne régionale.`}</span>` : ''}</div>
-    <span class="sub" style="font-size:11.5px">Région Aquitaine telle que DiagPilot la découpe (Gironde, Landes, Pays basque…), tous cabinets confondus, rookies compris. CA HT facturé, ${RK.v === 'm' ? mN(SE.k).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation, relevé ${lu}.</span></section>`;
+    <span class="sub" style="font-size:11.5px">Région Aquitaine telle que DiagPilot la découpe (Gironde, Landes, Pays basque…), rookies compris. Retirés : Grégory NOËL, les 2 cabinets FILHET (Saint-Jean-de-Luz et Capbreton) et Franck PERSE. CA HT facturé, ${RK.v === 'm' ? mN(SE.k).toLowerCase() : 'du 1er janvier au ' + fdate(R.fin, false).replace(/^le /, '')} · source DiagPilot › Facturation, relevé ${lu}.</span></section>`;
 }
 function rkCarte() {
   const P = SEO.prescr; if (!P) { if (SEO.state !== 'err') loadSeo(); return '<section class="card"><span class="sub">Lecture des données DiagPilot…</span></section>'; }
