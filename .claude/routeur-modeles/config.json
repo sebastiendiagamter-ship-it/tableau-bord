@@ -1,0 +1,23 @@
+{
+  "projet": {
+    "nom": "Tableau de bord Diagamter Bordeaux Nord",
+    "description": "Appli web installable sur iPhone (PWA) qui suit le chiffre d'affaires et l'activité de l'agence : CA, avis Google et Trustpilot, appels, apporteurs d'affaires. Données chiffrées dans vault.json, alimentées par un script Google lié à Google Agenda ; widgets iPhone via Scriptable ; page performance du site.",
+    "stack": ["HTML/CSS/JavaScript sans framework (index.html monofichier ~500 Ko)", "PWA : service worker sw.js + manifest", "GitHub Pages (dépôt public)", "chiffrement côté navigateur WebCrypto AES-GCM + PBKDF2", "script Google (Apps Script) appelé via callUrl", "notifications push", "widget Scriptable (widget.js)"],
+    "contraintes": [
+      "Dépôt public : aucun secret, clé ou donnée client en clair, jamais",
+      "index.html très volumineux : modifications ciblées, recherches confiées à l'explorateur",
+      "À chaque mise en ligne, incrémenter la version du cache dans sw.js (tb-vNNN)",
+      "Doit fonctionner dans Safari iOS en mode application",
+      "Livrer vite, sans vérifications superflues entre deux modifications"
+    ],
+    "criticite": "normale",
+    "cheminsCritiques": ["vault.json", "vault-a.json", "sw.js", "widget.js"],
+    "motsClesCritiques": ["chiffrement", "dechiffr", "vault", "mot de passe", "pbkdf2", "aes-gcm", "apps script", "script google", "notification push", "callurl"]
+  },
+  "categoriesSupplementaires": [
+    {
+      "id": "habillage", "libelle": "Habillage visuel ou texte de l'interface", "palier": "T2", "agent": "developpeur", "modifieCode": true,
+      "motifs": ["\\bcouleur", "\\bpastille", "\\bicone", "\\btheme\\b", "\\bnoel\\b", "\\bdecor", "\\banimation", "\\blibelle", "\\bpolice\\b", "\\bmise en page\\b"]
+    }
+  ]
+}
