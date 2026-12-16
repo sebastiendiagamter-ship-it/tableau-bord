@@ -523,7 +523,7 @@ main[data-swipe=home]>section.card:not(.hero):not(.meteo):not(.hdl){border-top:4
 .hleg{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--mut)}
 .hlb{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;padding:3px 0;color:var(--mut)}.hlb b,.hll b{color:var(--ink);font-weight:700}.hlb.on b{color:var(--ord)}.hlb .sub{font-size:12px}
 .hleg .sw{display:inline-block;width:11px;height:11px;border-radius:3px;align-self:center}.hleg .sw.re{background:var(--or)}.hleg .sw.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 3px,color-mix(in srgb,var(--or) 22%,transparent) 3px 6px)}.hleg .sw.la{width:3px;height:13px;background:var(--ink);border-radius:2px}.hll{display:inline-flex;align-items:baseline;gap:5px}
-.evb{cursor:pointer}.evb.sel{stroke:var(--ink,#222);stroke-width:2}.evom{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,var(--card))}.evom ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.evom li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.evom .tlink{align-self:flex-start}
+.evb{cursor:pointer}.ct small.dlt{font-size:12px;font-weight:600}.evol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.evol li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}.evb.sel{stroke:var(--ink,#222);stroke-width:2}.evom{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,var(--card))}.evom ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.evom li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.evom .tlink{align-self:flex-start}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.herow{display:contents}
 .kpi{background:var(--card);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .kpi .lab{font-size:12px}.kpi b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.kpi .sub{font-size:11px}
@@ -747,7 +747,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v287'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v288'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1988,6 +1988,22 @@ function vSeo() {
   // évolution de l'affichage : à chaque relevé, combien de mots clés en 1re page, en 2e page, au-delà
   const dates = [...new Set(SEO.mots.flatMap((k) => (SEO.hist[k.id] || []).map((h) => h[0])))].sort().slice(-12);
   const evol = dates.map((d) => { const c = [0, 0, 0, 0]; SEO.mots.forEach((k) => { const h = (SEO.hist[k.id] || []).filter((x) => x[0] <= d).pop(); const n = h ? seoPage(h[1]) : null; if (n) c[n - 1]++; }); return { d, c }; });
+  // évolutions depuis le relevé précédent
+  const dPrev = dates[dates.length - 2], dLast = dates[dates.length - 1], eP = evol[evol.length - 2], eL = evol[evol.length - 1];
+  const dj = (d) => d ? +d.slice(8, 10) + '/' + +d.slice(5, 7) : '';
+  const delta = (j) => { if (!eP || !eL) return ''; const v = eL.c[j] - eP.c[j]; if (!v) return `<small class="dlt">= depuis le ${dj(dPrev)}</small>`; const bon = j < 3 ? v > 0 : v < 0; return `<small class="dlt" style="color:${bon ? 'var(--ok)' : 'var(--bad)'}">${v > 0 ? '+' : '−'}${Math.abs(v)} depuis le ${dj(dPrev)}</small>`; };
+  const evoListe = (() => {
+    if (!dPrev) return '';
+    const rk = (p) => p && p < 99 ? p : 999, at = (k, d) => { const h = (SEO.hist[k.id] || []).filter((x) => x[0] <= d).pop(); return h ? h[1] : undefined; };
+    const up = [], dn = [];
+    SEO.mots.forEach((k) => { const a = at(k, dPrev), b = at(k, dLast); if (b === undefined || !(SEO.hist[k.id] || []).some((x) => x[0] > dPrev && x[0] <= dLast)) return; if (rk(a) === rk(b)) return; (rk(b) < rk(a) ? up : dn).push([k.mot, a, b, rk(a) - rk(b)]); });
+    if (!up.length && !dn.length) return `<section class="card" style="gap:6px"><b style="font-size:15px">Évolutions depuis le ${dj(dPrev)}</b><span class="sub">Aucun mot clé n’a bougé entre le ${dj(dPrev)} et le ${dj(dLast)}.</span></section>`;
+    const li = (x) => `<li><span>${esc(x[0])}</span><span class="sub">${x[1] === undefined ? 'nouveau' : seoLib(x[1])} → </span><span class="pl ${seoCls(x[2])}">${seoLib(x[2])}</span></li>`;
+    up.sort((a, b) => b[3] - a[3]); dn.sort((a, b) => a[3] - b[3]);
+    return `<section class="card evol" style="gap:8px"><b style="font-size:15px">Évolutions depuis le ${dj(dPrev)} <span class="sub" style="font-weight:400">· relevé du ${dj(dLast)}</span></b>
+      ${up.length ? `<span class="lab" style="color:var(--ok)">▲ ${plur(up.length, 'mot')} clé${up.length > 1 ? 's' : ''} en progression</span><ul>${up.map(li).join('')}</ul>` : ''}
+      ${dn.length ? `<span class="lab" style="color:var(--bad)">▼ ${plur(dn.length, 'mot')} clé${dn.length > 1 ? 's' : ''} en recul</span><ul>${dn.map(li).join('')}</ul>` : ''}</section>`;
+  })();
   const evoSvg = (() => {
     if (evol.length < 2) return `<span class="sub">L’évolution s’affichera ici à partir du prochain relevé (chaque lundi).</span>`;
     const W = 340, H = 150, top = 16, bot = 124, n = Math.max(1, ...evol.map((e) => e.c[0] + e.c[1] + e.c[2] + e.c[3])), step = (W - 10) / evol.length, bw = Math.min(30, step * 0.6), y = (v) => (bot - top) * v / n;
@@ -2049,12 +2065,13 @@ function vSeo() {
   return `<main class="narrow calls seo">
     <h2>Visibilité en ligne</h2>${seg}
     <div class="ctiles">
-      <div class="ct"><span class="lab">1re page</span><b>${p1}</b></div>
-      <div class="ct"><span class="lab">2e page</span><b>${p2}</b></div>
-      <div class="ct"><span class="lab">3e à 5e page</span><b>${p3}</b></div>
-      <div class="ct"><span class="lab">Au-delà</span><b>${p4}</b></div>
+      <div class="ct"><span class="lab">1re page</span><b>${p1}</b>${delta(0)}</div>
+      <div class="ct"><span class="lab">2e page</span><b>${p2}</b>${delta(1)}</div>
+      <div class="ct"><span class="lab">3e à 5e page</span><b>${p3}</b>${delta(2)}</div>
+      <div class="ct"><span class="lab">Au-delà</span><b>${p4}</b>${delta(3)}</div>
     </div>
     <section class="card" style="gap:8px"><b style="font-size:15px">Affichage dans Google, relevé après relevé</b>${evoSvg}</section>
+    ${evoListe}
     <span class="sub" style="padding:0 4px">${dernier ? 'Dernier relevé ' + fdate(dernier, false) + ' · ' : ''}${SEO.auto && SEO.auto.bd ? 'Relevé automatique chaque lundi (pages 1 à 5)' : 'Relevé automatique chaque lundi (pages 1 et 2)'} · ${plur(carte, 'mot')} clé${carte > 1 ? 's' : ''} avec la fiche dans la carte Google ; relevé à la main dans Réglages › Avis et positions.</span>
     <div class="schips">${chips}</div>
     <div class="clist">${list.map(card).join('')}</div>
