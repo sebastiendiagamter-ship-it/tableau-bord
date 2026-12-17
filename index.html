@@ -523,7 +523,7 @@ main[data-swipe=home]>section.card:not(.hero):not(.meteo):not(.hdl){border-top:4
 .hleg{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--mut)}
 .hlb{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;padding:3px 0;color:var(--mut)}.hlb b,.hll b{color:var(--ink);font-weight:700}.hlb.on b{color:var(--ord)}.hlb .sub{font-size:12px}
 .hleg .sw{display:inline-block;width:11px;height:11px;border-radius:3px;align-self:center}.hleg .sw.re{background:var(--or)}.hleg .sw.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 3px,color-mix(in srgb,var(--or) 22%,transparent) 3px 6px)}.hleg .sw.la{width:3px;height:13px;background:var(--ink);border-radius:2px}.hll{display:inline-flex;align-items:baseline;gap:5px}
-.evb{cursor:pointer}.dvt{grid-template-columns:repeat(3,minmax(0,1fr))!important}.dvt .ct.on{border-color:var(--or)}.dvl{display:flex;flex-direction:column}.dvr{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent)}.dvr.neuf{background:color-mix(in srgb,var(--or) 7%,transparent)}.dvn{display:flex;flex-direction:column;min-width:0}.dvn b{font-size:14.5px}.dvm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}.dvm b{font-variant-numeric:tabular-nums}.ct small.dlt{font-size:12px;font-weight:600}.evol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.evol li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}.evb.sel{stroke:var(--ink,#222);stroke-width:2}.evom{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,var(--card))}.evom ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.evom li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.evom .tlink{align-self:flex-start}
+.evb{cursor:pointer}.accdv{display:grid;grid-template-columns:1fr 1fr;gap:12px;cursor:pointer}.adv{display:flex;flex-direction:column;gap:2px}.adv b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.adv small{font-size:12px;color:var(--mut)}@media (min-width:960px){main>.accdv{grid-column:1/-1}}.dvt{grid-template-columns:repeat(3,minmax(0,1fr))!important}.dvt .ct.on{border-color:var(--or)}.dvl{display:flex;flex-direction:column}.dvr{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent)}.dvr.neuf{background:color-mix(in srgb,var(--or) 7%,transparent)}.dvn{display:flex;flex-direction:column;min-width:0}.dvn b{font-size:14.5px}.dvm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}.dvm b{font-variant-numeric:tabular-nums}.ct small.dlt{font-size:12px;font-weight:600}.evol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.evol li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}.evb.sel{stroke:var(--ink,#222);stroke-width:2}.evom{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,var(--card))}.evom ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.evom li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.evom .tlink{align-self:flex-start}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.herow{display:contents}
 .kpi{background:var(--card);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .kpi .lab{font-size:12px}.kpi b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.kpi .sub{font-size:11px}
@@ -747,7 +747,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v292'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v293'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1064,6 +1064,7 @@ function render() {
     if (w > k.clientWidth + 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { k.classList.add('run'); tr.style.setProperty('--d', Math.max(12, Math.round(w / 35)) + 's'); } else cp.remove(); });
   if (tkT != null) { const tk1 = v.querySelector('.tick .tr'); if (tk1 && tk1.getAnimations) tk1.getAnimations().forEach((a) => { try { a.currentTime = tkT; } catch (e) {} }); }
   v.querySelectorAll('[data-month]').forEach((b) => b.onclick = () => { state.month = b.dataset.month; render(); });
+  v.querySelectorAll('[data-go-dv]').forEach((b) => b.onclick = () => { state.tab = 'curves'; state.caVue = 'dv'; DV.f = 'rel'; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { if (b.hasAttribute('data-rqopen')) { CALLS.f = 'rel'; CALLS.open = null; } if (b.hasAttribute('data-avisgo')) SEO.vue = 'avis'; if (b.dataset.sv2) SEO.vue = b.dataset.sv2; state.tab = b.dataset.go; render(); window.scrollTo(0, 0); });
   v.querySelectorAll('[data-cal]').forEach((b) => b.onclick = () => { state.calMonth = b.dataset.cal; state.calDay = null; render(); });
   v.querySelectorAll('[data-day]').forEach((b) => b.onclick = () => { state.calDay = b.dataset.day; render(); });
@@ -1224,6 +1225,7 @@ function vHome() {
       <div class="card kpi"><span class="lab">vs ${y - 1}</span><b style="color:${cmp.evol === null ? 'var(--mut)' : cmp.evol >= 0 ? 'var(--ok)' : 'var(--bad)'}">${cmp.evol === null ? '—' : (cmp.evol > 0 ? '+' : '') + fnum(cmp.evol) + ' %'}</b><span class="sub">${st === 'current' && cmp.cur != null ? nw(eur(cmp.cur, 0) + ' vs ' + eur(cmp.pr, 0)) : esc(cmp.sub || '')}</span></div>
     </div>
     </div>
+    ${k === cur ? accDevis() : ''}
     ${state.hdet ? hdetListe(k, m) : ''}
     ${yearCard(k)}
     ${st === 'current' ? simCarte() : ''}
@@ -2404,6 +2406,14 @@ function apporteursCarte() {
       ${msg}
       <details><summary class="sub" style="cursor:pointer">Mettre à jour depuis DiagPilot</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">${favori}${aide}</div></details>
     </section>`;
+}
+// Accueil : devis récents (moins de 15 jours, hors web) et volume des devis web du mois
+function accDevis() {
+  const V = SEO.prescr && SEO.prescr.devis; if (!V || !V.l || !D || D.role === 'assistant') return '';
+  const auj = nowParts().iso, mois = auj.slice(0, 7), age = (d) => d ? Math.round((new Date(auj + 'T12:00') - new Date(d + 'T12:00')) / 864e5) : 999;
+  const R = V.l.filter((x) => x[7] !== 'web' && age(x[2]) < 15), W = V.l.filter((x) => x[7] === 'web' && String(x[2]).startsWith(mois));
+  const ca = R.reduce((t, x) => t + (+x[4] || 0), 0), cw = W.reduce((t, x) => t + (+x[4] || 0), 0);
+  return `<section class="card accdv" data-go-dv><div class="adv"><span class="lab">📄 Devis en attente · moins de 15 jours</span><b>${eur(ca, 0)}</b><small>${R.length} devis hors web à signer</small></div><div class="adv"><span class="lab">🌐 Devis web · ${MOIS[+mois.slice(5, 7) - 1].toLowerCase()}</span><b>${W.length}</b><small>${W.length ? eur(cw, 0) + ' commencés sur le site' : 'aucun ce mois-ci'}</small></div></section>`;
 }
 // ---- Devis en cours (liste Missions de l'extranet, relevée chaque matin) ----
 const DV_CAT = { rel: ['À relancer', 'Devis envoyés, relancés ou consultés, pas encore signés'], ec: ['En saisie', 'Devis ou commandes pas encore finalisés'], web: ['Devis web', 'Devis commencés sur le site (45 derniers jours)'] };
