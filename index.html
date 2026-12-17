@@ -523,7 +523,7 @@ main[data-swipe=home]>section.card:not(.hero):not(.meteo):not(.hdl){border-top:4
 .hleg{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:13px;color:var(--mut)}
 .hlb{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:5px;padding:3px 0;color:var(--mut)}.hlb b,.hll b{color:var(--ink);font-weight:700}.hlb.on b{color:var(--ord)}.hlb .sub{font-size:12px}
 .hleg .sw{display:inline-block;width:11px;height:11px;border-radius:3px;align-self:center}.hleg .sw.re{background:var(--or)}.hleg .sw.pl{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--or) 60%,transparent) 0 3px,color-mix(in srgb,var(--or) 22%,transparent) 3px 6px)}.hleg .sw.la{width:3px;height:13px;background:var(--ink);border-radius:2px}.hll{display:inline-flex;align-items:baseline;gap:5px}
-.evb{cursor:pointer}.accdv{display:grid;grid-template-columns:1fr 1fr;gap:12px;cursor:pointer}.adv{display:flex;flex-direction:column;gap:2px}.adv b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.adv small{font-size:12px;color:var(--mut)}@media (min-width:960px){main>.accdv{grid-column:1/-1}}.dvt{grid-template-columns:repeat(3,minmax(0,1fr))!important}.dvt .ct.on{border-color:var(--or)}.dvl{display:flex;flex-direction:column}.dvr{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent)}.dvr.neuf{background:color-mix(in srgb,var(--or) 7%,transparent)}.dvn{display:flex;flex-direction:column;min-width:0}.dvn b{font-size:14.5px}.dvm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}.dvm b{font-variant-numeric:tabular-nums}.ct small.dlt{font-size:12px;font-weight:600}.evol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.evol li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}.evb.sel{stroke:var(--ink,#222);stroke-width:2}.evom{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,var(--card))}.evom ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.evom li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.evom .tlink{align-self:flex-start}
+.evb{cursor:pointer}@media (max-width:600px){.sauts{grid-template-columns:repeat(3,minmax(0,1fr))}.sauts button{flex-direction:row;justify-content:center;gap:6px;padding:9px 4px}}.accdv{display:grid;grid-template-columns:1fr 1fr;gap:12px;cursor:pointer}.adv{display:flex;flex-direction:column;gap:2px}.adv b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.adv small{font-size:12px;color:var(--mut)}@media (min-width:960px){main>.accdv{grid-column:1/-1}}.dvt{grid-template-columns:repeat(3,minmax(0,1fr))!important}.dvt .ct.on{border-color:var(--or)}.dvl{display:flex;flex-direction:column}.dvr{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent)}.dvr.neuf{background:color-mix(in srgb,var(--or) 7%,transparent)}.dvn{display:flex;flex-direction:column;min-width:0}.dvn b{font-size:14.5px}.dvm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}.dvm b{font-variant-numeric:tabular-nums}.ct small.dlt{font-size:12px;font-weight:600}.evol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.evol li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}.evb.sel{stroke:var(--ink,#222);stroke-width:2}.evom{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,var(--card))}.evom ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.evom li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.evom .tlink{align-self:flex-start}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.herow{display:contents}
 .kpi{background:var(--card);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
 .kpi .lab{font-size:12px}.kpi b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}.kpi .sub{font-size:11px}
@@ -747,7 +747,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v293'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v294'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1763,7 +1763,7 @@ function vCurves() {
     ${vue === 'carte' ? villesHtml(sel !== null ? [`${y}-${pad2(sel + 1)}`] : Object.keys(D.months).filter((k) => k.startsWith(y + '-')), sel !== null ? MOIS[sel] + ' ' + y : 'année ' + y) : ''}
     ${vue === 'appo' ? apporteursCarte() : ''}
     ${vue === 'vel' ? velCarte() : ''}
-    ${vue === 'dv' ? devisCarte() : ''}
+    ${vue === 'dv' ? devisCarte() + rkCarte('dc') : ''}
     ${vue === 'rk' ? rkCarte() : ''}
   </main>`;
 }
@@ -2428,23 +2428,23 @@ function devisCarte() {
   const nouv = P ? V.l.filter((x) => !P.has(x[0])).length : 0, partis = P ? V.prev.refs.filter((r) => !V.l.some((x) => x[0] === r)).length : 0;
   const lu = (() => { const d = new Date(V.lu), j = age(V.lu.slice(0, 10)); return (j === 0 ? 'aujourd’hui' : j === 1 ? 'hier' : 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + ' à ' + d.getHours() + 'h' + pad2(d.getMinutes()); })();
   const tuile = (k, n, m) => `<button type="button" class="ct${DV.f === k ? ' on' : ''}" data-dvf="${k}"><span class="lab">${DV_CAT[k][0]}</span><b>${n}</b><small>${eur(m, 0)}</small></button>`;
-  const L = G[DV.f] || G.rel;
+  const L0 = G[DV.f] || G.rel, L = DV.tout ? L0 : L0.slice(0, 12);
   const ligne = (x) => { const a = age(x[2]), neuf = P && !P.has(x[0]), stl = String(x[1]).replace(/^Devis /, '').replace(/^envoyé/, 'Envoyé').replace(/^relance/, 'Relancé').replace(/^Relance SMS \/ /, '').replace(/^consulté/i, 'Consulté'); return `<div class="dvr${neuf ? ' neuf' : ''}"><div class="dvn"><b>${esc(x[5] || 'Client non indiqué')}</b><span class="sub">${esc(x[3] || '—')} · n° ${esc(x[0])}${x[6] ? ' · via ' + esc(x[6]) : ''}</span></div><div class="dvm"><b>${eur(x[4], 0)}</b><span class="pl ${a > 30 ? 'ko' : a > 10 ? 'mid' : 'ok'}" title="${esc(x[1])}">${esc(stl)} · ${a === 0 ? 'aujourd’hui' : a === 1 ? 'hier' : 'il y a ' + a + ' j'}</span>${neuf ? '<span class="pl mar">Nouveau</span>' : ''}</div></div>`; };
   return `<section class="card" style="gap:10px"><div class="row"><b>📄 Devis en cours</b><span class="sub">relevé ${lu}</span></div>${msg}
     <div class="ctiles dvt">${tuile('rel', G.rel.length, sum(G.rel))}${tuile('ec', G.ec.length, sum(G.ec))}${tuile('web', nWeb, (T.web || [0, sum(G.web)])[1])}</div>
     ${P && (nouv || partis) ? `<span class="sub">Depuis le relevé précédent : ${nouv ? '<b>' + nouv + (nouv > 1 ? ' nouveaux devis' : ' nouveau devis') + '</b>' : ''}${nouv && partis ? ' · ' : ''}${partis ? partis + ' devis sorti' + (partis > 1 ? 's' : '') + ' de la liste (signé ou abandonné)' : ''}.</span>` : ''}
     <span class="lab">${DV_CAT[DV.f][1]}${DV.f === 'web' && nWeb > G.web.length ? ' · ' + nWeb + ' depuis janvier' : ''}</span>
-    <div class="dvl">${L.length ? L.map(ligne).join('') : '<span class="sub">Aucun devis.</span>'}</div>
+    <div class="dvl">${L.length ? L.map(ligne).join('') : '<span class="sub">Aucun devis.</span>'}</div>${L0.length > 12 ? `<button type="button" class="tlink" data-dvtout style="align-self:center">${DV.tout ? 'Réduire la liste ▴' : 'Voir les ' + (L0.length - 12) + ' autres ▾'}</button>` : ''}
     ${bouton}</section>`;
 }
 // ---- Raccourcis en haut de l'onglet CA ----
 const SAUTS = [
   ['s-courbes', 'Courbes', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
-  ['s-carte', 'Carte', '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+  ['s-dv', 'Devis', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'],
   ['s-appo', 'Apporteurs', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.7 3 5.7"/>'],
   ['s-vel', 'En ligne', '<path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>'],
-  ['s-dv', 'Devis', '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>'],
   ['s-rk', 'Réseau', '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>'],
+  ['s-carte', 'Carte', '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
 ];
 // pages dans la page : une seule partie affichée à la fois (choix mémorisé sur l'appareil)
 const VUES = { 's-courbes': 'courbes', 's-carte': 'carte', 's-appo': 'appo', 's-vel': 'vel', 's-dv': 'dv', 's-rk': 'rk' };
@@ -2460,7 +2460,8 @@ function sautsCA(vue) {
 function bindSauts(v) {
   v.querySelectorAll('[data-rkm]').forEach((b) => b.onclick = () => { const L = SEO.prescr && SEO.prescr.dc && SEO.prescr.dc.l, i = +b.dataset.rkm; if (L && L[i]) { RK.dm = L[i][0]; render(); } });
   v.querySelectorAll('[data-rkv]').forEach((b) => b.onclick = () => { RK.v = b.dataset.rkv; render(); });
-  v.querySelectorAll('[data-dvf]').forEach((b) => b.onclick = () => { DV.f = b.dataset.dvf; render(); });
+  v.querySelectorAll('[data-dvf]').forEach((b) => b.onclick = () => { DV.f = b.dataset.dvf; DV.tout = false; render(); });
+  v.querySelectorAll('[data-dvtout]').forEach((b) => b.onclick = () => { DV.tout = !DV.tout; render(); });
   v.querySelectorAll('[data-rkx]').forEach((b) => b.onclick = () => { if (b.dataset.rkx) { RK.rm = b.dataset.rkx; render(); } });
   v.querySelectorAll('[data-saut]').forEach((b) => b.onclick = () => { const x = VUES[b.dataset.saut]; if (x === state.caVue) return; state.caVue = x; try { localStorage.setItem('tb-cavue', x); } catch (e) {} render(); window.scrollTo(0, 0); });
 }
@@ -2498,10 +2499,11 @@ function rkRegion(R, mN, lu) {
     <div class="rkl">${G.map((x, i) => `<div class="rkr${moi(x[0]) ? ' me' : ''}${x[1] <= 0 ? ' zero' : ''}"><span class="rki">${i + 1}</span><div class="rkb"><span class="rkt">${esc(x[0])}</span><div class="rkbar"><div style="width:${Math.max(0, x[1] / max * 100).toFixed(1)}%"></div></div></div><span class="rkv"><b>${eur(x[1], 0)}</b><small>${x[2] ? '#' + x[2] + ' réseau' : 'aucune facture'}</small></span></div>`).join('')}</div>
     </section>`;
 }
-function rkCarte() {
+function rkCarte(part) { // part 'dc' : transformation des devis et provenance des appels (onglet Devis) ; sinon classements (onglet Réseau)
   const P = SEO.prescr; if (!P) { if (SEO.state !== 'err') loadSeo(); return '<section class="card"><span class="sub">Lecture des données DiagPilot…</span></section>'; }
   const R = P.rk, X = P.dc, lu = prLu(), mN = (k) => cap(MOIS[+k.slice(5, 7) - 1]) + ' ' + k.slice(0, 4);
   let h = '';
+  if (part !== 'dc') {
   if (!R) h += `<section class="card"><b>🏁 Classement des rookies</b><span class="sub">Il arrive avec le prochain relevé DiagPilot (chaque lundi matin), ou tout de suite avec le favori « Apporteurs » depuis DiagPilot.</span></section>`;
   else {
     const SE = rkSel(R), L = (RK.v === 'm' ? SE.l.concat(R.c.filter((x) => !SE.l.some((y) => y[0] === x[0])).map((x) => [x[0], 0, 0])) : SE.l).filter((x) => !rkExclu(x[0])).sort((a, b) => b[1] - a[1]), N = SE.n, iMoi = L.findIndex((x) => moi(x[0])), me = L[iMoi], max = L.length ? L[0][1] || 1 : 1;
@@ -2512,6 +2514,8 @@ function rkCarte() {
       </section>`;
     h += rkRegion(R, mN, lu);
   }
+  }
+  if (part === 'dc') {
   if (X && X.l && X.l.length) {
     const L = X.l, y = String(nowParts().y), iSel = Math.max(0, L.findIndex((x) => x[0] === RK.dm)) || 0, der = L[RK.dm && L.some((x) => x[0] === RK.dm) ? iSel : L.length - 1], an = L.filter((x) => x[0].startsWith(y)), sm = (a, k) => a.reduce((t, x) => t + (+x[k] || 0), 0), mo = (a, k) => { const v = a.filter((x) => x[1] > 0); return v.length ? sm(v, k) / v.length : 0; };
     const bloc = (t, a) => `<div class="dck"><span class="lab">${t}</span><div class="dcg"><div><b>${fnum(mo(a, 3), 0)} %</b><small>taux de transfo</small></div><div><b>${fnum(mo(a, 5), 1)} j</b><small>délai moyen</small></div><div><b>${eur(sm(a, 2), 0)}</b><small>transformés sur ${eur(sm(a, 1), 0)} de devis${sm(a, 1) ? ' (' + Math.round(sm(a, 2) / sm(a, 1) * 100) + ' %)' : ''}</small></div></div></div>`;
@@ -2537,6 +2541,7 @@ function rkCarte() {
         </section>`;
     }
   } else h += `<section class="card"><b>📋 Devis → commandes</b><span class="sub">Taux de transformation, délai et montants transformés : ils arrivent avec le prochain relevé DiagPilot (chaque lundi matin).</span></section>`;
+  }
   return h;
 }
 function velCarte() {
