@@ -747,7 +747,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v289'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v290'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2105,7 +2105,7 @@ function seoGbpBloc() {
   // évolution depuis le relevé précédent (mémorisé sur cet appareil)
   const q = SEO.gprec, qm = q && q.mois && q.mois[sel], qLib = q ? fdate(q.lu.slice(0, 10), false).replace(/^le /, '').replace(/ \d{4}$/, '') : '';
   const dRel = (k) => { if (!qm || m == null || m[k] == null || qm[k] == null || (k === 'r' && (m.rl || qm.rl))) return 0; return m[k] - qm[k]; };
-  const DR = [['v', 'personne', 'personnes'], ['i', 'interaction', 'interactions'], ['r', 'recherche', 'recherches'], ['s', 'clic vers le site', 'clics vers le site'], ['a', 'appel', 'appels'], ['it', 'itinéraire', 'itinéraires']].map(([k, s1, s2]) => ({ k, d: dRel(k), s1, s2 })).filter((x) => x.d);
+  const DR = [['v', 'personne', 'personnes'], ['i', 'interaction', 'interactions'], ['r', 'recherche', 'recherches'], ['s', 'clic vers le site Web', 'clics vers le site Web'], ['a', 'appel', 'appels'], ['it', 'itinéraire', 'itinéraires']].map(([k, s1, s2]) => ({ k, d: dRel(k), s1, s2 })).filter((x) => x.d);
   const dTile = (k) => { const d = enCours ? dRel(k) : 0; return d ? `<small class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</small>` : ''; };
   const tile = (lab, v, pv, k) => `<div><span class="lab">${lab}</span><b>${v ?? '—'}</b>${p ? gbpEvo(v, pv) : dTile(k)}</div>`;
   const bande = qm && (DR.length || enCours) ? `<div class="gnouv"><span class="lab">Depuis le relevé du ${qLib}</span>${DR.length ? `<span>${DR.map((x) => `<b>${x.d > 0 ? '+' : '−'}${Math.abs(x.d)}</b> ${Math.abs(x.d) > 1 ? x.s2 : x.s1}`).join(' · ')}</span>` : '<span>Pas de changement.</span>'}</div>`
@@ -2136,13 +2136,13 @@ function seoGbpBloc() {
   <section class="card" style="gap:10px">
     <div class="row"><b style="font-size:15px" class="l1">Fiche Google${enCours ? '' : ' · ' + gbpLib(sel)}</b><span class="sub">${enCours ? 'mois en cours' : p ? 'vs mois précédent' : ''}</span></div>
     ${bande}
-    <div class="gtot g3">${tile('Impressions', m.v, p && p.v, 'v')}${tile('Interactions', m.i, p && p.i, 'i')}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null, 'r')}${tile('Site web', m.s, p && p.s, 's')}${tile('Appels', m.a, p && p.a, 'a')}${tile('Itinéraires', m.it, p && p.it, 'it')}</div>
+    <div class="gtot g3">${tile('Impressions', m.v, p && p.v, 'v')}${tile('Interactions', m.i, p && p.i, 'i')}${tile('Recherches', m.rl ? '< ' + m.r : m.r, p && !m.rl && !p.rl ? p.r : null, 'r')}${tile('Clics vers le site Web', m.s, p && p.s, 's')}${tile('Appels', m.a, p && p.a, 'a')}${tile('Itinéraires', m.it, p && p.it, 'it')}</div>
     <span class="sub">« Impressions » : nombre de personnes qui ont vu la fiche. « Recherches » : recherches où la fiche s’est affichée.${g.n1 && g.n1.mois === sel ? ` Par rapport à ${gbpLib(String(+sel.slice(0, 4) - 1) + sel.slice(4))} : interactions <b>${gbpPct(g.n1.i)}</b>, personnes <b>${gbpPct(g.n1.v)}</b>, recherches <b>${gbpPct(g.n1.r)}</b>.` : ''}</span>
   </section>
   <section class="card" style="gap:8px">
     <b style="font-size:15px">Interactions par mois</b>
     <svg class="gbch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactions avec la fiche Google par mois">${svg}</svg>
-    <div class="legend"><span><i class="dot" style="background:var(--or)"></i>Itinéraires</span><span><i class="dot" style="background:var(--blue)"></i>Appels</span><span><i class="dot" style="background:var(--ok)"></i>Clics site web</span>${ks.some((k) => k >= cur) ? '<span>* mois en cours</span>' : ''}</div>
+    <div class="legend"><span><i class="dot" style="background:var(--or)"></i>Itinéraires</span><span><i class="dot" style="background:var(--blue)"></i>Appels</span><span><i class="dot" style="background:var(--ok)"></i>Clics vers le site Web</span>${ks.some((k) => k >= cur) ? '<span>* mois en cours</span>' : ''}</div>
     <button class="tlink gfold" data-gtab aria-expanded="${!!SEO.gtab}">${SEO.gtab ? 'Replier le détail par mois ▴' : 'Voir le détail par mois ▾'}</button>
     ${SEO.gtab ? `<div class="gtab gmtab"><div class="gh"><span>Mois</span><span>Pers.</span><span>Rech.</span><span>Inter.</span><span>Tél.</span><span>Itin.</span><span>Site</span></div>
       ${ks.slice().reverse().map((k) => { const o = g.mois[k]; return `<div class="gr"${k === sel ? ' style="font-weight:800"' : ''}><span style="white-space:nowrap">${GBP_MC[+k.slice(5, 7) - 1]}<span class="yl"> ${k.slice(0, 4)}</span>${k >= cur ? '*' : ''}</span><span>${o.v ?? '—'}</span><span>${o.r == null ? '—' : (o.rl ? '<' : '') + o.r}</span><span>${o.i ?? '—'}</span><span>${o.a ?? '—'}</span><span>${o.it ?? '—'}</span><span>${o.s ?? '—'}</span></div>`; }).join('')}
