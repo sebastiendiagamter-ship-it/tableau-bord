@@ -348,7 +348,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .mlist{display:flex;flex-direction:column}
 .mrow{display:flex;align-items:center;gap:10px;border:none;border-top:1px solid var(--line);background:none;padding:9px 2px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .mrow:first-child{border-top:none}
-.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}
+.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.mtag.tt{background:var(--kobg);color:var(--bad)}
 .fld{display:flex;flex-direction:column;gap:6px}
 /* fiche guidée */
 .stp{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 10px;padding:14px 0;border-top:1px solid var(--line)}
@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v304'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v305'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3110,7 +3110,11 @@ function callKind(x) {
   if (stars(x.com) !== null) return 'done';
   if (!c || c === 'NON') return 'todo';           // pas encore joint
   if (up(x.avis) === 'OUI') return 'review';      // mail d'avis envoyé : avis à vérifier
-  return 'called';
+  return 'todo';                                   // répondeur, ou joint sans mail d'avis : la fiche n'est pas terminée
+}
+function todoTag(x) { // pourquoi une fiche déjà appelée est encore « à appeler »
+  if (callKind(x) !== 'todo') return ''; const c = up(x.contact);
+  return c === 'REP' ? ' <span class="mtag tt">Répondeur · à rappeler</span>' : c && c !== 'NON' ? ' <span class="mtag tt">Mail d’avis à envoyer</span>' : '';
 }
 // libellés parlants des réponses du fichier (OUI / NON / REP…)
 const LIBC = { contact: { OUI: ['Joint', '✓', 'ok'], NON: ['Pas joint', '✕', 'ko'], REP: ['Répondeur', '☎', 'mid'] }, satisf: { OUI: ['Satisfait', '🙂', 'ok'], NON: ['Pas satisfait', '🙁', 'ko'] }, avis: { OUI: ['Envoyé', '✓', 'ok'], NON: ['Pas envoyé', '✕', 'ko'] }, relance: { OUI: ['À relancer', '↻', 'mid'], NON: ['Pas besoin', '✓', 'ok'] } };
@@ -3601,7 +3605,7 @@ function vCalls() {
     const lect = false; // Marie peut compléter toutes les fiches après coup (plus de lecture seule)
     const mq = MQS.has(x.r) ? MQ.find((m) => m.r === x.r) : null;
     return `<article class="call${open ? ' open' : ''}${mq ? ' mq' : callKind(x) === 'todo' ? ' urg' : RQS.has(x.r) ? ' rq' : ''}">${mq ? `<div class="mqd"><span>✍️ ${esc(Object.keys(mq.c || {}).length ? mDesc(mq.c) : mq.txt || 'Fiche modifiée')} · <span class="nw">${esc(fdate(mq.at).replace(/^le /, ''))}</span></span><button type="button" class="btn2 sm2" data-mvu1="${x.r}" ${CALLS.mBusy ? 'disabled' : ''}>Vu ✓</button></div>` : ''}
-      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${open ? cpI(x.nom, x.r + 'n') : ''}${!A && !MQS.has(x.r) && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${open ? cpI(x.dossier, x.r + 'd') : ''}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
+      <button class="chd" data-open="${x.r}" aria-expanded="${open}"><span class="cnm"><b>${esc(x.nom || '(sans nom)')}${open ? cpI(x.nom, x.r + 'n') : ''}${todoTag(x)}${!A && !MQS.has(x.r) && CALLS.marie && CALLS.marie.some((m) => m.r === x.r) ? ' <span class="mtag">Marie</span>' : ''}</b><span class="sub">${esc(x.dossier) || (x.date ? '' : '&nbsp;')}${open ? cpI(x.dossier, x.r + 'd') : ''}${x.date ? (x.dossier ? ' · ' : '') + '<span class="nw">' + esc(String(x.date).slice(0, 10)) + '</span>' : ''}</span></span>
         <span class="pls">${/trouvé auto/.test(x.com || '') ? '<span class="pl ok" title="Avis repéré et noté automatiquement">🔎 Avis trouvé auto</span>' : ''}${RQS.has(x.r) ? '<span class="pl rqp">À relancer</span>' : ''}${up(x.contact) ? `<span class="pl ${((LIBC.contact[up(x.contact)] || [0, 0, 'mid'])[2]).replace(/^ok$/, 'mar')}">${esc(libC('contact', x.contact))}</span>` : `${!A && CALLS.notif && x.r <= CALLS.notif.row && stars(x.com) === null ? `<span class="pl mpv" title="Marie a reçu ce dossier dans le mail « Prévenir Marie »">🔔 Marie prévenue</span>` : ''}<span class="pl none">À appeler</span>`}${up(x.avis) === 'OUI' ? '<span class="pl mar" title="Mail de demande d’avis envoyé par Marie">Mail envoyé</span>' : ''}${relDate(x) ? `<span class="pl rel" title="Mail de relance préparé le ${esc(x.relanceLe)}">📨 Relancé ${esc(String(x.relanceLe).slice(0, 5))}</span>` : estRelance(x) ? '<span class="pl rel" title="Relance effectuée (date non notée)">📨 Relancé</span>' : ''}${st !== null ? (avisNotes(x.com).length > 1 ? avisNotes(x.com) : [{ n: st, p: platFiche(x, LIENS) }]).map((e) => `<span class="pl star" title="Avis ${e.p} : ${e.n} étoile${e.n > 1 ? 's' : ''}">${platLogo(e.p)}${'★'.repeat(e.n)}<span class="st0">${'★'.repeat(5 - e.n)}</span></span>`).join('') : ''}</span>${remarques(x) ? `<span class="crem" title="${esc(remarques(x))}">📝 ${esc(remarques(x))}</span>` : avisApercu(x, LIENS) ? '' : '<span class="crem vide" aria-hidden="true">&nbsp;</span>'}${avisApercu(x, LIENS)}</button>
       ${open ? `<div class="ced${lect ? '' : ' stps'}">
         <div class="cact">${x.tel ? `<a class="btn2" href="tel:${esc(String(x.tel).replace(/[^\d+]/g, ''))}">Appeler ${esc(x.tel)}</a>${cpI(x.tel, x.r + 't')}` : ''}${x.mail ? `<button type="button" class="btn2 cpm" data-cpmail="${esc(x.mail)}" title="Copier l’adresse">${CALLS.cp === x.r ? '✓ Adresse copiée' : 'Envoyer un mail ' + esc(x.mail)}</button>${cpI(x.mail, x.r + 'm')}` : ''}</div>
@@ -3651,7 +3655,7 @@ function vCalls() {
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     ${platBar}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore contactés ou non joints' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore joints, sur répondeur, ou mail d’avis à envoyer' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : `<p class="hint" style="text-align:center">${CALLS.f === 'todo' && !q && RQ.length ? 'Personne à appeler pour l’instant.' : 'Aucun dossier ici.'}</p>`}
     ${CALLS.f === 'todo' && !q && RQ.length ? `<div style="padding:4px 4px 0"><span class="sub" style="color:var(--blue);font-weight:700">📨 À relancer · ${plur(RQ.length, 'dossier')}</span> <span class="sub">· mail reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, sans avis</span></div><div class="clist">${rows.filter((x) => RQS.has(x.r)).map(card).join('')}</div>` : ''}
     ${!q && CALLS.f !== 'todo' ? avisConfBox(rows, LIENS) : ''}
