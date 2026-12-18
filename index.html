@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v314'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v315'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3688,7 +3688,7 @@ function vCalls() {
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}${n.todo ? ' urg' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
-      <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
+      <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span>${(() => { const AV = [SEO.avis, SEO.avisAV, SEO.avisTP].filter((p) => p && p.l).flatMap((p) => p.l); if (!AV.length) return `<b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b>`; const m = AV.reduce((t, r) => t + (+r[1] || 0), 0) / AV.length; return `<b>${AV.length} <small>${fnum(m, 1)}★</small></b><small class="sub" style="font-size:11px">dont ${n.done} fiches clients</small>`; })()}</button>
       <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b>${rows.filter((x) => callKind(x) === 'rep').length ? `<small class="sub" style="font-size:11px">dont ${rows.filter((x) => callKind(x) === 'rep').length} appelés sans suite</small>` : ''}</button>
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
