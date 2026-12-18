@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v313'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v314'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3421,7 +3421,8 @@ function lierAvis0(rows) {
   cand.forEach((c) => { if (!lien[c.row] && !pris.has(c.cle)) { lien[c.row] = c; pris.add(c.cle); } });
   rows.forEach((x) => { const N = avisNotes(x.com).filter((e) => e.du); if (!N.length) return; const c0 = lien[x.r], d0 = jourDe(x.date);
     N.forEach((e) => { if (c0 && c0.nomP === e.p && c0.r[0] && c0.r[0].slice(5, 10) === e.du) return; const P0 = P.find((p) => p[2] === e.p), src = P0 && P0[1]; if (!src || !src.l) return;
-      const r = src.l.find((r) => { if (!r[0] || r[0].slice(5, 10) !== e.du || (+r[1] || 0) !== e.n || pris.has(P0[0] + '|' + r[0] + '|' + r[3])) return false; const j = d0 ? (jourDe(r[0]) - d0) / 864e5 : 0; return j >= -10 && j <= 365; }); if (!r) return;
+      const ref = motsNom(x.nom + ' ' + x.com).mots, proche = (r) => motsNom(r[3]).mots.filter((w) => ref.includes(w)).length; // même jour : on préfère l'avis dont le nom figure dans la fiche
+      const r = src.l.filter((r) => { if (!r[0] || r[0].slice(5, 10) !== e.du || (+r[1] || 0) !== e.n || pris.has(P0[0] + '|' + r[0] + '|' + r[3])) return false; const j = d0 ? (jourDe(r[0]) - d0) / 864e5 : 0; return j >= -10 && j <= 365; }).sort((a, b) => proche(b) - proche(a))[0]; if (!r) return;
       const c = { row: x.r, cle: P0[0] + '|' + r[0] + '|' + r[3], r, k: P0[0], nomP: e.p, meme: true }; pris.add(c.cle);
       const cur = lien[x.r]; if (cur) (cur.plus = cur.plus || []).push(c); else lien[x.r] = c; }); });
   return lien;
@@ -3548,7 +3549,7 @@ function classerBox() {
   if (!O.length && !AU.length) return '';
   const lg = (o) => `<div class="acl"><div class="acn">${platLogo(o.p)}<b>${esc(o.nom || '(sans nom)')}</b><span class="sub">${'★'.repeat(o.n)} · ${o.d.split('-').reverse().join('/')}</span></div><div class="acb">${[['Client', ''], ['Partenaire', 'Partenaire'], ['Connaissance', 'Connaissance']].map(([l, t]) => `<button type="button" class="btn2 sm2" data-acl="${esc(o.cle)}" data-act="${t}" ${CALLS.clBusy ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`;
   const au = (x) => `<div class="acl"><div class="acn"><span>${TYPES_F[/^partenaire/i.test(x.type) ? 'Partenaire' : 'Connaissance'][1]}</span><b>${esc(x.nom || '')}</b><span class="sub">${esc(String(x.com || '').slice(0, 60))}</span></div><div class="acb"><button type="button" class="btn2 sm2" data-aclt="${x.r}" data-dos="${esc(x.dossier || '')}" ${CALLS.clBusy ? 'disabled' : ''}>Mettre en client</button></div></div>`;
-  return `<section class="card aclbox"><div class="row"><b>${O.length ? '🗂️ ' + plur(O.length, 'avis') + ' à classer' : '🤝 Partenaires et connaissances'}</b>${AU.length ? `<button type="button" class="tlink" data-aclau>${CALLS.clAu ? 'Masquer' : np + ' partenaire' + (np > 1 ? 's' : '') + ' · ' + nc + ' connaissance' + (nc > 1 ? 's' : '')} ${CALLS.clAu ? '▴' : '▾'}</button>` : ''}</div>
+  return `<section class="card aclbox"><div class="row"><b>${O.length ? '🗂️ ' + O.length + ' avis à classer' : '🤝 Partenaires et connaissances'}</b>${AU.length ? `<button type="button" class="tlink" data-aclau>${CALLS.clAu ? 'Masquer' : np + ' partenaire' + (np > 1 ? 's' : '') + ' · ' + nc + ' connaissance' + (nc > 1 ? 's' : '')} ${CALLS.clAu ? '▴' : '▾'}</button>` : ''}</div>
     ${CALLS.clMsg ? `<span class="msg ${CALLS.clMsg.c}" role="status">${esc(CALLS.clMsg.t)}</span>` : ''}
     ${O.length ? `<span class="sub">Avis publiés qui ne correspondent à aucune fiche. Un client ou un partenaire devient une fiche (marquée « avis reçu ») ; une connaissance est mise de côté, hors statistiques.</span><div class="acll">${O.map(lg).join('')}</div>` : ''}
     ${CALLS.clAu && AU.length ? `<div class="acll">${AU.map(au).join('')}</div>` : ''}</section>`;
@@ -3657,7 +3658,7 @@ function vCalls() {
   };
   { const ix = list.findIndex((x) => x.r === CALLS.open), nx = ix >= 0 ? list.slice(ix + 1).find((x) => x.r !== CALLS.open && flt(x)) : null; CALLS.next = nx ? nx.r : null; }
   const nv = CALLS.nv || { dossier: '', date: nowParts().iso, nom: '', tel: '', mail: '' };
-  const nNew = CALLS.notif ? CALLS.rows.filter((x) => x.r > CALLS.notif.row).length : null;
+  const nNew = CALLS.notif ? CALLS.rows.filter((x) => x.r > CALLS.notif.row && callKind(x) === 'todo').length : null; // seulement les dossiers à appeler
   const notifBox = A ? '' : `<div class="notif">
       <button class="btn2 nbtn" data-notif ${CALLS.nBusy || CALLS.nPrev ? 'disabled' : ''}>${CALLS.nBusy === 'apercu' ? 'Préparation…' : '🔔 Prévenir Marie'}</button>
       <span class="sub">${CALLS.nPrev ? 'Vérifie le mail ci-dessous avant de l’envoyer' : CALLS.nMsg ? esc(CALLS.nMsg) : CALLS.notif ? `Dernier envoi ${fdate(CALLS.notif.at)}${nNew ? ` · <b class="nw" style="color:var(--ord)">${plur(nNew, 'dossier')} ajouté${nNew > 1 ? 's' : ''} depuis</b>` : ''}` : 'Marie reçoit un e-mail avec les dossiers ajoutés'}</span>
