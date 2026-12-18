@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v335'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v336'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2417,8 +2417,7 @@ function accDevis() {
   const auj = nowParts().iso, mois = auj.slice(0, 7), age = (d) => d ? Math.round((new Date(auj + 'T12:00') - new Date(d + 'T12:00')) / 864e5) : 999;
   const R = V.l.filter((x) => x[7] !== 'web' && age(x[2]) < 15), W = V.l.filter((x) => x[7] === 'web' && String(x[2]).startsWith(mois));
   const ca = R.reduce((t, x) => t + (+x[4] || 0), 0), cw = W.reduce((t, x) => t + (+x[4] || 0), 0);
-  const A = dvAlerte(), al = A.length ? `<div class="adv dvaa"><span class="lab">🔔 Consultés il y a plus de 48 h, pas signés</span><b>${A.length}</b><small>${A.slice(0, 3).map((x) => esc(x[5] || 'n° ' + x[0])).join(' · ')}${A.length > 3 ? '…' : ''} — à relancer</small></div>` : '';
-  return `<section class="card accdv" data-go-dv>${al}<div class="adv"><span class="lab">📄 Devis en attente · moins de 15 jours</span><b>${eur(ca, 0)}</b><small>${R.length} devis hors web à signer</small></div><div class="adv"><span class="lab">🌐 Devis web · ${MOIS[+mois.slice(5, 7) - 1].toLowerCase()}</span><b>${W.length}</b><small>${W.length ? eur(cw, 0) + ' commencés sur le site' : 'aucun ce mois-ci'}</small></div></section>`;
+  return `<section class="card accdv" data-go-dv><div class="adv"><span class="lab">📄 Devis en attente · moins de 15 jours</span><b>${eur(ca, 0)}</b><small>${R.length} devis hors web à signer</small></div><div class="adv"><span class="lab">🌐 Devis web · ${MOIS[+mois.slice(5, 7) - 1].toLowerCase()}</span><b>${W.length}</b><small>${W.length ? eur(cw, 0) + ' commencés sur le site' : 'aucun ce mois-ci'}</small></div></section>`;
 }
 // ---- Devis en cours (liste Missions de l'extranet, relevée chaque matin) ----
 const DV_CAT = { rel: ['À relancer', 'Devis envoyés, relancés ou consultés, pas encore signés'], ec: ['En saisie', 'Devis ou commandes pas encore finalisés'], web: ['Devis web', 'Devis commencés sur le site'] };
