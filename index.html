@@ -348,7 +348,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .mlist{display:flex;flex-direction:column}
 .mrow{display:flex;align-items:center;gap:10px;border:none;border-top:1px solid var(--line);background:none;padding:9px 2px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .mrow:first-child{border-top:none}
-.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.aclbox{gap:10px}.acll{display:flex;flex-direction:column;max-height:420px;overflow:auto}.acl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent);flex-wrap:wrap}.acn{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.acb{display:flex;gap:6px}.pl.pa{background:color-mix(in srgb,var(--blue,#2563eb) 14%,transparent);color:var(--blue,#2563eb)}.mtag.pa{background:color-mix(in srgb,var(--blue,#2563eb) 14%,transparent);color:var(--blue,#2563eb)}.mtag.tt{background:var(--kobg);color:var(--bad)}
+.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.aclbox{gap:10px}.acll{display:flex;flex-direction:column;max-height:420px;overflow:auto}.acl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent);flex-wrap:wrap}.acn{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.acb{display:flex;gap:6px}.ctx{font-size:12px;line-height:1.5;margin:-4px 2px 2px}.pl.pa{background:color-mix(in srgb,var(--blue,#2563eb) 14%,transparent);color:var(--blue,#2563eb)}.mtag.pa{background:color-mix(in srgb,var(--blue,#2563eb) 14%,transparent);color:var(--blue,#2563eb)}.mtag.tt{background:var(--kobg);color:var(--bad)}
 .fld{display:flex;flex-direction:column;gap:6px}
 /* fiche guidée */
 .stp{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 10px;padding:14px 0;border-top:1px solid var(--line)}
@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v324'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v325'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3696,9 +3696,17 @@ function vCalls() {
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}${n.todo ? ' urg' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
-      <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span>${(() => { const AV = [SEO.avis, SEO.avisAV, SEO.avisTP].filter((p) => p && p.l).flatMap((p) => p.l); if (!AV.length) return `<b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b>`; const m = AV.reduce((t, r) => t + (+r[1] || 0), 0) / AV.length; return `<b>${AV.length} <small>${fnum(m, 1)}★</small></b><small class="sub" style="font-size:11px">dont ${n.done} fiches clients</small>`; })()}</button>
-      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
+      <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span>${(() => { const AV = [SEO.avis, SEO.avisAV, SEO.avisTP].filter((p) => p && p.l).flatMap((p) => p.l); if (!AV.length) return `<b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b>`; const m = AV.reduce((t, r) => t + (+r[1] || 0), 0) / AV.length; return `<b>${AV.length} <small>${fnum(m, 1)}★</small></b><small class="sub" style="font-size:11px">avis publiés</small>`; })()}</button>
+      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b><small class="sub" style="font-size:11px">fiches clients</small></button>
     </div>
+    ${(() => { // les chiffres des cases, expliqués pour qu'ils se recoupent
+      const nRep = rows.filter((x) => callKind(x) === 'rep').length, cleC = new Set(), cleA = new Set();
+      rows.forEach((x) => { const c = LIENS[x.r]; if (c) [c].concat(c.plus || []).forEach((p) => cleC.add(p.cle)); });
+      (CALLS.autres || []).forEach((x) => { const c = LIENS[x.r]; if (c) [c].concat(c.plus || []).forEach((p) => cleA.add(p.cle)); });
+      const nAv = [SEO.avis, SEO.avisAV, SEO.avisTP].reduce((t, p) => t + ((p && p.l) ? p.l.length : 0), 0); if (!nAv) return '';
+      const autres = nAv - cleC.size;
+      return `<span class="sub ctx">${rows.length} fiches clients = ${n.todo} à appeler + ${n.review} sans avis (mail envoyé) + ${n.done} avec avis${nRep ? ' + ' + nRep + ' appelés sans mail d’avis' : ''}.<br>${nAv} avis publiés = ${cleC.size} avis de ces ${n.done} clients (certains en ont laissé plusieurs)${autres ? ' + ' + autres + ' de partenaires et connaissances' : ''}.</span>`;
+    })()}
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     ${platBar}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore appelés' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
