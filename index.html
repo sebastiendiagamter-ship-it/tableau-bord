@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v308'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v309'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3115,11 +3115,12 @@ function callKind(x) {
   if (stars(x.com) !== null) return 'done';
   if (!c || c === 'NON') return 'todo';           // pas encore joint
   if (up(x.avis) === 'OUI') return 'review';      // mail d'avis envoyé : avis à vérifier
-  return 'todo';                                   // répondeur, ou joint sans mail d'avis : la fiche n'est pas terminée
+  if (c === 'REP') return 'rep';                   // répondeur : plus dans « À appeler »
+  return 'todo';                                   // joint sans mail d'avis : la fiche n'est pas terminée
 }
 function todoTag(x) { // pourquoi une fiche déjà appelée est encore « à appeler »
   if (callKind(x) !== 'todo') return ''; const c = up(x.contact);
-  return c === 'REP' ? ' <span class="mtag tt">Répondeur · à rappeler</span>' : c && c !== 'NON' ? ' <span class="mtag tt">Mail d’avis à envoyer</span>' : '';
+  return c && c !== 'NON' ? ' <span class="mtag tt">Mail d’avis à envoyer</span>' : '';
 }
 // libellés parlants des réponses du fichier (OUI / NON / REP…)
 const LIBC = { contact: { OUI: ['Joint', '✓', 'ok'], NON: ['Pas joint', '✕', 'ko'], REP: ['Répondeur', '☎', 'mid'] }, satisf: { OUI: ['Satisfait', '🙂', 'ok'], NON: ['Pas satisfait', '🙁', 'ko'] }, avis: { OUI: ['Envoyé', '✓', 'ok'], NON: ['Pas envoyé', '✕', 'ko'] }, relance: { OUI: ['À relancer', '↻', 'mid'], NON: ['Pas besoin', '✓', 'ok'] } };
@@ -3656,11 +3657,11 @@ function vCalls() {
       <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
       <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
-      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b></button>
+      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b>${rows.filter((x) => callKind(x) === 'rep').length ? `<small class="sub" style="font-size:11px">dont ${rows.filter((x) => callKind(x) === 'rep').length} sur répondeur</small>` : ''}</button>
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     ${platBar}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore joints, sur répondeur, ou mail d’avis à envoyer' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore joints, ou mail d’avis à envoyer' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
     ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : `<p class="hint" style="text-align:center">${CALLS.f === 'todo' && !q && RQ.length ? 'Personne à appeler pour l’instant.' : 'Aucun dossier ici.'}</p>`}
     ${CALLS.f === 'todo' && !q && RQ.length ? `<div style="padding:4px 4px 0"><span class="sub" style="color:var(--blue);font-weight:700">📨 À relancer · ${plur(RQ.length, 'dossier')}</span> <span class="sub">· mail reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, sans avis</span></div><div class="clist">${rows.filter((x) => RQS.has(x.r)).map(card).join('')}</div>` : ''}
     ${!q && CALLS.f !== 'todo' ? avisConfBox(rows, LIENS) : ''}
