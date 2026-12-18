@@ -320,7 +320,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .pl.mar{background:color-mix(in srgb,var(--mar) 15%,var(--card));color:color-mix(in srgb,var(--mar) 72%,var(--ink))} /* actions de Marie : rose, sa couleur */
 .sugav .sugh{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sug{border-top:1px solid var(--line,#eee);padding-top:8px;display:flex;flex-direction:column;gap:4px}.sugl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.sugd{font-size:14px}.sugb{display:flex;gap:8px}.sugb .btn,.sugb .btn2{width:auto;padding:0 16px}
-.txm{display:flex;flex-direction:column;gap:2px;margin-top:6px}.txr{display:grid;grid-template-columns:1.2fr repeat(5,.8fr) 1fr;gap:4px;align-items:center;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 15%,transparent)}.txr span:first-child{text-align:left}.txh{font-size:11.5px;color:var(--mut);font-weight:600}.txh .plogo{margin:0}
+.txm{display:flex;flex-direction:column;gap:2px;margin-top:6px}.txr{display:grid;grid-template-columns:1.1fr repeat(6,.8fr) 1fr;gap:4px;align-items:center;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 15%,transparent)}.txr span:first-child{text-align:left}.txh{font-size:11.5px;color:var(--mut);font-weight:600}.txh .plogo{margin:0}
 .etl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--mut) 15%,transparent)}.etl:last-child{border-bottom:none}.etx{display:flex;flex-direction:column;flex:1;min-width:0}.etx .sub{font-size:12px}.etd{width:10px;height:10px;border-radius:50%;flex:none}.etd.ok{background:var(--ok)}.etd.ko{background:var(--bad)}
 .etq{display:flex;justify-content:space-between;font-size:14px}.qbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.qbar>div{height:100%}
 .rkcmp{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--mut) 18%,transparent)}.rkcr{display:grid;grid-template-columns:minmax(0,1.3fr) 1.5fr auto;gap:10px;align-items:center;font-size:13.5px}.rkcr b{font-variant-numeric:tabular-nums;text-align:right;min-width:72px}.rkcr.me span,.rkcr.me b{color:var(--ord);font-weight:800}.rkcr.me .rkbar>div{background:var(--or)}
@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v317'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v318'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3480,13 +3480,13 @@ function tauxMois(rows, L) { // 6 derniers mois (mois du dossier) : fiches, mail
   const n = nowParts(), M = [];
   for (let i = 5; i >= 0; i--) { const d = new Date(n.y, n.m - 1 - i, 1); M.push({ k: d.getFullYear() + '-' + pad2(d.getMonth() + 1), l: d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), f: 0, m: 0, g: 0, av: 0, tp: 0 }); }
   const idx = Object.fromEntries(M.map((x, i) => [x.k, i]));
-  rows.forEach((x) => { const d = jourDe(x.date); if (!d) return; const o = M[idx[d.getFullYear() + '-' + pad2(d.getMonth() + 1)]]; if (!o) return; o.f++; if (up(x.avis) === 'OUI') o.m++;
+  rows.forEach((x) => { const d = jourDe(x.date); if (!d) return; const o = M[idx[d.getFullYear() + '-' + pad2(d.getMonth() + 1)]]; if (!o) return; o.f++; if (up(x.avis) === 'OUI') o.m++; if (String(x.relanceLe || '').trim()) o.rl = (o.rl || 0) + 1;
     if (stars(x.com) !== null) { o.a = (o.a || 0) + 1; platsFiche(x, L).forEach((p) => { if (p === 'Trustpilot') o.tp++; else if (p === 'Avis vérifiés') o.av++; else o.g++; }); } });
   if (!M.some((o) => o.f)) return '';
   const pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
-  return `<div class="txm" role="table" aria-label="Avis reçus par mois et par plateforme"><div class="txr txh" role="row"><span role="columnheader">Mois</span><span role="columnheader">Fiches</span><span role="columnheader">Mails</span><span role="columnheader" title="Google">${platLogo('Google')}</span><span role="columnheader" title="Avis Vérifiés">${platLogo('Avis vérifiés')}</span><span role="columnheader" title="Trustpilot">${platLogo('Trustpilot')}</span><span role="columnheader">Taux</span></div>
-    ${M.map((o) => `<div class="txr" role="row"><span role="cell">${o.l}</span><span role="cell">${o.f || '·'}</span><span role="cell">${o.m || '·'}</span><span role="cell">${o.g || '·'}</span><span role="cell">${o.av || '·'}</span><span role="cell">${o.tp || '·'}</span><span role="cell"><b>${pc(o.a || 0, o.m)}</b></span></div>`).join('')}
-    <span class="sub" style="font-size:11.5px">Mois du dossier · taux = avis reçus / mails d’avis envoyés. Les dossiers récents n’ont pas encore eu le temps de recevoir leur avis.</span></div>`;
+  return `<div class="txm" role="table" aria-label="Avis reçus par mois et par plateforme"><div class="txr txh" role="row"><span role="columnheader">Mois</span><span role="columnheader">Fiches</span><span role="columnheader">1er mail</span><span role="columnheader">Relances</span><span role="columnheader" title="Google">${platLogo('Google')}</span><span role="columnheader" title="Avis Vérifiés">${platLogo('Avis vérifiés')}</span><span role="columnheader" title="Trustpilot">${platLogo('Trustpilot')}</span><span role="columnheader">Taux</span></div>
+    ${M.map((o) => `<div class="txr" role="row"><span role="cell">${o.l}</span><span role="cell">${o.f || '·'}</span><span role="cell">${o.m || '·'}</span><span role="cell">${o.rl || '·'}</span><span role="cell">${o.g || '·'}</span><span role="cell">${o.av || '·'}</span><span role="cell">${o.tp || '·'}</span><span role="cell"><b>${pc(o.a || 0, o.m)}</b></span></div>`).join('')}
+    <span class="sub" style="font-size:11.5px">Mois du dossier · 1er mail = mail de demande d’avis, relances = mails de relance envoyés · taux = avis reçus / clients ayant reçu le 1er mail. Les dossiers récents n’ont pas encore eu le temps de recevoir leur avis.</span></div>`;
 }
 function avisConfBox(rows, L) {
   const S = avisAConfirmer(rows, L); CALLS.sug = S; if (!S.length) return '';
