@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v339'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v340'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -4076,7 +4076,11 @@ function setPage(k) {
   if (k === 'google') {
     if (!SEO.auto) { if (SEO.state !== 'err') loadSeo(); return `<section class="card"><span class="sub">${SEO.state === 'err' ? 'Script injoignable : ' + esc(SEO.err || '') : 'Lecture…'}</span></section>`; }
     const il7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), aFaire = (SEO.mots || []).filter((x) => { const r = seoDer(x.id); return !r || r[0] < il7; }).length;
-    return seoAutoBloc() + tpBloc() + `<section class="card" style="gap:10px"><b style="font-size:15px">Relevé à la main</b>
+    const lc = liveCfg(), mrLien = lc ? 'https://mes-reseaux.sebastien-malatier.workers.dev/#tb=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({ u: lc.url, k: lc.key }))))) : '';
+    const mrBloc = mrLien ? `<section class="card" style="gap:10px"><b style="font-size:15px">Mes réseaux</b>
+      <span class="sub">Donne à l’appli Mes réseaux le nombre de tes avis (Google, Avis Vérifiés, Trustpilot) pour numéroter les posts #ParolesDeClients. À faire une seule fois sur l’appareil où tu publies.</span>
+      <a class="btn" href="${esc(mrLien)}" target="_blank" rel="noopener">🔗 Relier Mes réseaux</a></section>` : '';
+    return seoAutoBloc() + tpBloc() + mrBloc + `<section class="card" style="gap:10px"><b style="font-size:15px">Relevé à la main</b>
       <span class="sub">Tu ouvres chaque mot clé dans Google et tu notes toi-même la position. Ça ne consomme aucune recherche du service gratuit.</span>
       <button class="btn" data-sg ${SEO.mots ? '' : 'disabled'}>${aFaire ? `▶ Faire le relevé (${aFaire} mot${aFaire > 1 ? 's' : ''} clé${aFaire > 1 ? 's' : ''})` : '▶ Refaire un relevé complet'}</button></section>
       <span class="hint" style="padding:0">Les positions relevées apparaissent dans l’onglet Visibilité › Mots clés, les avis dans Visibilité › Avis.</span>`;
