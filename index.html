@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v336'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v337'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2428,9 +2428,11 @@ function dvAlerte() { // devis consultés il y a plus de 48 h, toujours pas sign
   return V.l.filter((x) => x[8] && x[8].v && dvGroupe(x) === 'rel' && age(x[2]) <= 30 && new Date(x[8].v).getTime() <= lim).sort((p, q) => p[8].v.localeCompare(q[8].v));
 }
 const dvDepuis = (v) => { const h = Math.floor((Date.now() - new Date(v).getTime()) / 3600e3); return h < 72 ? h + ' h' : Math.floor(h / 24) + ' jours'; };
-function dvTeinte(j) { // dégradé d'ancienneté : vert → orange → rouge
-  const h = j <= 7 ? 130 - 98 * Math.max(0, j) / 7 : Math.max(0, 32 - 32 * (j - 7) / 14); // vert le jour même, orange à 7 jours, rouge à 21 jours et plus
-  return ` style="background:hsl(${Math.round(h)} 70% 40%);color:#fff"`;
+function dvTeinte(j) { // dégradé d'ancienneté : vert → orange franc (7 à 10 jours) → rouge (21 jours et plus)
+  const P = [[0, [46, 158, 79]], [4, [139, 181, 49]], [7, [242, 140, 0]], [10, [242, 140, 0]], [21, [211, 47, 47]]];
+  j = Math.max(0, Math.min(21, j)); let k = 0; while (k < P.length - 2 && j > P[k + 1][0]) k++;
+  const [a, ca] = P[k], [b, cb] = P[k + 1], t = b > a ? (j - a) / (b - a) : 0, c = ca.map((v, i) => Math.round(v + (cb[i] - v) * t));
+  return ` style="background:rgb(${c.join(',')});color:#fff"`;
 }
 function dvRouge(x) { // pastille « consulté » : ancienneté de la consultation
   if (!x[8] || !x[8].v) return ''; return dvTeinte((Date.now() - new Date(x[8].v).getTime()) / 864e5);
