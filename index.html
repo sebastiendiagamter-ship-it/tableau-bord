@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v325'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v326'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3608,7 +3608,7 @@ function vCalls() {
   if (!callsCfg()) return '<main class="narrow"><h2 class="hcal">' + LOGO_CALIN + 'Appels câlins</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
   if (!CALLS.rows) { loadCalls(); return `<main class="narrow"><h2 class="hcal">${LOGO_CALIN}Appels câlins</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${CALLS.state === 'err' ? 'Fichier injoignable' : 'Lecture du fichier…'}</b></div>${CALLS.state === 'err' ? `<span class="sub">${esc(CALLS.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
   if (!CALLS.avisTente) { CALLS.avisTente = 1; if (A) { if (!SEO.aLu) loadAvisA(); } else if (!SEO.avis) loadSeo(); } // une seule tentative : pas de boucle si le script ne répond pas
-  const AUT = A ? [] : (CALLS.autres || []); // partenaires et connaissances : leurs avis s'affichent avec les autres (fiches en lecture)
+  const AUT = CALLS.autres || []; // partenaires et connaissances : leurs avis s'affichent avec les autres (fiches en lecture)
   const LIENS = lierAvis(CALLS.rows.concat(AUT));
   const tj = (x) => { const d = jourDe(x.date); return d ? d.getTime() : 0; }, rows = CALLS.rows.slice().sort((a, b) => tj(b) - tj(a) || b.r - a.r), q = norm(CALLS.q); // du plus récent au plus ancien (date du dossier)
   const RQ = aRelancer(CALLS.rows), RQS = new Set(RQ.map((o) => o.x.r)); // clients à relancer (aussi pour Marie)
