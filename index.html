@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v316'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v317'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3546,7 +3546,7 @@ function avisOrphelins() { // avis publiés qui ne correspondent à aucune fiche
 function classerBox() {
   if (!CALLS.rows || !(SEO.avis || SEO.avisAV || SEO.avisTP)) return '';
   const O = avisOrphelins(), AU = CALLS.autres || [], np = AU.filter((x) => /^partenaire/i.test(x.type)).length, nc = AU.length - np;
-  if (!O.length && !AU.length) return '';
+  if (!O.length) return ''; // rien à classer : pas d'encadré
   const lg = (o) => `<div class="acl"><div class="acn">${platLogo(o.p)}<b>${esc(o.nom || '(sans nom)')}</b><span class="sub">${'★'.repeat(o.n)} · ${o.d.split('-').reverse().join('/')}</span></div><div class="acb">${[['Client', ''], ['Partenaire', 'Partenaire'], ['Connaissance', 'Connaissance']].map(([l, t]) => `<button type="button" class="btn2 sm2" data-acl="${esc(o.cle)}" data-act="${t}" ${CALLS.clBusy ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`;
   const au = (x) => `<div class="acl"><div class="acn"><span>${TYPES_F[/^partenaire/i.test(x.type) ? 'Partenaire' : 'Connaissance'][1]}</span><b>${esc(x.nom || '')}</b><span class="sub">${esc(String(x.com || '').slice(0, 60))}</span></div><div class="acb"><button type="button" class="btn2 sm2" data-aclt="${x.r}" data-dos="${esc(x.dossier || '')}" ${CALLS.clBusy ? 'disabled' : ''}>Mettre en client</button></div></div>`;
   return `<section class="card aclbox"><div class="row"><b>${O.length ? '🗂️ ' + O.length + ' avis à classer' : '🤝 Partenaires et connaissances'}</b>${AU.length ? `<button type="button" class="tlink" data-aclau>${CALLS.clAu ? 'Masquer' : np + ' partenaire' + (np > 1 ? 's' : '') + ' · ' + nc + ' connaissance' + (nc > 1 ? 's' : '')} ${CALLS.clAu ? '▴' : '▾'}</button>` : ''}</div>
