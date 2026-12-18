@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v326'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v327'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3704,8 +3704,8 @@ function vCalls() {
       rows.forEach((x) => { const c = LIENS[x.r]; if (c) [c].concat(c.plus || []).forEach((p) => cleC.add(p.cle)); });
       (CALLS.autres || []).forEach((x) => { const c = LIENS[x.r]; if (c) [c].concat(c.plus || []).forEach((p) => cleA.add(p.cle)); });
       const nAv = [SEO.avis, SEO.avisAV, SEO.avisTP].reduce((t, p) => t + ((p && p.l) ? p.l.length : 0), 0); if (!nAv) return '';
-      const autres = nAv - cleC.size;
-      return `<span class="sub ctx">${rows.length} fiches clients = ${n.todo} à appeler + ${n.review} sans avis (mail envoyé) + ${n.done} avec avis${nRep ? ' + ' + nRep + ' appelés sans mail d’avis' : ''}.<br>${nAv} avis publiés = ${cleC.size} avis de ces ${n.done} clients (certains en ont laissé plusieurs)${autres ? ' + ' + autres + ' de partenaires et connaissances' : ''}.</span>`;
+      const autres = nAv - cleC.size, avL = rows.filter((x) => stars(x.com) !== null && LIENS[x.r]).length, sansL = n.done - avL, plus = cleC.size - avL;
+      return `<span class="sub ctx">${rows.length} fiches clients = ${n.todo} à appeler + ${n.review} sans avis (mail envoyé) + ${n.done} avec avis${nRep ? ' + ' + nRep + ' appelés sans mail d’avis' : ''}.<br>${nAv} avis publiés = ${cleC.size} avis de clients${autres ? ' + ' + autres + ' de partenaires et connaissances' : ''}.<br>Les ${n.done} fiches avec avis : ${avL} avec leur avis retrouvé en ligne${plus ? ' (dont ' + plus + ' avis en plus, de clients qui en ont laissé plusieurs)' : ''}${sansL ? ', ' + sansL + ' notées « avis reçu » sans avis retrouvé en ligne' : ''}.</span>`;
     })()}
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     ${platBar}
