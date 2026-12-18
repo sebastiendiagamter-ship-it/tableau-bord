@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v323'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v324'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3548,7 +3548,7 @@ function avisOrphelins() { // avis publiés qui ne correspondent à aucune fiche
 function cardAutre(h, x) { // fiche partenaire ou connaissance : affichée avec son avis, sans ouverture
   const t = /^partenaire/i.test(x.type) ? '🤝 Partenaire' : '👋 Connaissance', i = h.indexOf('<span class="pls">');
   if (i > 0) h = h.slice(0, i + 18) + `<span class="pl pa">${t}</span>` + h.slice(i + 18);
-  return h.replace(/ data-open="\d+"/, ' data-autre="1"').replace(/<span class="pl none">À appeler<\/span>/, '');
+  return h.replace(/ data-open="\d+"/, ' data-autre="1"').replace(/<span class="pl none">À appeler<\/span>/, '').replace(/<span class="pl mar" title="Mail de demande d[^"]*">[^<]*<\/span>/, '');
 }
 function classerBox() {
   if (!CALLS.rows || !(SEO.avis || SEO.avisAV || SEO.avisTP)) return '';
@@ -3567,7 +3567,7 @@ async function classerAvis(cle, type) {
   CALLS.clBusy = true; CALLS.clMsg = { c: 'wait', t: 'Enregistrement…' }; render();
   try {
     const row = await sendCall({ nouveau: { nom: o.nom, date: o.d } });
-    const ch = { avis: 'OUI', com }; if (type) ch.type = type;
+    const ch = type ? { com, type } : { avis: 'OUI', com }; // partenaire ou connaissance : pas de mail d'avis
     const r2 = await sendCall({ r: row.r, dossier: row.dossier || '', champs: ch });
     if (type) (CALLS.autres = CALLS.autres || []).push(r2); else CALLS.rows.push(r2);
     CALLS.clMsg = { c: 'ok', t: '✓ ' + o.nom + ' : ' + (type ? type.toLowerCase() : 'fiche client créée') };
