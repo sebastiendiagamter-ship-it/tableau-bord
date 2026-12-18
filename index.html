@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v331'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v332'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2475,7 +2475,7 @@ function devisCarte() {
   if (!V || !V.l) return `<section class="card" style="gap:10px"><b>📄 Devis en cours</b>${msg}<span class="sub">${D && D.role === 'assistant' ? 'La liste arrive avec le relevé de demain matin.' : 'La liste arrive avec le relevé de demain matin, ou tout de suite avec ce favori depuis l’extranet Diagamter (page Missions).'}</span>${bouton}</section>`;
   const auj = nowParts().iso, age = (d) => d ? Math.round((new Date(auj + 'T12:00') - new Date(d + 'T12:00')) / 864e5) : null, P = V.prev && V.prev.refs ? new Set(V.prev.refs) : null;
   const ACT = V.l.filter((x) => age(x[2]) <= 30), vieux = V.l.length - ACT.length; // au-delà de 30 jours, le devis n'est plus suivi
-  const G = { rel: [], ec: [], web: [] }; ACT.forEach((x) => G[dvGroupe(x)].push(x)); Object.values(G).forEach((a) => a.sort((p, q) => (q[2] || '').localeCompare(p[2] || '')));
+  const G = { rel: [], ec: [], web: [] }; ACT.forEach((x) => G[dvGroupe(x)].push(x)); Object.values(G).forEach((a) => a.sort((p, q) => (p[2] || '').localeCompare(q[2] || ''))); // du plus ancien au plus récent
   const sum = (a) => a.reduce((t, x) => t + (+x[4] || 0), 0), nWeb = G.web.length;
   const nouv = P ? ACT.filter((x) => !P.has(x[0])).length : 0, partis = P ? V.prev.refs.filter((r) => !V.l.some((x) => x[0] === r)).length : 0;
   const lu = (() => { const d = new Date(V.lu), j = age(V.lu.slice(0, 10)); return (j === 0 ? 'aujourd’hui' : j === 1 ? 'hier' : 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + ' à ' + d.getHours() + 'h' + pad2(d.getMinutes()); })();
