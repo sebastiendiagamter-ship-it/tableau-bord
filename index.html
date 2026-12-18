@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v333'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v334'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2429,10 +2429,9 @@ function dvAlerte() { // devis consultés il y a plus de 48 h, toujours pas sign
   return V.l.filter((x) => x[8] && x[8].v && dvGroupe(x) === 'rel' && age(x[2]) <= 30 && new Date(x[8].v).getTime() <= lim).sort((p, q) => p[8].v.localeCompare(q[8].v));
 }
 const dvDepuis = (v) => { const h = Math.floor((Date.now() - new Date(v).getTime()) / 3600e3); return h < 72 ? h + ' h' : Math.floor(h / 24) + ' jours'; };
-function dvTeinte(j) { // même échelle pour toutes les pastilles : vert avant 48 h, puis de plus en plus rouge jusqu'à 30 jours
-  if (j < 2) return ' style="background:var(--okbg);color:var(--okink)"';
-  const t = Math.min(1, (j - 2) / 26), p = Math.round(15 + 85 * Math.sqrt(t));
-  return ` style="background:color-mix(in srgb,var(--bad) ${p}%,var(--card));color:${p > 55 ? '#fff' : 'var(--bad)'}"`;
+function dvTeinte(j) { // dégradé d'ancienneté : vert (tout récent) → orange (≈ 15 jours) → rouge (30 jours et plus)
+  const t = Math.max(0, Math.min(1, j / 30)), h = t <= .5 ? 130 - (130 - 32) * (t / .5) : 32 - 32 * ((t - .5) / .5);
+  return ` style="background:hsl(${Math.round(h)} 70% 40%);color:#fff"`;
 }
 function dvRouge(x) { // pastille « consulté » : ancienneté de la consultation
   if (!x[8] || !x[8].v) return ''; return dvTeinte((Date.now() - new Date(x[8].v).getTime()) / 864e5);
