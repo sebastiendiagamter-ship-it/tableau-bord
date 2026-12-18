@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v309'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v310'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3110,9 +3110,13 @@ function tauxAppels(rows, LIENS) {
   const R = M.filter(estRelance), avR = R.filter((x) => stars(x.com) !== null).length, S = M.filter((x) => !estRelance(x)), avS = S.filter((x) => stars(x.com) !== null).length;
   return { N, J: J.length, avJ, nJ: nJ.length, avNJ, M: M.length, A: Av.length, med: del.length >= 3 ? del[Math.floor(del.length / 2)] : null, nDel: del.length, R: R.length, avR, S: S.length, avS };
 }
+function callVieux(x) { // dossier de plus de 30 jours
+  const d = isoDe(x.date); return !!d && (Date.now() - new Date(d + 'T12:00').getTime()) > 30 * 864e5;
+}
 function callKind(x) {
   const c = up(x.contact);
   if (stars(x.com) !== null) return 'done';
+  if ((!c || c === 'NON') && callVieux(x)) return 'rep'; // pas joint depuis plus de 30 jours : plus à appeler
   if (!c || c === 'NON') return 'todo';           // pas encore joint
   if (up(x.avis) === 'OUI') return 'review';      // mail d'avis envoyé : avis à vérifier
   if (c === 'REP') return 'rep';                   // répondeur : plus dans « À appeler »
@@ -3657,7 +3661,7 @@ function vCalls() {
       <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
       <button class="ct${CALLS.f === 'review' ? ' on' : ''}" data-cf="review"><span class="lab">Sans avis</span><b>${n.review}</b></button>
       <button class="ct${CALLS.f === 'done' ? ' on' : ''}" data-cf="done"><span class="lab">Avis reçus</span><b>${n.done}${cnt ? ` <small>${fnum(sum / cnt, 1)}★</small>` : ''}</b></button>
-      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b>${rows.filter((x) => callKind(x) === 'rep').length ? `<small class="sub" style="font-size:11px">dont ${rows.filter((x) => callKind(x) === 'rep').length} sur répondeur</small>` : ''}</button>
+      <button class="ct${CALLS.f === 'all' ? ' on' : ''}" data-cf="all"><span class="lab">Tous</span><b>${rows.length}</b>${rows.filter((x) => callKind(x) === 'rep').length ? `<small class="sub" style="font-size:11px">dont ${rows.filter((x) => callKind(x) === 'rep').length} sur répondeur ou injoignables</small>` : ''}</button>
     </div>
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     ${platBar}
