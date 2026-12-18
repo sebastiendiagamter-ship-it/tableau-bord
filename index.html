@@ -348,7 +348,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .mlist{display:flex;flex-direction:column}
 .mrow{display:flex;align-items:center;gap:10px;border:none;border-top:1px solid var(--line);background:none;padding:9px 2px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .mrow:first-child{border-top:none}
-.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.mtag.tt{background:var(--kobg);color:var(--bad)}
+.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.aclbox{gap:10px}.acll{display:flex;flex-direction:column;max-height:420px;overflow:auto}.acl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent);flex-wrap:wrap}.acn{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.acb{display:flex;gap:6px}.mtag.tt{background:var(--kobg);color:var(--bad)}
 .fld{display:flex;flex-direction:column;gap:6px}
 /* fiche guidée */
 .stp{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 10px;padding:14px 0;border-top:1px solid var(--line)}
@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v312'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v313'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3063,7 +3063,8 @@ async function loadCalls(force) {
     const j = await (await fetch(callUrl('&appels=1'), { signal: ctl.signal, cache: 'no-store', redirect: 'follow' })).json();
     clearTimeout(tm);
     if (!j || !j.ok || !j.rows) throw new Error(j && j.erreur || 'réponse invalide');
-    CALLS.rows = normAppels(j.rows); CALLS.ign = j.ign || CALLS.ign || { dbl: [], avis: [] }; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
+    { const tous = normAppels(j.rows), typ = (x) => String(x.type || '').trim().toLowerCase(); CALLS.rows = tous.filter((x) => !typ(x)); CALLS.autres = tous.filter((x) => typ(x)); } // partenaires et connaissances : à part, hors statistiques clients
+    CALLS.ign = j.ign || CALLS.ign || { dbl: [], avis: [] }; CALLS.opt = j.options || {}; CALLS.at = j.at; CALLS.notif = j.notif || null; CALLS.marie = j.marie || []; CALLS.state = 'ok';
   } catch (e) { CALLS.state = 'err'; CALLS.err = e.message === 'Failed to fetch' ? 'pas de connexion' : e.message; }
   if (CALLS.state === 'ok' && D.role !== 'assistant' && j0Sync()) {} // envois discrets au script (doublons écartés sur cet appareil, saisonnalité)
   CALLS.busy = false; hdr(); callsBadge(); if (state.tab === 'calls' || (state.tab === 'home' && !waiting()) || (state.tab === 'seo' && (SEO.vue === 'avis' || D.role === 'assistant'))) render();
@@ -3418,11 +3419,11 @@ function lierAvis0(rows) {
   });
   cand.sort((a, b) => b.s - a.s); const pris = new Set(), lien = {};
   cand.forEach((c) => { if (!lien[c.row] && !pris.has(c.cle)) { lien[c.row] = c; pris.add(c.cle); } });
-  rows.forEach((x) => { const N = avisNotes(x.com); if (N.length < 2) return; const c0 = lien[x.r], deja = new Set(c0 ? [c0.nomP] : []);
-    N.forEach((e) => { if (deja.has(e.p)) return; const P0 = P.find((p) => p[2] === e.p), src = P0 && P0[1]; if (!src || !src.l) return;
-      const r = src.l.find((r) => r[0] && r[0].slice(5, 10) === e.du && (+r[1] || 0) === e.n && !pris.has(P0[0] + '|' + r[0] + '|' + r[3])); if (!r) return;
-      const c = { row: x.r, cle: P0[0] + '|' + r[0] + '|' + r[3], r, k: P0[0], nomP: e.p, meme: true }; pris.add(c.cle); deja.add(e.p);
-      if (c0) (c0.plus = c0.plus || []).push(c); else lien[x.r] = c; }); });
+  rows.forEach((x) => { const N = avisNotes(x.com).filter((e) => e.du); if (!N.length) return; const c0 = lien[x.r], d0 = jourDe(x.date);
+    N.forEach((e) => { if (c0 && c0.nomP === e.p && c0.r[0] && c0.r[0].slice(5, 10) === e.du) return; const P0 = P.find((p) => p[2] === e.p), src = P0 && P0[1]; if (!src || !src.l) return;
+      const r = src.l.find((r) => { if (!r[0] || r[0].slice(5, 10) !== e.du || (+r[1] || 0) !== e.n || pris.has(P0[0] + '|' + r[0] + '|' + r[3])) return false; const j = d0 ? (jourDe(r[0]) - d0) / 864e5 : 0; return j >= -10 && j <= 365; }); if (!r) return;
+      const c = { row: x.r, cle: P0[0] + '|' + r[0] + '|' + r[3], r, k: P0[0], nomP: e.p, meme: true }; pris.add(c.cle);
+      const cur = lien[x.r]; if (cur) (cur.plus = cur.plus || []).push(c); else lien[x.r] = c; }); });
   return lien;
 }
 // Avis repliés sur 3 lignes : on compare la hauteur repliée et dépliée (fiable sur tous les navigateurs) ; le texte lui-même se touche pour déplier
@@ -3534,6 +3535,37 @@ const etatCourt = (x) => [x.contact ? ({ OUI: 'Joint', REP: 'Répondeur', NON: '
 const DBL_CH = [['dossier', 'Dossier'], ['date', 'Date'], ['nom', 'Nom'], ['tel', 'Téléphone'], ['mail', 'E-mail'], ['contact', 'Joint'], ['avis', 'Mail d’avis'], ['satisf', 'Satisfait'], ['com', 'Commentaire'], ['relance', 'Relance'], ['relanceLe', 'Relancé le']]; // ordre = colonnes A à K du fichier
 const dblVal = (x, k) => String(x[k] == null ? '' : x[k]).trim();
 function dblDefaut(d) { const c = {}; DBL_CH.forEach(([k], i) => { const a = dblVal(d.g, k), b = dblVal(d.x, k); c[i] = !a && b ? 'x' : k === 'com' && a && b && a !== b ? '2' : 'g'; }); return c; }
+// ---- Avis sans fiche : à classer (client, partenaire, connaissance) ; partenaires et connaissances gardés à part ----
+const TYPES_F = { Partenaire: ['Partenaire', '🤝'], Connaissance: ['Connaissance', '👋'] };
+function avisOrphelins() { // avis publiés qui ne correspondent à aucune fiche (clients, partenaires ou connaissances)
+  const tous = (CALLS.rows || []).concat(CALLS.autres || []), L = lierAvis(tous), pris = new Set(); Object.values(L).forEach((c) => { pris.add(c.cle); (c.plus || []).forEach((p) => pris.add(p.cle)); });
+  const o = []; [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']].forEach(([k, src, p]) => ((src && src.l) || []).forEach((r) => { const cle = k + '|' + r[0] + '|' + r[3]; if (!pris.has(cle) && !(CALLS.classe || {})[cle]) o.push({ cle, p, d: String(r[0]).slice(0, 10), n: +r[1] || 0, nom: String(r[3] || '').trim() }); }));
+  return o.sort((a, b) => b.d.localeCompare(a.d));
+}
+function classerBox() {
+  if (!CALLS.rows || !(SEO.avis || SEO.avisAV || SEO.avisTP)) return '';
+  const O = avisOrphelins(), AU = CALLS.autres || [], np = AU.filter((x) => /^partenaire/i.test(x.type)).length, nc = AU.length - np;
+  if (!O.length && !AU.length) return '';
+  const lg = (o) => `<div class="acl"><div class="acn">${platLogo(o.p)}<b>${esc(o.nom || '(sans nom)')}</b><span class="sub">${'★'.repeat(o.n)} · ${o.d.split('-').reverse().join('/')}</span></div><div class="acb">${[['Client', ''], ['Partenaire', 'Partenaire'], ['Connaissance', 'Connaissance']].map(([l, t]) => `<button type="button" class="btn2 sm2" data-acl="${esc(o.cle)}" data-act="${t}" ${CALLS.clBusy ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`;
+  const au = (x) => `<div class="acl"><div class="acn"><span>${TYPES_F[/^partenaire/i.test(x.type) ? 'Partenaire' : 'Connaissance'][1]}</span><b>${esc(x.nom || '')}</b><span class="sub">${esc(String(x.com || '').slice(0, 60))}</span></div><div class="acb"><button type="button" class="btn2 sm2" data-aclt="${x.r}" data-dos="${esc(x.dossier || '')}" ${CALLS.clBusy ? 'disabled' : ''}>Mettre en client</button></div></div>`;
+  return `<section class="card aclbox"><div class="row"><b>${O.length ? '🗂️ ' + plur(O.length, 'avis') + ' à classer' : '🤝 Partenaires et connaissances'}</b>${AU.length ? `<button type="button" class="tlink" data-aclau>${CALLS.clAu ? 'Masquer' : np + ' partenaire' + (np > 1 ? 's' : '') + ' · ' + nc + ' connaissance' + (nc > 1 ? 's' : '')} ${CALLS.clAu ? '▴' : '▾'}</button>` : ''}</div>
+    ${CALLS.clMsg ? `<span class="msg ${CALLS.clMsg.c}" role="status">${esc(CALLS.clMsg.t)}</span>` : ''}
+    ${O.length ? `<span class="sub">Avis publiés qui ne correspondent à aucune fiche. Un client ou un partenaire devient une fiche (marquée « avis reçu ») ; une connaissance est mise de côté, hors statistiques.</span><div class="acll">${O.map(lg).join('')}</div>` : ''}
+    ${CALLS.clAu && AU.length ? `<div class="acll">${AU.map(au).join('')}</div>` : ''}</section>`;
+}
+async function classerAvis(cle, type) {
+  const o = avisOrphelins().find((z) => z.cle === cle); if (!o) return;
+  const P = o.p === 'Avis vérifiés' ? 'Avis Vérifiés' : o.p, com = o.n + ' étoiles ' + P + ' (du ' + o.d.slice(8, 10) + '/' + o.d.slice(5, 7) + ')';
+  CALLS.clBusy = true; CALLS.clMsg = { c: 'wait', t: 'Enregistrement…' }; render();
+  try {
+    const row = await sendCall({ nouveau: { nom: o.nom, date: o.d } });
+    const ch = { avis: 'OUI', com }; if (type) ch.type = type;
+    const r2 = await sendCall({ r: row.r, dossier: row.dossier || '', champs: ch });
+    if (type) (CALLS.autres = CALLS.autres || []).push(r2); else CALLS.rows.push(r2);
+    CALLS.clMsg = { c: 'ok', t: '✓ ' + o.nom + ' : ' + (type ? type.toLowerCase() : 'fiche client créée') };
+  } catch (e) { CALLS.clMsg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
+  CALLS.clBusy = false; render();
+}
 function dblBox() {
   const L = doublons(); if (!L.length) return '';
   return `<section class="card dblb"><b>🔁 ${L.length > 1 ? L.length + ' doublons possibles' : 'Un doublon possible'}</b>
@@ -3650,7 +3682,7 @@ function vCalls() {
     </section>` : '';
   const relBox = ''; // les clients à relancer sont maintenant des cases bleues (filtre « À relancer »)
   return `<main class="narrow calls">
-    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${dblBox()}${relBox}
+    <h2 class="hcal">${LOGO_CALIN}Appels câlins</h2>${notifBox}${notifPrev}${marieBox}${dblBox()}${relBox}${A || q ? '' : classerBox()}
     <div class="ctiles">
       <button class="ct${CALLS.f === 'todo' ? ' on' : ''}${n.todo ? ' urg' : ''}" data-cf="todo"><span class="lab">À appeler</span><b>${n.todo}</b></button>
       <button class="ct${CALLS.f === 'rel' ? ' on' : ''}${RQ.length ? ' rq' : ''}" data-cf="rel"><span class="lab">À relancer</span><b>${RQ.length}</b></button>
@@ -3774,6 +3806,11 @@ function bindCalls(v) {
     catch (e) { CALLS.msg = { c: 'ko', t: 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'pas de connexion' : e.message) }; }
     CALLS.saving = false; render();
   };
+  v.querySelectorAll('[data-acl]').forEach((b) => b.onclick = () => classerAvis(b.dataset.acl, b.dataset.act));
+  v.querySelectorAll('[data-aclau]').forEach((b) => b.onclick = () => { CALLS.clAu = !CALLS.clAu; render(); });
+  v.querySelectorAll('[data-aclt]').forEach((b) => b.onclick = async () => { const r = +b.dataset.aclt; CALLS.clBusy = true; render();
+    try { const row = await sendCall({ r, dossier: b.dataset.dos || '', champs: { type: '' } }); CALLS.autres = (CALLS.autres || []).filter((x) => x.r !== r); CALLS.rows.push(row); CALLS.clMsg = { c: 'ok', t: '✓ ' + (row.nom || '') + ' remis en client' }; }
+    catch (e) { CALLS.clMsg = { c: 'ko', t: 'Non enregistré : ' + e.message }; } CALLS.clBusy = false; render(); });
   const ad = v.querySelector('[data-cadd]'); if (ad) ad.onclick = () => { CALLS.add = !CALLS.add; CALLS.msg = null; if (!CALLS.add) { CALLS.ocr = null; CALLS.ocrHist = []; CALLS.auto = null; } render(); };
   const op = v.querySelector('[data-ocrpaste]'); if (op) op.onclick = ocrColler;
   const oa = v.querySelector('[data-ocrann]'); if (oa) oa.onclick = () => { // annule la dernière image : cases et texte lus remis comme avant
