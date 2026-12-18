@@ -747,7 +747,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v296'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v297'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3575,7 +3575,7 @@ function vCalls() {
   const P = CALLS.nPrev, notifPrev = A || !P ? '' : `<section class="card nprev" style="gap:10px">
       <b style="font-size:15px">Aperçu du mail à Marie</b>
       <div class="sub" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px"><span>À</span><b style="color:var(--ink)">${esc(P.a || 'Marie')}</b><span>Objet</span><b style="color:var(--ink)">${esc(P.sujet)}</b></div>
-      <iframe class="nfr" sandbox="allow-same-origin" title="Aperçu du mail" srcdoc="${esc(P.html)}"></iframe>
+      <iframe class="nfr" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" title="Aperçu du mail" srcdoc="${esc('<base target="_blank">' + P.html)}"></iframe>
       <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><button class="btn2" data-nannule ${CALLS.nBusy ? 'disabled' : ''}>Annuler</button><button class="btn" data-nenvoi ${CALLS.nBusy ? 'disabled' : ''}>${CALLS.nBusy === 'envoi' ? 'Envoi…' : 'Envoyer à Marie'}</button></div>
     </section>`;
   const LIB = { contact: 'Tél.', avis: 'Mail', satisf: 'Satisfait', com: '', relance: 'Relance', nom: 'Nom', tel: 'Tél.', mail: 'E-mail' };
