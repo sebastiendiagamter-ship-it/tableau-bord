@@ -348,7 +348,7 @@ nav.tabs button[data-tab=calls]{position:relative}
 .mlist{display:flex;flex-direction:column}
 .mrow{display:flex;align-items:center;gap:10px;border:none;border-top:1px solid var(--line);background:none;padding:9px 2px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .mrow:first-child{border-top:none}
-.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.aclbox{gap:10px}.acll{display:flex;flex-direction:column;max-height:420px;overflow:auto}.acl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent);flex-wrap:wrap}.acn{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.acb{display:flex;gap:6px}.mtag.tt{background:var(--kobg);color:var(--bad)}
+.mtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--ord);border-radius:5px;padding:1px 5px;vertical-align:2px}.aclbox{gap:10px}.acll{display:flex;flex-direction:column;max-height:420px;overflow:auto}.acl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--mut) 14%,transparent);flex-wrap:wrap}.acn{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.acb{display:flex;gap:6px}.mtag.pa{background:color-mix(in srgb,var(--blue,#2563eb) 14%,transparent);color:var(--blue,#2563eb)}.mtag.tt{background:var(--kobg);color:var(--bad)}
 .fld{display:flex;flex-direction:column;gap:6px}
 /* fiche guidée */
 .stp{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 10px;padding:14px 0;border-top:1px solid var(--line)}
@@ -748,7 +748,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v321'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v322'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -3488,7 +3488,7 @@ function tauxMois(rows, L) { // 6 derniers mois (mois du dossier) : fiches, mail
   const pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
   return `<div class="txm" role="table" aria-label="Avis reçus par mois et par plateforme"><div class="txr txh" role="row"><span role="columnheader">Mois</span><span role="columnheader">Fiches</span><span role="columnheader">1er mail</span><span role="columnheader">Relances</span><span role="columnheader" title="Google">${platLogo('Google')}</span><span role="columnheader" title="Avis Vérifiés">${platLogo('Avis vérifiés')}</span><span role="columnheader" title="Trustpilot">${platLogo('Trustpilot')}</span><span role="columnheader">Taux</span></div>
     ${M.map((o) => `<div class="txr" role="row"><span role="cell">${o.l}</span><span role="cell">${o.f || '·'}</span><span role="cell">${o.m || '·'}</span><span role="cell">${o.rl || '·'}</span><span role="cell">${o.g || '·'}</span><span role="cell">${o.av || '·'}</span><span role="cell">${o.tp || '·'}</span><span role="cell"><b>${pc(o.ac || 0, o.m)}</b></span></div>`).join('')}
-    <span class="sub" style="font-size:11.5px">Fiches et mails : mois du dossier · logos : avis publiés dans le mois · taux = avis de clients publiés dans le mois / 1ers mails du mois (hors partenaires et connaissances). Les dossiers récents n’ont pas encore eu le temps de recevoir leur avis.</span></div>`;
+    <span class="sub" style="font-size:11.5px">Fiches et mails : mois du dossier · logos : avis publiés dans le mois · taux = avis publiés dans le mois / 1ers mails du mois. Les dossiers récents n’ont pas encore eu le temps de recevoir leur avis.</span></div>`;
 }
 function avisConfBox(rows, L) {
   const S = avisAConfirmer(rows, L); CALLS.sug = S; if (!S.length) return '';
@@ -3544,6 +3544,11 @@ function avisOrphelins() { // avis publiés qui ne correspondent à aucune fiche
   const tous = (CALLS.rows || []).concat(CALLS.autres || []), L = lierAvis(tous), pris = new Set(); Object.values(L).forEach((c) => { pris.add(c.cle); (c.plus || []).forEach((p) => pris.add(p.cle)); });
   const o = []; [['g', SEO.avis, 'Google'], ['av', SEO.avisAV, 'Avis vérifiés'], ['tp', SEO.avisTP, 'Trustpilot']].forEach(([k, src, p]) => ((src && src.l) || []).forEach((r) => { const cle = k + '|' + r[0] + '|' + r[3]; if (!pris.has(cle) && !(CALLS.classe || {})[cle]) o.push({ cle, p, d: String(r[0]).slice(0, 10), n: +r[1] || 0, nom: String(r[3] || '').trim() }); }));
   return o.sort((a, b) => b.d.localeCompare(a.d));
+}
+function cardAutre(h, x) { // fiche partenaire ou connaissance : affichée avec son avis, sans ouverture
+  const t = /^partenaire/i.test(x.type) ? '🤝 Partenaire' : '👋 Connaissance', i = h.indexOf('class="cnm"'), j = i < 0 ? -1 : h.indexOf('</b>', i);
+  if (j > 0) h = h.slice(0, j) + ` <span class="mtag pa">${t}</span>` + h.slice(j);
+  return h.replace(/ data-open="\d+"/, ' data-autre="1"').replace(/<span class="pl none">À appeler<\/span>/, '');
 }
 function classerBox() {
   if (!CALLS.rows || !(SEO.avis || SEO.avisAV || SEO.avisTP)) return '';
@@ -3603,17 +3608,18 @@ function vCalls() {
   if (!callsCfg()) return '<main class="narrow"><h2 class="hcal">' + LOGO_CALIN + 'Appels câlins</h2><p class="hint">Lien avec le script Google absent : reconnecte-toi.</p></main>';
   if (!CALLS.rows) { loadCalls(); return `<main class="narrow"><h2 class="hcal">${LOGO_CALIN}Appels câlins</h2><section class="card hero" aria-busy="true"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${CALLS.state === 'err' ? 'Fichier injoignable' : 'Lecture du fichier…'}</b></div>${CALLS.state === 'err' ? `<span class="sub">${esc(CALLS.err || '')} · tire vers le bas pour réessayer</span>` : ''}</section></main>`; }
   if (!CALLS.avisTente) { CALLS.avisTente = 1; if (A) { if (!SEO.aLu) loadAvisA(); } else if (!SEO.avis) loadSeo(); } // une seule tentative : pas de boucle si le script ne répond pas
-  const LIENS = lierAvis(CALLS.rows);
+  const AUT = A ? [] : (CALLS.autres || []); // partenaires et connaissances : leurs avis s'affichent avec les autres (fiches en lecture)
+  const LIENS = lierAvis(CALLS.rows.concat(AUT));
   const tj = (x) => { const d = jourDe(x.date); return d ? d.getTime() : 0; }, rows = CALLS.rows.slice().sort((a, b) => tj(b) - tj(a) || b.r - a.r), q = norm(CALLS.q); // du plus récent au plus ancien (date du dossier)
   const RQ = aRelancer(CALLS.rows), RQS = new Set(RQ.map((o) => o.x.r)); // clients à relancer (aussi pour Marie)
   const n = { todo: 0, review: 0, done: 0 }; let sum = 0, cnt = 0;
   rows.forEach((x) => { const k = callKind(x); if (k === 'todo') n.todo++; else if (k === 'review') n.review++; if (k === 'done') { n.done++; sum += stars(x.com); cnt++; } });
   const flt = { todo: (x) => callKind(x) === 'todo', rel: (x) => RQS.has(x.r), review: (x) => callKind(x) === 'review', done: (x) => callKind(x) === 'done', all: () => true }[CALLS.f];
   const platOn = CALLS.plat && (CALLS.f === 'done' || CALLS.f === 'all'); // filtre par plateforme d'avis
-  const nPlat = { Google: 0, 'Avis vérifiés': 0, Trustpilot: 0 }; rows.forEach((x) => { if (stars(x.com) !== null) { platsFiche(x, LIENS).forEach((p) => { if (p in nPlat) nPlat[p]++; }); } });
+  const nPlat = { Google: 0, 'Avis vérifiés': 0, Trustpilot: 0 }; rows.concat(AUT).forEach((x) => { if (stars(x.com) !== null) { platsFiche(x, LIENS).forEach((p) => { if (p in nPlat) nPlat[p]++; }); } });
   const platBar = CALLS.f === 'done' || CALLS.f === 'all' ? `<div class="pfil" role="group" aria-label="Filtrer par plateforme"><button type="button" class="${!CALLS.plat ? 'on' : ''}" data-cplat="">Toutes <small>${n.done}</small></button>${[['Google', 'Google'], ['Avis vérifiés', 'Avis Vérifiés'], ['Trustpilot', 'Trustpilot']].map(([k, l]) => `<button type="button" class="${CALLS.plat === k ? 'on' : ''}" data-cplat="${k}" aria-pressed="${CALLS.plat === k}">${platLogo(k)}${l} <small>${nPlat[k]}</small></button>`).join('')}</div>` : '';
   const MQ = !A && !q ? marieAVoir().filter((m) => rows.some((y) => y.r === m.r)).reverse() : [], MQS = new Set(MQ.map((m) => m.r)); // fiches modifiées par Marie : affichées en haut tant que tu ne les as pas vues
-  const list = rows.filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r))
+  const list = (CALLS.f === 'done' || q ? rows.concat(AUT).sort((a, b) => tj(b) - tj(a) || b.r - a.r) : rows).filter((x) => q || (x.r === CALLS.open && !(CALLS.f === 'todo' && RQS.has(x.r))) || flt(x)).filter((x) => !q || norm(x.nom + ' ' + x.dossier + ' ' + x.mail + ' ' + x.tel).includes(q)).filter((x) => !MQS.has(x.r))
     .filter((x) => !platOn || (stars(x.com) !== null && platsFiche(x, LIENS).includes(CALLS.plat)));
   const opts = (k, cur, list) => (list || (CALLS.opt[k] && CALLS.opt[k].length ? CALLS.opt[k] : ['OUI', 'NON'])).concat(k === 'relance' ? [] : ['']).map((o) => `<button type="button" class="${String(cur || '') === String(o) ? 'on' : ''}" data-set="${k}" data-v="${esc(o)}">${o ? esc(o) : '—'}</button>`).join('');
   // fiche guidée : une question par étape, dans l'ordre de l'appel ; toucher un choix déjà actif l'efface
@@ -3696,7 +3702,7 @@ function vCalls() {
     <input class="inp txt" id="cq" type="search" placeholder="Rechercher un nom, un dossier…" value="${esc(CALLS.q)}" aria-label="Rechercher">
     ${platBar}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px"><span class="sub">${q ? 'Recherche dans tous les dossiers' : CALLS.f === 'todo' ? 'Pas encore appelés' : CALLS.f === 'rel' ? `Mail d’avis reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, toujours pas d’avis` : CALLS.f === 'review' ? 'Mail d’avis envoyé, pas encore d’avis · avis Google, Avis Vérifiés et Trustpilot vérifiés automatiquement chaque matin' + (SEO.avis && SEO.avis.lu ? ' (dernière lecture Google ' + fdate(SEO.avis.lu.slice(0, 10), false).replace(/^le /, 'le ') + ' à ' + SEO.avis.lu.slice(11, 16).replace(':', 'h') + ')' : '') : CALLS.f === 'done' ? (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) + ' notés' : 'Avis notés, toutes plateformes') : (platOn ? 'Avis ' + (CALLS.plat === 'Avis vérifiés' ? 'Avis Vérifiés' : CALLS.plat) : 'Tous les dossiers')} · ${plur(list.length, 'dossier')}</span></div>
-    ${list.length ? `<div class="clist">${list.map(card).join('')}</div>` : `<p class="hint" style="text-align:center">${CALLS.f === 'todo' && !q && RQ.length ? 'Personne à appeler pour l’instant.' : 'Aucun dossier ici.'}</p>`}
+    ${list.length ? `<div class="clist">${list.map((x) => x.type ? cardAutre(card(x), x) : card(x)).join('')}</div>` : `<p class="hint" style="text-align:center">${CALLS.f === 'todo' && !q && RQ.length ? 'Personne à appeler pour l’instant.' : 'Aucun dossier ici.'}</p>`}
     ${CALLS.f === 'todo' && !q && RQ.length ? `<div style="padding:4px 4px 0"><span class="sub" style="color:var(--blue);font-weight:700">📨 À relancer · ${plur(RQ.length, 'dossier')}</span> <span class="sub">· mail reçu il y a plus de ${RELANCE_J} jours et moins de ${RELANCE_MAX} jours, sans avis</span></div><div class="clist">${rows.filter((x) => RQS.has(x.r)).map(card).join('')}</div>` : ''}
     ${!q && CALLS.f !== 'todo' ? avisConfBox(rows, LIENS) : ''}
     ${tauxBox}
