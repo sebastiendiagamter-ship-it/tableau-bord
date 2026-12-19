@@ -1,5 +1,5 @@
-// TB_WIDGET v7 — Tableau de bord : widget Scriptable (code public, sans clé).
-// Widgets selon CONF.type : « ca » (chiffre d'affaires), « avis » (objectif d'avis du mois), « fiche » (fiche Google), « appo » (apporteurs d'affaires) ; « vis » et « mix » restent pour les widgets déjà installés.
+// TB_WIDGET v8 — Tableau de bord : widget Scriptable (code public, sans clé).
+// Widgets selon CONF.type : « ca » (chiffre d'affaires), « avis » (objectif d'avis du mois), « fiche » (fiche Google), « appo » (apporteurs d'affaires), « devis » (devis en cours), « appels » (appels câlins) ; « vis » et « mix » restent pour les widgets déjà installés.
 // Chargé par le petit script installé dans Scriptable, qui fournit CONF (adresse, clé, objectifs de secours, saisonnalité).
 const BLANC = Color.white(), ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), FONCE = new Color("#5C2104");
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -731,6 +731,177 @@ async function mainAppo(fam, xl) {
   return w;
 }
 
+// ---- Devis en cours (DiagPilot, relevés chaque matin) ----
+const JMS = 864e5, jDepuis = (iso) => iso ? (Date.now() - new Date(String(iso).length <= 10 ? iso + "T12:00:00" : iso).getTime()) / JMS : 999;
+function teinte(j) { // même dégradé que l'appli : vert → orange (7 à 10 jours) → rouge (21 jours et plus)
+  const P = [[0, [46, 158, 79]], [4, [139, 181, 49]], [7, [242, 140, 0]], [10, [242, 140, 0]], [21, [211, 47, 47]]];
+  j = Math.max(0, Math.min(21, j)); let k = 0; while (k < P.length - 2 && j > P[k + 1][0]) k++;
+  const [a, ca] = P[k], [b, cb] = P[k + 1], t = b > a ? (j - a) / (b - a) : 0, c = ca.map((v, i) => Math.round(v + (cb[i] - v) * t));
+  return new Color("#" + c.map((v) => p2(v.toString(16))).join(""));
+}
+const duree = (j) => j < 2 ? Math.max(1, Math.round(j * 24)) + " h" : Math.round(j) + " j";
+function calcDevis(s) {
+  const V = s && s.prescr && s.prescr.devis; if (!V || !V.l) return null;
+  const now = new Date(), mois = now.getFullYear() + "-" + p2(now.getMonth() + 1), cat = (x) => x[7] === "web" ? "web" : x[7] === "ec" ? "ec" : "rel";
+  const act = V.l.filter((x) => jDepuis(x[2]) <= 30), rel = act.filter((x) => cat(x) === "rel").map((x) => { const v = x[8] && x[8].v; return { nom: String(x[5] || "n° " + x[0]).replace(/\s+/g, " ").trim(), px: +x[4] || 0, j: v ? jDepuis(v) : jDepuis(x[2]), vu: !!v }; });
+  rel.sort((a, b) => b.j - a.j);
+  const web = V.l.filter((x) => cat(x) === "web" && String(x[2]).startsWith(mois)), q15 = V.l.filter((x) => cat(x) !== "web" && jDepuis(x[2]) < 15);
+  return { rel, nRel: rel.length, caRel: rel.reduce((t, x) => t + x.px, 0), alerte: rel.filter((x) => x.vu && x.j >= 2).length, nWeb: web.length, caWeb: web.reduce((t, x) => t + (+x[4] || 0), 0),
+    ca15: q15.reduce((t, x) => t + (+x[4] || 0), 0), n15: q15.length, ec: act.filter((x) => cat(x) === "ec").length, lu: V.lu, mois: MOIS[now.getMonth()] };
+}
+function pastille(st, x, taille) { const p = st.addStack(); p.backgroundColor = teinte(x.j); p.cornerRadius = 6; p.setPadding(2, 6, 2, 6); txt(p, (x.vu ? "👁 " : "✉ ") + duree(x.j), taille || 9, true); }
+function ligneDevis(w, x, W, taille) {
+  const r = w.addStack(); r.centerAlignContent(); r.size = new Size(W, 0);
+  const n = r.addStack(); n.size = new Size(W - 120, 0); txt(n, x.nom, taille || 11, true, 0.95); n.addSpacer();
+  r.addSpacer(); const pr = r.addStack(); pr.size = new Size(54, 0); pr.addSpacer(); txt(pr, eur(x.px), taille || 11, true); r.addSpacer(6);
+  const pc = r.addStack(); pc.size = new Size(58, 0); pc.addSpacer(); pastille(pc, x);
+}
+function devisPetit(w, d, frais) {
+  w.setPadding(13, 14, 11, 14);
+  txt(w, "DEVIS EN COURS", 10, true, 0.85); w.addSpacer(2);
+  txt(w, String(d.nRel), 30, true); txt(w, "à relancer · " + eur(d.caRel), 11, true, 0.95);
+  w.addSpacer(5);
+  const l = (t, v) => { const r = w.addStack(); txt(r, t, 10, false, 0.85); r.addSpacer(); txt(r, v, 10, true); };
+  l("Vus > 48 h", String(d.alerte)); l("Web · " + d.mois.slice(0, 4) + ".", String(d.nWeb));
+  w.addSpacer(); if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
+}
+function devisMoyen(w, d, frais) {
+  const W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const ligne = w.addStack();
+  const g1 = ligne.addStack(); g1.layoutVertically(); g1.size = new Size(Math.round(W * 0.36), 0);
+  txt(g1, "DEVIS", 11, true, 0.85); txt(g1, "30 derniers jours", 9, false, 0.75); g1.addSpacer(3);
+  txt(g1, String(d.nRel), 30, true); txt(g1, "à relancer", 10, true, 0.95); txt(g1, eur(d.caRel), 10, false, 0.9);
+  g1.addSpacer(3); txt(g1, "Web " + d.mois + " : " + d.nWeb, 9, false, 0.8);
+  ligne.addSpacer(10);
+  const g2 = ligne.addStack(); g2.layoutVertically(); const W2 = W - Math.round(W * 0.36) - 10;
+  d.rel.slice(0, 4).forEach((x, i) => { if (i) g2.addSpacer(4); const r = g2.addStack(); r.centerAlignContent(); const n = r.addStack(); n.size = new Size(W2 - 64, 0); txt(n, x.nom, 10, true, 0.95); n.addSpacer(); r.addSpacer(); pastille(r, x); });
+  if (!d.rel.length) txt(g2, "Aucun devis à relancer", 11, false, 0.85);
+  w.addSpacer();
+}
+function devisGrand(w, d, frais, xl) {
+  const W = largeur() - 32; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (!logo(h, 17)) txt(h, "DEVIS EN COURS", 12, true, 0.85); h.addSpacer(); txt(h, frais ? "30 derniers jours" : "Hors connexion", 10, false, 0.75);
+  w.addSpacer(8);
+  const tw = (W - 16) / 3, r1 = w.addStack();
+  tuileV(r1, "À relancer", String(d.nRel), tw, eur(d.caRel)); r1.addSpacer(8);
+  tuileV(r1, "Vus > 48 h", String(d.alerte), tw, "pas signés"); r1.addSpacer(8);
+  tuileV(r1, "Web · " + d.mois, String(d.nWeb), tw, eur(d.caWeb));
+  w.addSpacer(6);
+  const q = w.addStack(); txt(q, "Devis hors web de moins de 15 jours : " + eur(d.ca15) + " (" + d.n15 + ")", 10, false, 0.85); q.addSpacer();
+  w.addSpacer(8); titre(w, "À relancer, du plus ancien au plus récent", "👁 vu · ✉ envoyé"); w.addSpacer(4);
+  const nb = xl ? 14 : 7; d.rel.slice(0, nb).forEach((x, i) => { if (i) w.addSpacer(4); ligneDevis(w, x, W); });
+  if (d.rel.length > nb) { w.addSpacer(4); txt(w, "+ " + (d.rel.length - nb) + " autres dans l’appli", 9, false, 0.75); }
+  if (!d.rel.length) txt(w, "Aucun devis à relancer 👍", 12, false, 0.9);
+  w.addSpacer();
+}
+async function mainDevis(fam, xl) {
+  const rv = await lireVis(), w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 60 * 60 * 1000);
+  const d = rv ? calcDevis(rv.s) : null;
+  if (fam.startsWith("accessory")) {
+    if (!d) { w.addText("Devis indisponibles"); return w; }
+    if (fam === "accessoryInline") { w.addText("Devis : " + d.nRel + " à relancer · " + d.alerte + " vus > 48 h"); return w; }
+    const a = w.addText("Devis à relancer"); a.font = Font.semiboldSystemFont(12);
+    const b = w.addText(String(d.nRel)); b.font = Font.boldSystemFont(20);
+    if (fam !== "accessoryCircular") { const c = w.addText(eur(d.caRel) + " · " + d.alerte + " vus > 48 h"); c.font = Font.systemFont(11); c.minimumScaleFactor = 0.7; }
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  if (!d) { w.setPadding(14, 14, 14, 14); txt(w, "Devis en cours", 13, true); w.addSpacer(6); txt(w, rv ? "Pas encore de relevé des devis" : "Script injoignable", 12, false, 0.8); return w; }
+  if (fam === "small") devisPetit(w, d, rv.frais); else if (fam === "medium") devisMoyen(w, d, rv.frais); else devisGrand(w, d, rv.frais, xl);
+  return w;
+}
+
+// ---- Appels câlins (fichier « Appels calin ») ----
+async function lireAppels() {
+  const fm = FileManager.local(), f = fm.joinPath(fm.documentsDirectory(), "tableau-bord-widget-appels.json");
+  try {
+    const r = new Request(CONF.url + "?k=" + encodeURIComponent(CONF.cle) + "&appels=1&t=" + Date.now()); r.timeoutInterval = 25;
+    const j = await r.loadJSON(); if (!j || !j.ok || !j.rows) throw new Error("réponse invalide");
+    fm.writeString(f, JSON.stringify(j)); return { j, frais: true };
+  } catch (e) { if (fm.fileExists(f)) return { j: JSON.parse(fm.readString(f)), frais: false }; return null; }
+}
+const etoiles = (t) => { const m = /([1-5])\s*(?:[ée]toiles?|\*|★)/i.exec(t || ""); return m ? +m[1] : null; };
+const isoFr = (d) => { const m = String(d || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + "-" + p2(m[2]) + "-" + p2(m[1]) : String(d || "").slice(0, 10); };
+function calcAppels(j, s) {
+  const up = (v) => String(v || "").trim().toUpperCase(), cli = j.rows.filter((x) => !String(x.type || "").trim());
+  const k = (x) => etoiles(x.com) !== null ? "done" : up(x.avis) === "OUI" ? "review" : !up(x.contact) ? "todo" : "rep";
+  const n = { todo: 0, review: 0, done: 0, rep: 0 }; cli.forEach((x) => n[k(x)]++);
+  const mails = cli.filter((x) => up(x.avis) === "OUI" || etoiles(x.com) !== null).length;
+  const aAppeler = cli.filter((x) => k(x) === "todo").map((x) => ({ nom: String(x.nom || "").replace(/\s+/g, " ").trim(), d: isoFr(x.date) })).sort((a, b) => a.d.localeCompare(b.d));
+  const src = [["Google", s && s.avis], ["Avis Vérifiés", s && s.avisAV], ["Trustpilot", s && s.avisTP]].filter((p) => p[1] && p[1].l);
+  const tous = []; src.forEach(([p, d]) => d.l.forEach((r) => tous.push({ p, d: String(r[0]).slice(0, 10), n: +r[1] || 0, nom: String(r[3] || "").trim() })));
+  tous.sort((a, b) => b.d.localeCompare(a.d));
+  const moy = tous.length ? tous.reduce((t, x) => t + x.n, 0) / tous.length : null;
+  return { n, fiches: cli.length, mails, aAppeler, nAvis: tous.length, moy, derniers: tous.slice(0, 5), taux: mails ? Math.round(n.done / mails * 100) : null };
+}
+const moyTxt = (m) => m == null ? "" : String(Math.round(m * 10) / 10).replace(".", ",") + " ★";
+function appelsPetit(w, a, frais) {
+  w.setPadding(13, 14, 11, 14);
+  txt(w, "APPELS CÂLINS", 10, true, 0.85); w.addSpacer(2);
+  txt(w, String(a.n.todo), 30, true); txt(w, "à appeler", 11, true, 0.95);
+  w.addSpacer(5);
+  const l = (t, v) => { const r = w.addStack(); txt(r, t, 10, false, 0.85); r.addSpacer(); txt(r, v, 10, true); };
+  l("Sans avis", String(a.n.review)); l("Avis publiés", a.nAvis + (a.moy ? " · " + moyTxt(a.moy) : ""));
+  w.addSpacer(); if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
+}
+function appelsMoyen(w, a, frais) {
+  const W = largeur() - 28; w.setPadding(14, 14, 12, 14);
+  const h = w.addStack(); h.centerAlignContent(); txt(h, "APPELS CÂLINS", 11, true, 0.85); h.addSpacer(); txt(h, frais ? a.fiches + " fiches clients" : "Hors connexion", 9, false, 0.75);
+  w.addSpacer(8);
+  const tw = (W - 24) / 4, r = w.addStack();
+  tuileV(r, "À appeler", String(a.n.todo), tw, " ", true); r.addSpacer(8);
+  tuileV(r, "Sans avis", String(a.n.review), tw, "mail envoyé", true); r.addSpacer(8);
+  tuileV(r, "Avis", String(a.nAvis), tw, moyTxt(a.moy) || " ", true); r.addSpacer(8);
+  tuileV(r, "Taux", a.taux == null ? "—" : a.taux + " %", tw, "avis / mail", true);
+  w.addSpacer(6);
+  if (a.aAppeler.length) { const q = w.addStack(); txt(q, "📞 " + a.aAppeler.slice(0, 3).map((x) => x.nom).join(" · "), 10, false, 0.9); q.addSpacer(); }
+  w.addSpacer();
+}
+function appelsGrand(w, a, frais, xl) {
+  const W = largeur() - 32; w.setPadding(16, 16, 14, 16);
+  const h = w.addStack(); h.centerAlignContent();
+  if (!logo(h, 17)) txt(h, "APPELS CÂLINS", 12, true, 0.85); h.addSpacer(); txt(h, frais ? "Appels câlins" : "Hors connexion", 10, false, 0.75);
+  w.addSpacer(8);
+  const tw = (W - 24) / 4, r = w.addStack();
+  tuileV(r, "À appeler", String(a.n.todo), tw, " ", true); r.addSpacer(8);
+  tuileV(r, "Sans avis", String(a.n.review), tw, "mail envoyé", true); r.addSpacer(8);
+  tuileV(r, "Avis publiés", String(a.nAvis), tw, moyTxt(a.moy) || " ", true); r.addSpacer(8);
+  tuileV(r, "Fiches", String(a.fiches), tw, "clients", true);
+  w.addSpacer(8);
+  titre(w, "Taux de transformation", "fiches → mails → avis"); w.addSpacer(3);
+  const f = w.addStack(); f.centerAlignContent();
+  const et = (l, v, pc) => { const t = f.addStack(); t.layoutVertically(); txt(t, l, 9, false, 0.8); const b = t.addStack(); txt(b, String(v), 15, true); if (pc != null) { b.addSpacer(4); txt(b, pc + " %", 10, true, 0.85); } };
+  et("Fiches", a.fiches); f.addSpacer(); txt(f, "›", 14, true, 0.6); f.addSpacer(); et("Mails d’avis", a.mails, a.fiches ? Math.round(a.mails / a.fiches * 100) : null); f.addSpacer(); txt(f, "›", 14, true, 0.6); f.addSpacer(); et("Avis reçus", a.n.done, a.taux);
+  w.addSpacer(8);
+  if (a.aAppeler.length) {
+    titre(w, "À appeler", a.aAppeler.length + " dossier" + (a.aAppeler.length > 1 ? "s" : "")); w.addSpacer(2);
+    a.aAppeler.slice(0, xl ? 6 : 3).forEach((x) => { const q = w.addStack(); txt(q, "📞 " + x.nom, 11, false, 0.95); q.addSpacer(); txt(q, x.d ? x.d.slice(8, 10) + "/" + x.d.slice(5, 7) : "", 10, false, 0.8); });
+    w.addSpacer(6);
+  }
+  if (a.derniers.length) {
+    titre(w, "Derniers avis", ""); w.addSpacer(2);
+    a.derniers.slice(0, xl ? 5 : 3).forEach((x) => { const q = w.addStack(); txt(q, "★".repeat(x.n) + " " + x.nom, 11, false, 0.95); q.addSpacer(); txt(q, x.p + " · " + x.d.slice(8, 10) + "/" + x.d.slice(5, 7), 9, false, 0.8); });
+  }
+  w.addSpacer();
+}
+async function mainAppels(fam, xl) {
+  const [ra, rv] = await Promise.all([lireAppels(), lireVis()]), w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 60 * 60 * 1000);
+  const a = ra ? calcAppels(ra.j, rv && rv.s) : null;
+  if (fam.startsWith("accessory")) {
+    if (!a) { w.addText("Appels indisponibles"); return w; }
+    if (fam === "accessoryInline") { w.addText("Câlins : " + a.n.todo + " à appeler · " + a.nAvis + " avis"); return w; }
+    const t = w.addText("À appeler"); t.font = Font.semiboldSystemFont(12);
+    const b = w.addText(String(a.n.todo)); b.font = Font.boldSystemFont(20);
+    if (fam !== "accessoryCircular") { const c = w.addText(a.nAvis + " avis · " + moyTxt(a.moy)); c.font = Font.systemFont(11); }
+    return w;
+  }
+  const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
+  if (!a) { w.setPadding(14, 14, 14, 14); txt(w, "Appels câlins", 13, true); w.addSpacer(6); txt(w, "Script injoignable", 12, false, 0.8); return w; }
+  if (fam === "small") appelsPetit(w, a, ra.frais); else if (fam === "medium") appelsMoyen(w, a, ra.frais); else appelsGrand(w, a, ra.frais, xl);
+  return w;
+}
+
 async function main() {
   const fam = config.widgetFamily || CONF.apercu || "large", type = CONF.type || "ca";
   const xl0 = /extra/i.test(fam) || /\b(xl|tres|très|max)\b/i.test(String((typeof args !== "undefined" && args.widgetParameter) || ""));
@@ -738,6 +909,8 @@ async function main() {
   if (type === "avis") return mainObj(fam, xl0);
   if (type === "fiche") return mainFiche(fam, xl0);
   if (type === "appo") return mainAppo(fam, xl0);
+  if (type === "devis") return mainDevis(fam, xl0);
+  if (type === "appels") return mainAppels(fam, xl0);
   const res = await lire();
   const w = new ListWidget(); w.url = CONF.appli; w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
   if (fam.startsWith("accessory")) {
