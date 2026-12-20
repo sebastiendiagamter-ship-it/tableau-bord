@@ -749,7 +749,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v348'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v349'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2574,7 +2574,7 @@ function paCarte() { // panier moyen par type de bien et nombre de pièces, face
   return `<section class="card" style="gap:8px"><div class="row"><b>🧺 Ton panier moyen face au réseau</b></div>
     <div class="seg" role="tablist"><button role="tab" aria-selected="${!loc}" class="${!loc ? 'on' : ''}" data-pav="v">Vente</button><button role="tab" aria-selected="${loc}" class="${loc ? 'on' : ''}" data-pav="l">Location</button></div>
     ${A.s.some((y) => /^A\d/.test(y[0])) ? `<div class="seg" role="tablist"><button role="tab" aria-selected="${aq}" class="${aq ? 'on' : ''}" data-par="a">Face à l'Aquitaine</button><button role="tab" aria-selected="${!aq}" class="${!aq ? 'on' : ''}" data-par="f">Face à la France</button></div>` : ''}
-    ${B.length ? `<span class="sub">Sur ton mix de biens, tes prix sont en moyenne <b style="color:${col(ec)}">${ec >= 0 ? '+' : '−'}${Math.abs(Math.round(ec))} %</b> ${ec >= 0 ? 'au-dessus' : 'en dessous'} ${aq ? ' en Aquitaine' : ' national'}.${pire ? ` L'écart pèse le plus sur les <b>${pire.t === 'Maison' ? 'maisons' : 'appartements'} de ${pire.n} pièce${pire.n > 1 ? 's' : ''}</b> (${Math.round(pire.p)} % de tes biens) : ${eur(pire.m, 0)} contre ${eur(pire.r, 0)}.` : ''}</span>` : ''}
+    ${B.length ? `<span class="sub">Sur ton mix de biens, tes prix sont en moyenne <b style="color:${col(ec)}">${ec >= 0 ? '+' : '−'}${Math.abs(Math.round(ec))} %</b> ${ec >= 0 ? 'au-dessus' : 'en dessous'} du réseau${aq ? ' en Aquitaine' : ' national'}.${pire ? ` L'écart pèse le plus sur les <b>${pire.t === 'Maison' ? 'maisons' : 'appartements'} de ${pire.n} pièce${pire.n > 1 ? 's' : ''}</b> (${Math.round(pire.p)} % de tes biens) : ${eur(pire.m, 0)} contre ${eur(pire.r, 0)}.` : ''}</span>` : ''}
     <div class="pat"><div class="pah"><span>Bien</span><span>Toi</span><span>${aq ? 'Aquitaine' : 'France'}</span><span>Écart</span><span>Part</span></div>
     ${L.map((x) => { const e = x.r ? (x.m - x.r) / x.r * 100 : null; return `<div class="par"><span>${lib(x)}</span><b>${eur(x.m, 0)}</b><span class="sub">${x.r ? eur(x.r, 0) : '—'}</span><b style="color:${e == null ? 'inherit' : col(e)}">${e == null ? '—' : (e >= 0 ? '+' : '−') + Math.abs(Math.round(e)) + ' %'}</b><span class="sub">${Math.round(x.p)} %</span></div>`; }).join('') || '<span class="sub">Aucun dossier sur la période.</span>'}</div>
     <span class="sub" style="font-size:11px">DiagPilot › Panier, du ${fd(A.deb)} au ${fd(A.fin)}.${aq ? ' Aquitaine = cabinets Diagamter de l’ex-région (Gironde, Dordogne, Landes, Lot-et-Garonne, Pyrénées-Atlantiques).' : ''} « Part » = part de tes biens ${loc ? 'en location' : 'en vente'}.</span></section>`;
