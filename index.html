@@ -750,7 +750,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v350'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v351'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2577,7 +2577,7 @@ function bsCarte() { // toi face à Diagamter Bordeaux Sud (Alexandre Moussé) :
     ${M.length ? `<div class="bsk"><div><span class="sub">CA 12 derniers mois</span><b>${eur(tA, 0)}</b><span class="sub">Sud : ${eur(tB, 0)} · toi = ${pct(tA, tB)}</span></div><div><span class="sub">CA ${R.deb ? R.deb.slice(0, 4) : ''}</span><b>${eur(cA, 0)}</b><span class="sub">Sud : ${eur(cB, 0)} · toi = ${pct(cA, cB)}</span></div></div>
     <div class="bsm">${M.map((x) => `<div class="bsr"><span class="sub">${mN(x[0])}</span><div class="bsb"><i style="width:${(x[1] / max * 100).toFixed(1)}%"></i><i class="s" style="width:${(x[2] / max * 100).toFixed(1)}%"></i></div><span class="nw"><b>${eur(x[1], 0)}</b><span class="sub"> / ${eur(x[2], 0)}</span></span></div>`).join('')}</div>
     <span class="sub" style="font-size:11px"><i class="bsl"></i> toi · <i class="bsl s"></i> Bordeaux Sud</span>` : ''}
-    ${an.length ? `<div class="pat"><div class="pah par3" style="border-bottom:1px solid var(--line,rgba(127,127,127,.15))"><span>Vente en ligne (12 mois)</span><span>Toi</span><span>Sud</span></div>
+    ${an.length ? `<div class="pat"><div class="pah" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)"><span>Vente en ligne (12 mois)</span><span>Toi</span><span>Sud</span></div>
       <div class="par3"><span>Commandes</span><b>${an[1]}</b><span>${an[3]}</span></div>
       <div class="par3"><span>CA HT</span><b>${eur(an[0], 0)}</b><span>${eur(an[2], 0)}</span></div>
       <div class="par3"><span>Panier moyen</span><b>${an[1] ? eur(an[0] / an[1], 0) : '—'}</b><span>${an[3] ? eur(an[2] / an[3], 0) : '—'}</span></div></div>` : '<span class="sub">La vente en ligne de Bordeaux Sud arrive avec le prochain relevé DiagPilot.</span>'}
