@@ -750,7 +750,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v351'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v352'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2565,7 +2565,7 @@ function rkRegion(R, mN, lu) {
 const PA = { v: 'v', r: 'a' };
 function bsCarte() { // toi face à Diagamter Bordeaux Sud (Alexandre Moussé) : CA HT par mois (DiagPilot › Facturation) et vente en ligne
   const P = SEO.prescr; if (!P) return '';
-  const R = P.rk, B = P.bs, sud = (n) => /MOUSS/i.test(n || ''), mN = (k) => cap(MOIS[+k.slice(5, 7) - 1]).slice(0, 4) + ' ' + k.slice(2, 4);
+  const R = P.rk, B = P.bs, sud = (n) => /MOUSS/i.test(n || ''), mN = (k) => cap(['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][+k.slice(5, 7) - 1]) + ' ' + k.slice(2, 4);
   const M = R && R.h ? Object.keys(R.h).sort().map((k) => { const g = R.h[k].g || [], a = g.find((x) => moi(x[0])), b = g.find((x) => sud(x[0])); return [k, a ? a[1] : 0, b ? b[1] : 0]; }) : [];
   if (!M.length && !B) return '';
   const tA = M.reduce((s, x) => s + x[1], 0), tB = M.reduce((s, x) => s + x[2], 0), max = Math.max(1, ...M.map((x) => Math.max(x[1], x[2])));
