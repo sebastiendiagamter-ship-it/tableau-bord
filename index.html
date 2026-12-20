@@ -751,7 +751,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v356'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v357'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1774,7 +1774,7 @@ function vCurves() {
     ${vue === 'appo' ? apporteursCarte() : ''}
     ${vue === 'vel' ? velCarte() : ''}
     ${vue === 'dv' ? devisCarte() + rkCarte('dc') : ''}
-    ${vue === 'rk' ? rkCarte() + bsCarte() + paCarte() : ''}
+    ${vue === 'rk' ? rkCarte() + paCarte() : ''}
   </main>`;
 }
 
