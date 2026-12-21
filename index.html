@@ -752,7 +752,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v363'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v364'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1097,7 +1097,7 @@ function render() {
   v.querySelectorAll('[data-recap]').forEach((b) => b.onclick = () => openRecap(b.dataset.recap));
   v.querySelectorAll('[data-tpgo]').forEach((b) => b.onclick = () => { state.tab = 'set'; state.setPage = 'google'; render(); window.scrollTo(0, 0); });
   seoBadge();
-  const on = v.querySelector('.chip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const on = v.querySelector('.chip.on'); if (on && on.parentElement) { const p = on.parentElement; p.scrollLeft = Math.max(0, on.offsetLeft - p.offsetLeft - (p.clientWidth - on.offsetWidth) / 2); } // centre la puce choisie sans faire défiler la page vers le bas
   try { fxApres(v); } catch (e) {}
   histo();
   try { jrnVue(); } catch (e) {}
