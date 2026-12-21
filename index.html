@@ -329,7 +329,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .rkmn{display:flex;align-items:center;justify-content:space-between;gap:10px}.rkmn b{font-size:16px}.rkmn .nav-btn{width:38px;height:38px;font-size:20px;font-weight:700;background:color-mix(in srgb,var(--or) 14%,var(--card));color:var(--ord)}.rkmn .nav-btn:disabled{opacity:.35;cursor:default}
 .rko{display:block;font-size:11.5px;font-weight:500;color:var(--mut);white-space:normal;line-height:1.35}.rko span{white-space:nowrap}.rko i{font-style:normal}@media (max-width:600px){.rko span{display:block}.rko i{display:none}}.rko b{color:var(--ink,inherit);font-weight:700}
 .prfa{flex:1 1 auto!important;min-width:0}.prfm{width:100%}.prfm .prc{flex:1 1 0!important;min-width:0!important;width:auto!important;padding:4px 0 3px}@media (max-width:600px){.prfm .prv{font-size:9.5px!important;letter-spacing:-.5px!important}.prfm .prc span{font-size:11px}.sauts button{font-size:10px;letter-spacing:-.35px}}.dvn{flex:1 1 0;min-width:0}.dvm{flex:0 0 auto;max-width:56%}.dvm .pl{white-space:nowrap}@media (max-width:600px){.dvm .pl{font-size:11px;padding-left:7px;padding-right:7px}}.seg.cmode{margin:0 2px}
-.avsep{height:1px;background:var(--line);margin:4px 0}.rapw{align-items:center}.rapi{width:auto;min-width:150px;flex:0 0 auto}
+.ctiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media (max-width:600px){.ctiles.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.avsep{height:1px;background:var(--line);margin:4px 0}.rapw{align-items:center}.rapi{width:auto;min-width:150px;flex:0 0 auto}
 .bsk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bsk>div{display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--or) 8%,var(--card))}.bsk b{font-size:20px}.bsm{display:flex;flex-direction:column;gap:6px}.bsr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}.bsb{display:flex;flex-direction:column;gap:2px}.bsb i,.bsl{display:block;height:6px;border-radius:3px;background:var(--or)}.bsb i.s,.bsl.s{background:#5b7fa6}.bsl{display:inline-block;width:14px;vertical-align:middle}.par3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:6px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.15))}.par3>*:not(:first-child){text-align:right}
 .pat{display:flex;flex-direction:column;font-size:13px}.pah,.par{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,.6fr);gap:6px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.15))}.pah{font-size:11px;color:var(--mut,#888);font-weight:600}.par>*:not(:first-child),.pah>*:not(:first-child){text-align:right}
 .rkme{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--or) 10%,var(--card))}.rkme>div{display:flex;flex-direction:column}.rkn{font-size:30px;font-weight:800;color:var(--ord);line-height:1}.rkn sup{font-size:14px}
@@ -752,7 +752,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v361'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v362'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2077,7 +2077,7 @@ function vSeo() {
   if (SEO.vue === 'avis') return `<main class="narrow calls seo"><h2>Visibilité en ligne</h2>${seg}${seoAvisBloc()}</main>`;
   return `<main class="narrow calls seo">
     <h2>Visibilité en ligne</h2>${seg}
-    <div class="ctiles">
+    <div class="ctiles c4">
       <div class="ct"><span class="lab">1re page</span><b>${p1}</b>${delta(0)}</div>
       <div class="ct"><span class="lab">2e page</span><b>${p2}</b>${delta(1)}</div>
       <div class="ct"><span class="lab">3e à 5e page</span><b>${p3}</b>${delta(2)}</div>
