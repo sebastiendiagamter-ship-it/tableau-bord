@@ -752,7 +752,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v360'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v361'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2842,7 +2842,7 @@ function seoAvisBloc() {
   const prec = ms[10], cnt = (p, k) => p.d.l.filter((x) => x[0].slice(0, 7) === k).length;
   const moy = (p) => { const n = p.d.l.filter((x) => x[1] != null); return n.length ? n.reduce((s, x) => s + x[1], 0) / n.length : null; };
   const totNb = P.reduce((s, p) => s + Math.max(p.d.nb ?? 0, p.d.l.length), 0); // avis réellement relevés (la fiche Google peut en afficher un de moins)
-  const ligneP = (p) => `<div class="gr"><span>${RO ? `<i class="dot" style="background:${p.coul}"></i>${p.nom}` : `<a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a>`}</span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block;white-space:nowrap;font-size:10.5px">moy. ${f1(moy(p))}</small>` : ''}</span><span>${p.d.nb ?? p.d.l.length}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
+  const ligneP = (p) => `<div class="gr"><span>${RO ? `<i class="dot" style="background:${p.coul}"></i>${p.nom}` : `<a href="${esc(p.lien || '#')}" target="_blank" rel="noopener"><i class="dot" style="background:${p.coul}"></i>${p.nom} ↗</a>`}</span><span>${p.d.note != null ? f1(p.d.note) : '—'}${p.k === 'tp' && moy(p) != null ? `<small class="sub" style="display:block;white-space:nowrap;font-size:10.5px">moy. ${f1(moy(p))}</small>` : ''}</span><span>${Math.max(p.d.nb ?? 0, p.d.l.length)}</span><span>+${cnt(p, cur)}</span><span style="${p.d.l.some((x) => !x[2]) ? 'color:var(--bad);font-weight:800' : ''}">${p.d.l.filter((x) => !x[2]).length}</span></div>`;
   // graphique empilé par plateforme
   const cib = avisCibles().v, objM = (k) => cib[+k.slice(5, 7) - 1];
   const W = 340, H = 130, top = 16, bot = 108, mx = Math.max(1, ...ms.map((k) => Math.max(objM(k), P.reduce((s, p) => s + cnt(p, k), 0)))), step = (W - 10) / ms.length, bw = Math.min(20, step * 0.6);
