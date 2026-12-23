@@ -628,7 +628,7 @@ function objSource() { return REG && REG.objectifs ? REG.objectifs : VOBJ; }
 function applyReg() { const src = objSource(); Object.entries(D.months).forEach(([k, m]) => { const v = +src[k]; m.obj = v > 0 ? v : null; }); }
 function setReg(r) { REG = r; try { r ? localStorage.setItem('tb-reglages', JSON.stringify(r)) : localStorage.removeItem('tb-reglages'); } catch (e) {} if (D) applyReg(); }
 
-let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, cmode: (() => { try { return localStorage.getItem('tb-cmode') || 'mois'; } catch (e) { return 'mois'; } })(), series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) { if (!localStorage.getItem('tb-nbp1')) { localStorage.setItem('tb-nbp1', '1'); if (!x.includes('nb')) x.push('nb'); if (!x.includes('nbp')) x.push('nbp'); } return x; } } catch (e) {} return ['nb', 'nbp', 'ca', 'prev', 'obj', 'nb']; })() };
+let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, cmode: (() => { try { return localStorage.getItem('tb-cmode') || 'mois'; } catch (e) { return 'mois'; } })(), series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) { if (!localStorage.getItem('tb-nbp1')) { localStorage.setItem('tb-nbp1', '1'); if (!x.includes('nb')) x.push('nb'); if (!x.includes('nbp')) x.push('nbp'); } if (!localStorage.getItem('tb-cnb1')) { localStorage.setItem('tb-cnb1', '1'); if (!x.includes('cnb')) x.push('cnb'); if (!x.includes('cnbp')) x.push('cnbp'); } return x; } } catch (e) {} return ['nb', 'nbp', 'cnb', 'cnbp', 'ca', 'prev', 'obj', 'nb']; })() };
 
 async function fetchVault(file) {
   file = file || 'vault.json';
@@ -752,7 +752,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v368'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v369'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1685,10 +1685,12 @@ function vCurves() {
     hasNbp && { k: 'nbp', l: 'Dossiers ' + (y - 1), sw: '<i class="ln" style="border-top:3px dashed #8fb0d6"></i>' },
     lastCum >= 0 && { k: 'cca', l: 'Cumul ' + y, sw: '<i class="ln" style="border-top:3px solid var(--cum)"></i>' },
     hasPrev && { k: 'cprev', l: 'Cumul ' + (y - 1), sw: '<i class="ln" style="border-top:3px solid var(--cprev)"></i>' },
+    { k: 'cnb', l: 'Dossiers ' + y, sw: '<i class="ln" style="border-top:3px solid var(--blue)"></i>' },
+    hasNbp && { k: 'cnbp', l: 'Dossiers ' + (y - 1), sw: '<i class="ln" style="border-top:3px dashed #8fb0d6"></i>' },
     hasObj && { k: 'cobj', l: 'Objectif cumulé', sw: '<i class="ln" style="border-top:2px dotted var(--obj)"></i>' },
   ].filter(Boolean);
-  const MODE = { mois: ['ca', 'prev', 'obj', 'nb', 'nbp'], cum: ['cca', 'cprev', 'cobj'] }, cmode = state.cmode === 'mois' ? 'mois' : 'cum', SERm = SER.filter((x) => MODE[cmode].includes(x.k)), aucun = !SERm.some((x) => state.series.includes(x.k));
-  const vis = (k) => MODE[cmode].includes(k) && SER.some((x) => x.k === k) && (state.series.includes(k) || (aucun && k !== 'nb' && k !== 'nbp'));
+  const MODE = { mois: ['ca', 'prev', 'obj', 'nb', 'nbp'], cum: ['cca', 'cprev', 'cobj', 'cnb', 'cnbp'] }, cmode = state.cmode === 'mois' ? 'mois' : 'cum', SERm = SER.filter((x) => MODE[cmode].includes(x.k)), aucun = !SERm.some((x) => state.series.includes(x.k));
+  const vis = (k) => MODE[cmode].includes(k) && SER.some((x) => x.k === k) && (state.series.includes(k) || (aucun && !['nb', 'nbp', 'cnb', 'cnbp'].includes(k)));
   const euros = [4000];
   if (vis('ca')) euros.push(...ca);
   if (vis('prev')) euros.push(...prev);
@@ -1697,7 +1699,8 @@ function vCurves() {
   if (vis('cprev')) euros.push(...cPrev);
   if (vis('cobj')) euros.push(...cObj);
   const maxCA = nice(Math.max(...euros) * 1.05);
-  const maxNb = Math.ceil(Math.max(10, ...nb, ...(vis('nbp') ? nbp : [])) * 1.1 / 4) * 4;
+  const lastNb = nb.reduce((l, v, i) => v > 0 ? i : l, -1), cNb = cum(nb), cNbp = cum(nbp); // dossiers cumulés (axe de droite en mode Cumulé)
+  const maxNb = Math.ceil(Math.max(10, ...(cmode === 'cum' ? [...(vis('cnb') ? cNb.slice(0, lastNb + 1) : []), ...(vis('cnbp') ? cNbp : [])] : [...nb, ...(vis('nbp') ? nbp : [])])) * 1.1 / 4) * 4;
   const cw = PW / 12, bw = Math.min(cw * 0.36, 18), X = (i) => L + i * cw + cw / 2;
   const yC = (v) => bottom - v / maxCA * ch, yN = (v) => bottom - v / maxNb * ch;
   const sel = state.cm;
@@ -1707,7 +1710,7 @@ function vCurves() {
     const yy = bottom - g * ch / 4;
     svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${P.grid}" stroke-width="1"/>`;
     svg += `<text x="${L - 4}" y="${yy + 3}" font-size="11" fill="${P.axis}" text-anchor="end">${kfmt(maxCA * g / 4)}</text>`;
-    if (vis('nb') || vis('nbp')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="11" fill="${P.blue}">${Math.round(maxNb * g / 4)}</text>`;
+    if (vis('nb') || vis('nbp') || vis('cnb') || vis('cnbp')) svg += `<text x="${W - R + 4}" y="${yy + 3}" font-size="11" fill="${P.blue}">${Math.round(maxNb * g / 4)}</text>`;
   }
   let anyPlan = false;
   const both = vis('ca') && vis('prev');
@@ -1733,6 +1736,7 @@ function vCurves() {
   if (vis('cca')) svg += line(cCa, fCa, lastCum, yC, P.cum, 'stroke-width="2.2"') + dots(cCa, fCa, lastCum, yC, P.cum);
   const f = nb.findIndex((v) => v > 0), lastData = (() => { let l = -1; nb.forEach((v, i) => { if (v > 0) l = i; }); return l; })();
   { const fp = nbp.findIndex((v) => v > 0), lp = nbp.reduce((l, v, i) => v > 0 ? i : l, -1); if (vis('nbp') && fp >= 0) svg += line(nbp, fp, lp, yN, '#8fb0d6', 'stroke-width="2" stroke-dasharray="5 4"') + dots(nbp, fp, lp, yN, '#8fb0d6'); }
+  { const fp = nbp.findIndex((v) => v > 0); if (vis('cnbp') && fp >= 0) svg += line(cNbp, fp, 11, yN, '#8fb0d6', 'stroke-width="2" stroke-dasharray="5 4"'); const f0 = nb.findIndex((v) => v > 0); if (vis('cnb') && f0 >= 0) svg += line(cNb, f0, lastNb, yN, P.blue, 'stroke-width="2.2"') + dots(cNb, f0, lastNb, yN, P.blue); }
   if (vis('nb') && f >= 0) svg += line(nb, f, lastData, yN, P.blue, 'stroke-width="2.2"') + dots(nb, f, lastData, yN, P.blue);
   for (let i = 0; i < 12; i++) svg += `<rect data-cm="${i}" x="${(L + i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"><title>${MOIS[i]} ${y}</title></rect>`;
   const cseg = `<div class="seg cmode" role="tablist"><button role="tab" aria-selected="${cmode === 'mois'}" class="${cmode === 'mois' ? 'on' : ''}" data-cmode="mois">Par mois</button><button role="tab" aria-selected="${cmode === 'cum'}" class="${cmode === 'cum' ? 'on' : ''}" data-cmode="cum">Cumulé</button></div>`;
@@ -1751,6 +1755,7 @@ function vCurves() {
       ${li('CA TTC ' + (y - 1), prev[sel] ? eur(prev[sel]) + evTxt : '—', '<i class="sw" style="background:var(--prev)"></i>')}
       ${li('Dossiers ' + y, nb[sel] + (nb[sel] ? ' · ' + eur(ca[sel] / nb[sel]) + ' moy.' : ''), '<i class="sw" style="background:var(--blue)"></i>')}
       ${hasNbp ? li('Dossiers ' + (y - 1), nbp[sel] ? String(nbp[sel]) : '—', '<i class="sw" style="background:#8fb0d6"></i>') : ''}
+      ${sel <= lastNb ? li('Dossiers cumulés fin ' + MOIS[sel], cNb[sel] + (hasNbp ? ` <span style="font-weight:500;color:var(--mut)">(${y - 1} : ${cNbp[sel]})</span>` : ''), '<i class="ln" style="border-top:3px solid var(--blue)"></i>') : ''}
       ${li('Objectif', m && m.obj ? eur(m.obj, 0) + ` <span style="font-weight:600;color:var(--ord)">(${pc.toFixed(0)} %)</span>` : '—', '<i style="width:10px;border-top:2px dashed var(--obj);display:inline-block"></i>')}
       ${sel <= lastCum ? li('Cumul fin ' + MOIS[sel], eur(cCa[sel], 0) + (hasObj ? ` <span style="font-weight:600;color:${cCa[sel] >= cObj[sel] ? 'var(--ok)' : 'var(--bad)'}">(${cCa[sel] >= cObj[sel] ? '+' : '−'} ${eur(Math.abs(cCa[sel] - cObj[sel]), 0)})</span>` : ''), '<i class="ln" style="border-top:3px solid var(--cum)"></i>') : ''}</section>`;
   }
@@ -1770,7 +1775,7 @@ function vCurves() {
     ${vue === 'courbes' ? `<section class="card ch1" id="s-courbes" style="padding:14px 10px 10px;gap:8px">
       ${kpis}
       ${cseg}
-      <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') || vis('nbp') ? '<span style="color:var(--blue)">Dossiers</span>' : ''}</div>
+      <div class="row" style="font-size:10px;font-weight:600;padding:0 2px"><span class="lab" style="font-size:10px">CA TTC (€)</span>${vis('nb') || vis('nbp') || vis('cnb') || vis('cnbp') ? `<span style="color:var(--blue)">Dossiers${cmode === 'cum' ? ' cumulés' : ''}</span>` : ''}</div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="CA TTC, dossiers et objectif par mois en ${y}">${svg}</svg>
       ${sers}${anyPlan ? '<span class="hint">Orange estompé : missions à venir</span>' : ''}
     </section>
