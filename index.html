@@ -752,7 +752,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v366'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v367'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -1437,9 +1437,9 @@ function vCal() {
     const off = !amt && !hn && isConge(y, mo, d);
     if (hol) cls = 'day hol'; else if (amt) cls = 'day ' + (iso < today ? 'done' : 'todo'); else if (off) cls = 'day off';
     if (iso === today) cls += ' today';
-    const cm = congeMarie(y, mo, d); if (cm && wd < 5) cls += ' mo';
+    const cm = congeMarie(y, mo, d); if (cm) cls += ' mo'; // pastille « M » sur tous les jours d'absence de Marie, week-ends et fériés compris
     if (String(d) === state.calDay) cls += ' sel';
-    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${hn ? ', férié : ' + esc(hn) : ''}${cm && wd < 5 ? ', Marie en congé' : ''}${amt ? ', ' + eur(amt) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (hol ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
+    cells += `<button class="${cls}" data-day="${d}" aria-label="${d} ${MOIS[mo - 1]}${iso === today ? ' (aujourd’hui)' : ''}${hn ? ', férié : ' + esc(hn) : ''}${cm ? ', Marie en congé' : ''}${amt ? ', ' + eur(amt) : ''}">${d}<small class="fit"><span>${amt ? fnum(amt) + '\u00a0€' : (hol ? 'férié' : off ? 'congé' : (iso === today ? 'auj.' : ''))}</span></small></button>`;
     col++; if (col === 7) flush();
   }
   if (col) { for (; col < 7;) { cells += '<span class="day empty"></span>'; col++; } flush(); }
@@ -3245,7 +3245,7 @@ function cgMois(ym, today) { // même présentation que le calendrier de Sébast
     let cls = 'day' + (wd >= 5 ? ' we' : ''), lab = '';
     if (hn) { cls = 'day hol'; lab = 'férié'; }
     else if (a) { cls = 'day off'; lab = 'Sébastien'; } // même rendu que le calendrier de Sébastien : case bleutée pour lui, pastille « M » pour Marie
-    if (b && !hn && wd < 5) cls += ' mo';
+    if (b) cls += ' mo'; // tous ses jours d'absence, week-ends et fériés compris
     if (iso === today) { cls += ' today'; if (!lab) lab = 'auj.'; }
     if (CG.choix && sd && iso >= sd && iso <= sf) cls += ' pick';
     if (CG.jour === iso) cls += ' sel';
