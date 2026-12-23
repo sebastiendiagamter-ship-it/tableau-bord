@@ -1,4 +1,4 @@
-// TB_WIDGET v8 — Tableau de bord : widget Scriptable (code public, sans clé).
+// TB_WIDGET v9 — Tableau de bord : widget Scriptable (code public, sans clé).
 // Widgets selon CONF.type : « ca » (chiffre d'affaires), « avis » (objectif d'avis du mois), « fiche » (fiche Google), « appo » (apporteurs d'affaires), « devis » (devis en cours), « appels » (appels câlins) ; « vis » et « mix » restent pour les widgets déjà installés.
 // Chargé par le petit script installé dans Scriptable, qui fournit CONF (adresse, clé, objectifs de secours, saisonnalité).
 const BLANC = Color.white(), ORANGE = new Color("#E2600C"), ORANGE2 = new Color("#C24F07"), FONCE = new Color("#5C2104");
@@ -57,7 +57,7 @@ function calcVis(s) {
   const P = [["g", "Google", s.avis], ["av", "Avis Vérifiés", s.avisAV], ["tp", "Trustpilot", s.avisTP]].filter((p) => p[2] && p[2].l);
   const plats = P.map(([k, nom, d]) => {
     const l = d.l || [], moy = l.filter((x) => x[1]).length ? l.reduce((a, x) => a + (x[1] || 0), 0) / l.filter((x) => x[1]).length : null;
-    return { k, nom, court: k === "g" ? "Google" : k === "av" ? "Avis Vérif." : "Trustpilot", note: k === "tp" && moy ? moy : d.note, nb: d.nb || l.length,
+    return { k, nom, court: k === "g" ? "Google" : k === "av" ? "Avis Vérif." : "Trustpilot", note: k === "tp" && moy ? moy : d.note, nb: Math.max(d.nb || 0, l.length),
       mois: l.filter((x) => String(x[0]).startsWith(mk)).length, arep: l.filter((x) => !x[2] && !ok.has(k + "|" + x[0] + "|" + x[3])).length };
   });
   const tous = []; P.forEach(([k, nom, d]) => (d.l || []).forEach((x) => tous.push({ k, plat: nom, d: x[0], note: x[1], nom: x[3], t: tx[k + "|" + x[0] + "|" + x[3]] || x[4] || "" })));
@@ -825,16 +825,24 @@ const etoiles = (t) => { const m = /([1-5])\s*(?:[ée]toiles?|\*|★)/i.exec(t |
 const isoFr = (d) => { const m = String(d || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? m[3] + "-" + p2(m[2]) + "-" + p2(m[1]) : String(d || "").slice(0, 10); };
 function calcAppels(j, s) {
   const up = (v) => String(v || "").trim().toUpperCase(), cli = j.rows.filter((x) => !String(x.type || "").trim());
-  const k = (x) => etoiles(x.com) !== null ? "done" : up(x.avis) === "OUI" ? "review" : !up(x.contact) ? "todo" : "rep";
+  const relT = (x) => String(x.relanceLe || ""), relDate = (x) => /^\s*(\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/.test(relT(x)), relFaite = (x) => /^\s*effectu/i.test(relT(x)), pasBesoin = (x) => /^\s*pas besoin/i.test(relT(x));
+  const remRel = (x) => relT(x) && !relDate(x) && !relFaite(x) && !pasBesoin(x) ? relT(x) : "", estRelance = (x) => relDate(x) || relFaite(x) || up(x.relance) === "X";
+  const jour = (t) => { const d = isoFr(t); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null; const r = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); return r; };
+  const k = (x) => etoiles(x.com) !== null || etoiles(remRel(x)) !== null ? "done" : up(x.avis) === "OUI" ? "review" : !up(x.contact) ? "todo" : "rep";
   const n = { todo: 0, review: 0, done: 0, rep: 0 }; cli.forEach((x) => n[k(x)]++);
   const mails = cli.filter((x) => up(x.avis) === "OUI" || etoiles(x.com) !== null).length;
   const aAppeler = cli.filter((x) => k(x) === "todo").map((x) => ({ nom: String(x.nom || "").replace(/\s+/g, " ").trim(), d: isoFr(x.date) })).sort((a, b) => a.d.localeCompare(b.d));
+  const auj = new Date(); auj.setHours(0, 0, 0, 0); const lim = new Date(auj); lim.setDate(lim.getDate() - 8); const lim2 = new Date(lim); lim2.setDate(lim2.getDate() - 6); // mail d'avis envoyé il y a 7 à 15 jours, comme l'appli
+  const rels = cli.filter((x) => { const d = jour(x.date); return k(x) === "review" && up(x.satisf) !== "NON" && !pasBesoin(x) && !estRelance(x) && d && (jour(x.rappel) ? true : d <= lim && d >= lim2); }) // une date de rappel choisie remplace la fenêtre
+    .map((x) => { const r = jour(x.rappel); return { nom: String(x.nom || "").replace(/\s+/g, " ").trim(), r, futur: !!r && r > auj, j: Math.round((auj - jour(x.date)) / 864e5) }; });
+  const aRel = rels.filter((x) => !x.futur).sort((a, b) => b.j - a.j), rappels = rels.filter((x) => x.futur).sort((a, b) => a.r - b.r);
   const src = [["Google", s && s.avis], ["Avis Vérifiés", s && s.avisAV], ["Trustpilot", s && s.avisTP]].filter((p) => p[1] && p[1].l);
   const tous = []; src.forEach(([p, d]) => d.l.forEach((r) => tous.push({ p, d: String(r[0]).slice(0, 10), n: +r[1] || 0, nom: String(r[3] || "").trim() })));
   tous.sort((a, b) => b.d.localeCompare(a.d));
   const moy = tous.length ? tous.reduce((t, x) => t + x.n, 0) / tous.length : null;
-  return { n, fiches: cli.length, mails, aAppeler, nAvis: tous.length, moy, derniers: tous.slice(0, 5), taux: mails ? Math.round(n.done / mails * 100) : null };
+  return { n, fiches: cli.length, mails, aAppeler, aRel, rappels, nAvis: tous.length, moy, derniers: tous.slice(0, 5), taux: mails ? Math.round(n.done / mails * 100) : null };
 }
+const jm = (d) => p2(d.getDate()) + "/" + p2(d.getMonth() + 1);
 const moyTxt = (m) => m == null ? "" : String(Math.round(m * 10) / 10).replace(".", ",") + " ★";
 function appelsPetit(w, a, frais) {
   w.setPadding(13, 14, 11, 14);
@@ -842,7 +850,7 @@ function appelsPetit(w, a, frais) {
   txt(w, String(a.n.todo), 30, true); txt(w, "à appeler", 11, true, 0.95);
   w.addSpacer(5);
   const l = (t, v) => { const r = w.addStack(); txt(r, t, 10, false, 0.85); r.addSpacer(); txt(r, v, 10, true); };
-  l("Sans avis", String(a.n.review)); l("Avis publiés", a.nAvis + (a.moy ? " · " + moyTxt(a.moy) : ""));
+  l("À relancer", String(a.aRel.length)); if (a.rappels.length) l("Rappel " + jm(a.rappels[0].r), String(a.rappels.length)); else l("Sans avis", String(a.n.review)); l("Avis publiés", a.nAvis + (a.moy ? " · " + moyTxt(a.moy) : ""));
   w.addSpacer(); if (!frais) txt(w, "Hors connexion", 9, false, 0.7);
 }
 function appelsMoyen(w, a, frais) {
@@ -851,11 +859,13 @@ function appelsMoyen(w, a, frais) {
   w.addSpacer(8);
   const tw = (W - 24) / 4, r = w.addStack();
   tuileV(r, "À appeler", String(a.n.todo), tw, " ", true); r.addSpacer(8);
-  tuileV(r, "Sans avis", String(a.n.review), tw, "mail envoyé", true); r.addSpacer(8);
+  tuileV(r, "À relancer", String(a.aRel.length), tw, a.rappels.length ? "📅 " + a.rappels.length + " prévu" + (a.rappels.length > 1 ? "s" : "") : "mail > 7 j", true); r.addSpacer(8);
   tuileV(r, "Avis", String(a.nAvis), tw, moyTxt(a.moy) || " ", true); r.addSpacer(8);
   tuileV(r, "Taux", a.taux == null ? "—" : a.taux + " %", tw, "avis / mail", true);
   w.addSpacer(6);
   if (a.aAppeler.length) { const q = w.addStack(); txt(q, "📞 " + a.aAppeler.slice(0, 3).map((x) => x.nom).join(" · "), 10, false, 0.9); q.addSpacer(); }
+  if (a.aRel.length) { w.addSpacer(2); const q = w.addStack(); txt(q, "📨 " + a.aRel.slice(0, 3).map((x) => x.nom).join(" · "), 10, false, 0.9); q.addSpacer(); }
+  else if (a.rappels.length) { w.addSpacer(2); const q = w.addStack(); txt(q, "📅 " + a.rappels.slice(0, 2).map((x) => x.nom + " le " + jm(x.r)).join(" · "), 10, false, 0.9); q.addSpacer(); }
   w.addSpacer();
 }
 function appelsGrand(w, a, frais, xl) {
@@ -865,7 +875,7 @@ function appelsGrand(w, a, frais, xl) {
   w.addSpacer(8);
   const tw = (W - 24) / 4, r = w.addStack();
   tuileV(r, "À appeler", String(a.n.todo), tw, " ", true); r.addSpacer(8);
-  tuileV(r, "Sans avis", String(a.n.review), tw, "mail envoyé", true); r.addSpacer(8);
+  tuileV(r, "À relancer", String(a.aRel.length), tw, a.rappels.length ? "📅 " + a.rappels.length + " prévu" + (a.rappels.length > 1 ? "s" : "") : "mail > 7 j", true); r.addSpacer(8);
   tuileV(r, "Avis publiés", String(a.nAvis), tw, moyTxt(a.moy) || " ", true); r.addSpacer(8);
   tuileV(r, "Fiches", String(a.fiches), tw, "clients", true);
   w.addSpacer(8);
@@ -879,6 +889,12 @@ function appelsGrand(w, a, frais, xl) {
     a.aAppeler.slice(0, xl ? 6 : 3).forEach((x) => { const q = w.addStack(); txt(q, "📞 " + x.nom, 11, false, 0.95); q.addSpacer(); txt(q, x.d ? x.d.slice(8, 10) + "/" + x.d.slice(5, 7) : "", 10, false, 0.8); });
     w.addSpacer(6);
   }
+  if (a.aRel.length || a.rappels.length) {
+    titre(w, "À relancer", a.rappels.length ? "📅 " + a.rappels.length + " rappel" + (a.rappels.length > 1 ? "s" : "") + " prévu" + (a.rappels.length > 1 ? "s" : "") : ""); w.addSpacer(2);
+    const L = a.aRel.map((x) => ({ t: "📨 " + x.nom, d: x.r ? "rappel " + jm(x.r) : "mail il y a " + x.j + " j" })).concat(a.rappels.map((x) => ({ t: "📅 " + x.nom, d: "le " + jm(x.r) })));
+    L.slice(0, xl ? 6 : 3).forEach((x) => { const q = w.addStack(); txt(q, x.t, 11, false, 0.95); q.addSpacer(); txt(q, x.d, 10, false, 0.8); });
+    w.addSpacer(6);
+  }
   if (a.derniers.length) {
     titre(w, "Derniers avis", ""); w.addSpacer(2);
     a.derniers.slice(0, xl ? 5 : 3).forEach((x) => { const q = w.addStack(); txt(q, "★".repeat(x.n) + " " + x.nom, 11, false, 0.95); q.addSpacer(); txt(q, x.p + " · " + x.d.slice(8, 10) + "/" + x.d.slice(5, 7), 9, false, 0.8); });
@@ -890,10 +906,10 @@ async function mainAppels(fam, xl) {
   const a = ra ? calcAppels(ra.j, rv && rv.s) : null;
   if (fam.startsWith("accessory")) {
     if (!a) { w.addText("Appels indisponibles"); return w; }
-    if (fam === "accessoryInline") { w.addText("Câlins : " + a.n.todo + " à appeler · " + a.nAvis + " avis"); return w; }
+    if (fam === "accessoryInline") { w.addText("Câlins : " + a.n.todo + " à appeler · " + a.aRel.length + " à relancer"); return w; }
     const t = w.addText("À appeler"); t.font = Font.semiboldSystemFont(12);
     const b = w.addText(String(a.n.todo)); b.font = Font.boldSystemFont(20);
-    if (fam !== "accessoryCircular") { const c = w.addText(a.nAvis + " avis · " + moyTxt(a.moy)); c.font = Font.systemFont(11); }
+    if (fam !== "accessoryCircular") { const c = w.addText(a.aRel.length + " à relancer · " + a.nAvis + " avis"); c.font = Font.systemFont(11); }
     return w;
   }
   const g = new LinearGradient(); g.colors = [ORANGE, ORANGE2]; g.locations = [0, 1]; w.backgroundGradient = g;
