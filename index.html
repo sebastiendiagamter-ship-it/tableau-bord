@@ -628,7 +628,7 @@ function objSource() { return REG && REG.objectifs ? REG.objectifs : VOBJ; }
 function applyReg() { const src = objSource(); Object.entries(D.months).forEach(([k, m]) => { const v = +src[k]; m.obj = v > 0 ? v : null; }); }
 function setReg(r) { REG = r; try { r ? localStorage.setItem('tb-reglages', JSON.stringify(r)) : localStorage.removeItem('tb-reglages'); } catch (e) {} if (D) applyReg(); }
 
-let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, cmode: (() => { try { return localStorage.getItem('tb-cmode') || 'mois'; } catch (e) { return 'mois'; } })(), series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) { if (!localStorage.getItem('tb-nbp1')) { localStorage.setItem('tb-nbp1', '1'); if (!x.includes('nb')) x.push('nb'); if (!x.includes('nbp')) x.push('nbp'); } if (!localStorage.getItem('tb-cnb1')) { localStorage.setItem('tb-cnb1', '1'); if (!x.includes('cnb')) x.push('cnb'); if (!x.includes('cnbp')) x.push('cnbp'); } return x; } } catch (e) {} return ['nb', 'nbp', 'cnb', 'cnbp', 'ca', 'prev', 'obj', 'nb']; })() };
+let D = null, state = { tab: 'home', month: null, calMonth: null, calDay: null, year: null, cm: null, cmode: (() => { try { return localStorage.getItem('tb-cmode') || 'mois'; } catch (e) { return 'mois'; } })(), series: (() => { try { const x = JSON.parse(localStorage.getItem('tb-series') || 'null'); if (Array.isArray(x) && x.length) { if (!localStorage.getItem('tb-dos2')) { ['nb', 'nbp', 'cnb', 'cnbp'].forEach((k) => { if (!x.includes(k)) x.push(k); }); localStorage.setItem('tb-series', JSON.stringify(x)); localStorage.setItem('tb-dos2', '1'); } return x; } } catch (e) {} return ['nb', 'nbp', 'cnb', 'cnbp', 'ca', 'prev', 'obj', 'nb']; })() };
 
 async function fetchVault(file) {
   file = file || 'vault.json';
@@ -752,7 +752,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v369'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v370'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
