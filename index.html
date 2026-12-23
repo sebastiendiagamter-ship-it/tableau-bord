@@ -753,7 +753,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v372'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v373'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2299,7 +2299,7 @@ function prCmds(nom) { // commandes de cet apporteur, ou null si la liste des mi
 }
 function prCourbe(pts) { // petite courbe mois par mois d'un apporteur : CA TTC en barres, dossiers en ligne
   if (!pts.length) return '';
-  const W = 340, H = 120, L = 6, R = 6, top = 16, bot = 96, n = pts.length, step = (W - L - R) / n, bw = Math.min(22, step * 0.55);
+  const W = 340, H = 134, L = 6, R = 6, top = 16, bot = 96, n = pts.length, kE = (v) => v >= 1000 ? fnum(v / 1000, v >= 10000 ? 0 : 1) + 'k' : String(Math.round(v)), step = (W - L - R) / n, bw = Math.min(22, step * 0.55);
   const mC = Math.max(1, ...pts.map((p) => p.ca)), mN = Math.max(1, ...pts.map((p) => p.n));
   const X = (i) => L + step * i + step / 2, yC = (v) => bot - v / mC * (bot - top), yN = (v) => bot - v / mN * (bot - top - 6);
   const MC = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -2308,11 +2308,12 @@ function prCourbe(pts) { // petite courbe mois par mois d'un apporteur : CA TTC 
     const x = X(i), y = yC(p.ca);
     if (p.ca > 0) g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(bot - y).toFixed(1)}" rx="3" fill="var(--or)" opacity=".85"><title>${cap(MOIS[+p.k.slice(5, 7) - 1])} ${p.k.slice(0, 4)} : ${eur(p.ca, 0)} · ${plur(p.n, 'dossier')}</title></rect>`;
     g += `<text x="${x.toFixed(1)}" y="${bot + 13}" font-size="10" text-anchor="middle" fill="var(--mut)">${MC[+p.k.slice(5, 7) - 1]}</text>`;
+    if (p.ca > 0) g += `<text x="${x.toFixed(1)}" y="${bot + 27}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--ord)">${kE(p.ca)}</text>`; // CA du mois sous la lettre du mois
   });
   const ln = pts.map((p, i) => `${X(i).toFixed(1)},${yN(p.n).toFixed(1)}`).join(' ');
   g += `<polyline points="${ln}" fill="none" stroke="var(--blue)" stroke-width="2"/>` + pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${yN(p.n).toFixed(1)}" r="3" fill="var(--blue)"/>${p.n ? `<text x="${X(i).toFixed(1)}" y="${(yN(p.n) - 6).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--blue)">${p.n}</text>` : ''}`).join('');
   return `<svg class="prcv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dossiers et chiffre d'affaires par mois">${g}</svg>
-    <div class="prcvl"><span><i class="sw" style="background:var(--or)"></i>CA TTC</span><span><i class="ln" style="border-top:2px solid var(--blue)"></i>Dossiers</span></div>`;
+    <div class="prcvl"><span><i class="sw" style="background:var(--or)"></i>CA TTC (montant sous le mois)</span><span><i class="ln" style="border-top:2px solid var(--blue)"></i>Dossiers</span></div>`;
 }
 function prDetail(x) { // détail d'un apporteur sur la période : commandes une par une si la liste des missions est relevée, sinon par mois (DiagPilot)
   const P = SEO.prescr, mN = (k) => cap(MOIS[+k.slice(5, 7) - 1]) + ' ' + k.slice(0, 4);
