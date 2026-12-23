@@ -329,7 +329,7 @@ html.auto #login{display:none}#fidlock{display:none}html.fidlock #login{display:
 .rkmn{display:flex;align-items:center;justify-content:space-between;gap:10px}.rkmn b{font-size:16px}.rkmn .nav-btn{width:38px;height:38px;font-size:20px;font-weight:700;background:color-mix(in srgb,var(--or) 14%,var(--card));color:var(--ord)}.rkmn .nav-btn:disabled{opacity:.35;cursor:default}
 .rko{display:block;font-size:11.5px;font-weight:500;color:var(--mut);white-space:normal;line-height:1.35}.rko span{white-space:nowrap}.rko i{font-style:normal}@media (max-width:600px){.rko span{display:block}.rko i{display:none}}.rko b{color:var(--ink,inherit);font-weight:700}
 .prfa{flex:1 1 auto!important;min-width:0}.prfm{width:100%}.prfm .prc{flex:1 1 0!important;min-width:0!important;width:auto!important;padding:4px 0 3px}@media (max-width:600px){.prfm .prv{font-size:9.5px!important;letter-spacing:-.5px!important}.prfm .prc span{font-size:11px}.sauts button{font-size:10px;letter-spacing:-.35px}}.dvn{flex:1 1 0;min-width:0}.dvm{flex:0 0 auto;max-width:56%}.dvm .pl{white-space:nowrap}@media (max-width:600px){.dvm .pl{font-size:11px;padding-left:7px;padding-right:7px}}.seg.cmode{margin:0 2px}
-.gbch.wide{max-width:none}.ctiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media (max-width:600px){.ctiles.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.prcv{width:100%;max-width:560px;height:auto;display:block;margin:2px auto 0}.prcvl{display:flex;gap:14px;font-size:11px;color:var(--mut);justify-content:center}.prcvl span{display:flex;align-items:center;gap:5px}.prdd summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ord);padding:6px 0}
+.gbch.wide{max-width:none}.ctiles.c4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media (max-width:600px){.ctiles.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.prbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;max-width:620px;width:100%;margin:4px auto 0;align-items:end}.prbc{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.prbv{font-size:10px;font-weight:700;color:var(--ord);white-space:nowrap;letter-spacing:-.3px;min-height:13px}.prbb{height:64px;width:100%;max-width:26px;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--or) 8%,transparent);border-radius:5px}.prbb i{display:block;width:100%;background:var(--or);border-radius:5px}.prbm{font-size:10.5px;color:var(--mut);font-weight:600}.prbn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--blue);color:#fff;font-size:10.5px;font-weight:800}.prbn.z{background:none;color:var(--mut)}@media (max-width:600px){.prbars{gap:2px}.prbv{font-size:8.5px;letter-spacing:-.5px}}.prcvl{display:flex;gap:14px;font-size:11px;color:var(--mut);justify-content:center}.prcvl span{display:flex;align-items:center;gap:5px}.prdd summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ord);padding:6px 0}
 .avsep{height:1px;background:var(--line);margin:4px 0}.rapw{align-items:center}.rapi{width:auto;min-width:150px;flex:0 0 auto}
 .bsk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bsk>div{display:flex;flex-direction:column;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--or) 8%,var(--card))}.bsk b{font-size:20px}.bsm{display:flex;flex-direction:column;gap:6px}.bsr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}.bsb{display:flex;flex-direction:column;gap:2px}.bsb i,.bsl{display:block;height:6px;border-radius:3px;background:var(--or)}.bsb i.s,.bsl.s{background:#5b7fa6}.bsl{display:inline-block;width:14px;vertical-align:middle}.par3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:6px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.15))}.par3>*:not(:first-child){text-align:right}
 .pat{display:flex;flex-direction:column;font-size:13px}.pah,.par{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,.6fr);gap:6px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line,rgba(127,127,127,.15))}.pah{font-size:11px;color:var(--mut,#888);font-weight:600}.par>*:not(:first-child),.pah>*:not(:first-child){text-align:right}
@@ -753,7 +753,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v373'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v374'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2297,23 +2297,14 @@ function prCmds(nom) { // commandes de cet apporteur, ou null si la liste des mi
   if (PRC_SRC !== P.cmd) { PRC_SRC = P.cmd; PRC_IDX = new Map(); P.cmd.forEach((c) => { if (!c[4]) return; const k = prCle(prPersM(c[4])); if (!PRC_IDX.has(k)) PRC_IDX.set(k, []); PRC_IDX.get(k).push(c); }); }
   return PRC_IDX.get(prCle(prPers(nom))) || [];
 }
-function prCourbe(pts) { // petite courbe mois par mois d'un apporteur : CA TTC en barres, dossiers en ligne
+function prCourbe(pts) { // petit graphique mois par mois d'un apporteur : CA TTC en barres (montant au-dessus), dossiers en pastille dessous
   if (!pts.length) return '';
-  const W = 340, H = 134, L = 6, R = 6, top = 16, bot = 96, n = pts.length, kE = (v) => v >= 1000 ? fnum(v / 1000, v >= 10000 ? 0 : 1) + 'k' : String(Math.round(v)), step = (W - L - R) / n, bw = Math.min(22, step * 0.55);
-  const mC = Math.max(1, ...pts.map((p) => p.ca)), mN = Math.max(1, ...pts.map((p) => p.n));
-  const X = (i) => L + step * i + step / 2, yC = (v) => bot - v / mC * (bot - top), yN = (v) => bot - v / mN * (bot - top - 6);
-  const MC = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-  let g = `<line x1="${L}" y1="${bot}" x2="${W - R}" y2="${bot}" stroke="var(--line)"/>`;
-  pts.forEach((p, i) => {
-    const x = X(i), y = yC(p.ca);
-    if (p.ca > 0) g += `<rect x="${(x - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(bot - y).toFixed(1)}" rx="3" fill="var(--or)" opacity=".85"><title>${cap(MOIS[+p.k.slice(5, 7) - 1])} ${p.k.slice(0, 4)} : ${eur(p.ca, 0)} · ${plur(p.n, 'dossier')}</title></rect>`;
-    g += `<text x="${x.toFixed(1)}" y="${bot + 13}" font-size="10" text-anchor="middle" fill="var(--mut)">${MC[+p.k.slice(5, 7) - 1]}</text>`;
-    if (p.ca > 0) g += `<text x="${x.toFixed(1)}" y="${bot + 27}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--ord)">${kE(p.ca)}</text>`; // CA du mois sous la lettre du mois
-  });
-  const ln = pts.map((p, i) => `${X(i).toFixed(1)},${yN(p.n).toFixed(1)}`).join(' ');
-  g += `<polyline points="${ln}" fill="none" stroke="var(--blue)" stroke-width="2"/>` + pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${yN(p.n).toFixed(1)}" r="3" fill="var(--blue)"/>${p.n ? `<text x="${X(i).toFixed(1)}" y="${(yN(p.n) - 6).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--blue)">${p.n}</text>` : ''}`).join('');
-  return `<svg class="prcv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dossiers et chiffre d'affaires par mois">${g}</svg>
-    <div class="prcvl"><span><i class="sw" style="background:var(--or)"></i>CA TTC (montant sous le mois)</span><span><i class="ln" style="border-top:2px solid var(--blue)"></i>Dossiers</span></div>`;
+  const mC = Math.max(1, ...pts.map((p) => p.ca)), MC = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  const kE = (v) => v >= 1000 ? fnum(v / 1000, v >= 10000 ? 0 : 1) + ' k€' : Math.round(v) + ' €';
+  return `<div class="prbars" role="img" aria-label="Chiffre d'affaires et dossiers par mois">${pts.map((p) => `<div class="prbc" title="${cap(MOIS[+p.k.slice(5, 7) - 1])} ${p.k.slice(0, 4)} : ${eur(p.ca, 0)} · ${plur(p.n, 'dossier')}">
+      <span class="prbv">${p.ca > 0 ? kE(p.ca) : ''}</span><div class="prbb"><i style="height:${p.ca > 0 ? Math.max(4, p.ca / mC * 100).toFixed(0) : 0}%"></i></div>
+      <span class="prbm">${MC[+p.k.slice(5, 7) - 1]}</span><span class="prbn${p.n ? '' : ' z'}">${p.n || '·'}</span></div>`).join('')}</div>
+    <div class="prcvl"><span><i class="sw" style="background:var(--or)"></i>CA TTC du mois</span><span><i class="prbn" style="font-style:normal">2</i>dossiers</span></div>`;
 }
 function prDetail(x) { // détail d'un apporteur sur la période : commandes une par une si la liste des missions est relevée, sinon par mois (DiagPilot)
   const P = SEO.prescr, mN = (k) => cap(MOIS[+k.slice(5, 7) - 1]) + ' ' + k.slice(0, 4);
