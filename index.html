@@ -753,7 +753,7 @@ document.getElementById('loginForm').addEventListener('submit', async (ev) => {
   } finally { go.disabled = false; go.textContent = 'Se connecter'; }
 });
 
-const APP_V = 'tb-v371'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
+const APP_V = 'tb-v372'; // = nom du cache de sw.js (changés ensemble à chaque mise en ligne)
 let VUE_PATRON = null; // données du patron mises de côté pendant l'aperçu « vue de Marie »
 function ordreMarie(on) { // Marie : Appels avant Visibilité ; le patron garde Visibilité puis Appels
   const n = document.querySelector('nav.tabs'), a = n && n.querySelector('[data-tab=calls]'), v = n && n.querySelector('[data-tab=seo]'); if (!a || !v) return;
@@ -2322,7 +2322,8 @@ function prDetail(x) { // détail d'un apporteur sur la période : commandes une
   const pts = x.det.map(([k, n, v]) => ({ k, n, ca: v * TVA })); // mois DiagPilot de la période
   (C || []).forEach((c) => { const k = (c[1] || '').slice(0, 7); if (!k || k <= finDP || k < du) return; let p = pts.find((q) => q.k === k); if (!p) pts.push(p = { k, n: 0, ca: 0 }); p.n++; p.ca += +c[3] || 0; }); // mois récents pas encore dans DiagPilot
   pts.sort((a, b) => a.k.localeCompare(b.k));
-  const courbe = prCourbe(pts);
+  if (pts.length) { const fin = [au, pts[pts.length - 1].k].sort().pop(), d0 = du > pts[0].k ? pts[0].k : du; for (let k = d0; k <= fin; k = k.slice(5) === '12' ? (+k.slice(0, 4) + 1) + '-01' : k.slice(0, 5) + pad2(+k.slice(5) + 1)) if (!pts.some((p) => p.k === k)) pts.push({ k, n: 0, ca: 0 }); pts.sort((a, b) => a.k.localeCompare(b.k)); } // tous les mois de la période, même sans dossier
+  const courbe = prCourbe(pts.length > 18 ? pts.slice(-18) : pts);
   if (!C) return `<div class="prdt">${courbe}${parMoisDP()}<span class="sub" style="font-size:11px">Détail par mois (DiagPilot). Les commandes une par une arrivent avec le relevé du lundi.</span></div>`;
   const dans = C.filter((c) => { const k = (c[1] || '').slice(0, 7); return k && k >= du && (k <= au || au === finDP); }).sort((a, b) => (b[1] || '').localeCompare(a[1] || ''));
   if (!dans.length) return `<div class="prdt">${courbe}${parMoisDP()}<span class="sub" style="font-size:11px">${C.length ? 'Aucune commande de cet apporteur sur la période dans la liste des missions.' : 'Commandes non retrouvées dans la liste des missions (nom écrit autrement) : détail par mois DiagPilot.'}</span></div>`;
